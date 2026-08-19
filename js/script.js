@@ -107,7 +107,7 @@
       btn.classList.toggle('is-open', !isOpen);
       btn.setAttribute('aria-expanded', String(!isOpen));
       panel.setAttribute('aria-hidden', String(isOpen));
-      btn.querySelector('span').textContent = isOpen ? 'Learn More' : 'Show Less';
+      btn.querySelector('span').textContent = isOpen ? 'View details →' : 'Show Less';
     });
   });
 
@@ -173,6 +173,103 @@
     });
     document.addEventListener('keydown', function (e) {
       if (e.key === 'Escape' && lightbox.classList.contains('is-open')) closeLightbox();
+    });
+  }
+
+  /* ---------------------------------------------------------
+     Welcome popup — shows 1.5s after every page load (fresh
+     visit, reload, or reopening the site), not persisted.
+  --------------------------------------------------------- */
+  var popupModal = document.getElementById('popupModal');
+
+  if (popupModal) {
+    var popupClose = document.getElementById('popupModalClose');
+    var popupCta = document.getElementById('popupModalCta');
+    var popupLastFocused = null;
+
+    function openPopup() {
+      popupLastFocused = document.activeElement;
+      popupModal.classList.add('is-open');
+      popupModal.setAttribute('aria-hidden', 'false');
+      document.body.style.overflow = 'hidden';
+      if (popupClose) popupClose.focus();
+    }
+
+    function closePopup() {
+      popupModal.classList.remove('is-open');
+      popupModal.setAttribute('aria-hidden', 'true');
+      document.body.style.overflow = '';
+      if (popupLastFocused) popupLastFocused.focus();
+    }
+
+    window.setTimeout(openPopup, 1500);
+
+    if (popupClose) popupClose.addEventListener('click', closePopup);
+
+    popupModal.addEventListener('click', function (e) {
+      if (e.target === popupModal) closePopup();
+    });
+
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && popupModal.classList.contains('is-open')) closePopup();
+    });
+
+    if (popupCta) {
+      popupCta.addEventListener('click', function () {
+        closePopup();
+        var aboutSection = document.getElementById('about');
+        if (aboutSection) aboutSection.scrollIntoView({ behavior: prefersReducedMotion ? 'auto' : 'smooth' });
+      });
+    }
+  }
+
+  /* ---------------------------------------------------------
+     Team profile modal
+  --------------------------------------------------------- */
+  var teamModal = document.getElementById('teamModal');
+
+  if (teamModal) {
+    var teamModalClose = document.getElementById('teamModalClose');
+    var teamModalImg = document.getElementById('teamModalImg');
+    var teamModalName = document.getElementById('teamModalName');
+    var teamModalRole = document.getElementById('teamModalRole');
+    var teamModalBio = document.getElementById('teamModalBio');
+    var teamLastFocused = null;
+
+    function openTeamModal(card) {
+      var photo = card.querySelector('.team__photo');
+      teamLastFocused = document.activeElement;
+      teamModalImg.src = photo.src;
+      teamModalImg.alt = photo.alt;
+      teamModalName.textContent = card.getAttribute('data-name');
+      teamModalRole.textContent = card.getAttribute('data-role');
+      teamModalBio.textContent = card.getAttribute('data-bio');
+      teamModal.classList.add('is-open');
+      teamModal.setAttribute('aria-hidden', 'false');
+      document.body.style.overflow = 'hidden';
+      teamModalClose.focus();
+    }
+
+    function closeTeamModal() {
+      teamModal.classList.remove('is-open');
+      teamModal.setAttribute('aria-hidden', 'true');
+      document.body.style.overflow = '';
+      if (teamLastFocused) teamLastFocused.focus();
+    }
+
+    document.querySelectorAll('.team__view-btn').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var card = btn.closest('.team__card');
+        if (card) openTeamModal(card);
+      });
+    });
+
+    teamModalClose.addEventListener('click', closeTeamModal);
+    teamModal.addEventListener('click', function (e) {
+      if (e.target === teamModal) closeTeamModal();
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && teamModal.classList.contains('is-open')) closeTeamModal();
     });
   }
 

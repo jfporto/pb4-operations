@@ -4,6 +4,8 @@
 :root {
   --color-charcoal: #1B1F27;
   --color-navy: #1F3A5F;
+  --color-navy-deep: #16273D;
+  --color-navy-light: #3E6690;
   --color-amber: #E8A33D;
   --color-text: #F5F1E8;
 
@@ -14,7 +16,8 @@
   --nav-height-scrolled: 60px;
 
   --section-padding: 96px 24px;
-  --max-width: 1200px;
+  --max-width: 1440px;
+  --bleed-gutter: clamp(40px, 5vw, 80px);
 
   --transition-fast: 200ms ease;
   --transition-base: 400ms ease;
@@ -199,6 +202,7 @@ button {
 
 .nav__links {
   display: flex;
+  align-items: center;
   gap: 32px;
   font-size: 15px;
   font-weight: 500;
@@ -209,7 +213,7 @@ button {
   transition: color var(--transition-fast);
 }
 
-.nav__links a:hover {
+.nav__links a:not(.nav__cta):hover {
   color: var(--color-amber);
 }
 
@@ -289,15 +293,30 @@ button {
 /* =============================================================
    About
    ============================================================= */
+.about {
+  padding: 96px 0;
+}
+
 .about__grid {
   display: grid;
   grid-template-columns: 1fr;
-  gap: 48px;
-  align-items: center;
+}
+
+.about__image {
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
 }
 
 .about__image img {
-  border-radius: 6px;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.about__text {
+  padding: 48px 24px;
+  max-width: 560px;
 }
 
 .about__text p {
@@ -306,21 +325,145 @@ button {
 }
 
 /* =============================================================
+   Meet the Team
+   ============================================================= */
+.team__title { margin-bottom: 20px; }
+
+.team__intro {
+  max-width: 620px;
+  margin-bottom: 56px;
+  color: rgba(245, 241, 232, 0.75);
+  font-size: 16px;
+  line-height: 1.7;
+}
+
+.team__grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 48px;
+}
+
+.team__card { text-align: left; }
+
+/* Staggered cascade on scroll-reveal, matching Projects */
+.team__card:nth-child(1) { transition-delay: 0ms; }
+.team__card:nth-child(2) { transition-delay: 90ms; }
+.team__card:nth-child(3) { transition-delay: 180ms; }
+.team__card:nth-child(4) { transition-delay: 270ms; }
+
+.team__photo-wrap {
+  position: relative;
+  aspect-ratio: 4 / 5;
+  border-radius: 8px;
+  overflow: hidden;
+  background: var(--color-navy-deep);
+  margin-bottom: 22px;
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.35);
+}
+
+.team__photo-wrap::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 36px;
+  height: 3px;
+  background: var(--color-amber);
+  z-index: 2;
+}
+
+.team__photo-wrap::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(27, 31, 39, 0) 55%, rgba(22, 39, 61, 0.6) 100%);
+  pointer-events: none;
+}
+
+.team__photo {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  filter: saturate(0.95) brightness(0.95);
+  transition: transform var(--transition-base);
+}
+
+.team__card:hover .team__photo {
+  transform: scale(1.045);
+}
+
+.team__view-btn {
+  position: absolute;
+  right: 14px;
+  bottom: 14px;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--color-amber);
+  color: var(--color-charcoal);
+  font-family: var(--font-body);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  border: none;
+  border-radius: 999px;
+  padding: 9px 16px;
+  transition: transform var(--transition-fast), box-shadow var(--transition-fast), background var(--transition-fast);
+}
+
+.team__view-btn:hover,
+.team__card:hover .team__view-btn {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 22px rgba(232, 163, 61, 0.35);
+}
+
+.team__name {
+  font-size: 21px;
+  margin-bottom: 4px;
+  color: var(--color-text);
+}
+
+.team__role {
+  font-size: 14px;
+  color: rgba(245, 241, 232, 0.6);
+}
+
+/* =============================================================
    Services
    ============================================================= */
+.services__intro {
+  text-align: center;
+  max-width: 560px;
+  margin: 0 auto 48px;
+  color: rgba(245, 241, 232, 0.75);
+  font-size: 15px;
+}
+
+.services__divider {
+  max-width: var(--max-width);
+  margin: 56px auto;
+  height: 1px;
+  background: rgba(232, 163, 61, 0.3);
+}
+
+.services__group .section-eyebrow {
+  margin-bottom: 28px;
+}
+
 .services__grid {
   display: grid;
   grid-template-columns: 1fr;
   gap: 24px;
-  margin-top: 8px;
   align-items: start;
 }
 
 .service-card {
   background: rgba(31, 58, 95, 0.15);
   border: 1px solid rgba(31, 58, 95, 0.6);
-  border-radius: 8px;
-  padding: 36px 28px;
+  border-radius: 10px;
+  padding: 44px 34px;
   transition: transform var(--transition-fast), border-color var(--transition-fast);
 }
 
@@ -330,19 +473,37 @@ button {
 }
 
 .service-card__icon {
-  width: 48px;
-  height: 48px;
-  margin-bottom: 20px;
+  width: 56px;
+  height: 56px;
+  margin-bottom: 24px;
 }
 
 .service-card h3 {
-  font-size: 22px;
-  margin-bottom: 12px;
+  font-size: 23px;
+  margin-bottom: 14px;
 }
 
 .service-card p {
   color: rgba(245, 241, 232, 0.8);
   font-size: 15px;
+  line-height: 1.6;
+}
+
+.service-card--placeholder {
+  background: rgba(31, 58, 95, 0.06);
+  border-style: dashed;
+  border-color: rgba(31, 58, 95, 0.5);
+}
+
+.service-card--placeholder .service-card__icon { opacity: 0.6; }
+
+.service-card--placeholder h3 { color: rgba(245, 241, 232, 0.6); }
+
+.service-card--placeholder p { color: rgba(245, 241, 232, 0.45); }
+
+.service-card--placeholder:hover {
+  transform: none;
+  border-color: rgba(31, 58, 95, 0.5);
 }
 
 .service-card__toggle {
@@ -390,11 +551,201 @@ button {
   margin-bottom: 18px;
 }
 
-.services__note {
-  text-align: center;
-  margin-top: 32px;
+/* =============================================================
+   Who We Are (We Are / Our Mission / Our Values)
+   ============================================================= */
+.section-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--color-amber);
   font-size: 13px;
-  color: rgba(245, 241, 232, 0.5);
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  margin-bottom: 16px;
+}
+
+.section-eyebrow::before {
+  content: '';
+  width: 32px;
+  height: 1px;
+  background: var(--color-amber);
+  flex-shrink: 0;
+}
+
+.identity__block { padding: 80px 24px; }
+
+.identity__block--bleed { padding-left: 0; padding-right: 0; }
+
+.identity__divider {
+  max-width: var(--max-width);
+  margin: 0 auto;
+  height: 1px;
+  background: rgba(232, 163, 61, 0.3);
+}
+
+/* Block 1: We Are */
+.identity__split {
+  display: grid;
+  grid-template-columns: 1fr;
+}
+
+.identity__title {
+  font-family: var(--font-heading);
+  font-weight: 300;
+  line-height: 1.1;
+  margin-bottom: 20px;
+}
+
+.identity__title span { display: block; }
+
+.identity__title > span:first-child {
+  font-size: clamp(36px, 5.5vw, 50px);
+  color: var(--color-text);
+}
+
+.identity__title-strong {
+  font-size: clamp(48px, 7.5vw, 68px);
+}
+
+.identity__text {
+  padding: 48px 24px;
+  max-width: 560px;
+}
+
+.identity__text p {
+  color: rgba(245, 241, 232, 0.85);
+  font-size: 18px;
+  line-height: 1.7;
+}
+
+.identity__image {
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+}
+
+.identity__image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* Block 2: Our Mission */
+.mission-panel {
+  position: relative;
+  overflow: hidden;
+  background: var(--color-navy-deep);
+  border: 1px solid var(--color-navy-light);
+  border-radius: 14px;
+  padding: 48px 28px;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 36px;
+}
+
+.mission-panel__texture {
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(rgba(245, 241, 232, 0.09) 1px, transparent 1px);
+  background-size: 18px 18px;
+  mask-image: linear-gradient(to right, black 0%, transparent 60%);
+  -webkit-mask-image: linear-gradient(to right, black 0%, transparent 60%);
+  pointer-events: none;
+}
+
+.mission-panel__icon {
+  position: relative;
+  z-index: 1;
+}
+
+.mission-panel__icon-square {
+  width: 96px;
+  height: 96px;
+  border: 1px solid rgba(232, 163, 61, 0.25);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.mission-panel__icon-circle {
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  border: 1px solid rgba(232, 163, 61, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.mission-panel__icon-circle svg { width: 36px; height: 36px; }
+
+.mission-panel__content {
+  position: relative;
+  z-index: 1;
+}
+
+.mission-panel__mark {
+  display: block;
+  width: 40px;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--color-amber);
+  margin-bottom: 18px;
+}
+
+.mission-panel__title {
+  font-family: var(--font-heading);
+  font-weight: 300;
+  font-size: clamp(26px, 4vw, 36px);
+  line-height: 1.25;
+  color: var(--color-text);
+  margin-bottom: 18px;
+}
+
+.mission-panel__content p {
+  font-size: 15px;
+  line-height: 1.7;
+  color: rgba(245, 241, 232, 0.85);
+  max-width: 640px;
+}
+
+/* Block 3: Our Values */
+.values__grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 24px;
+}
+
+.value-card {
+  position: relative;
+  background: var(--color-navy-deep);
+  border: 1px solid rgba(62, 102, 144, 0.35);
+  border-top: 2px solid var(--color-amber);
+  border-radius: 10px;
+  padding: 32px 24px;
+  transition: transform var(--transition-fast), border-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.value-card:hover {
+  transform: translateY(-4px);
+  border-color: var(--color-amber);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.25);
+}
+
+.value-card__icon { width: 44px; height: 44px; margin-bottom: 18px; }
+
+.value-card h3 {
+  font-size: 19px;
+  margin-bottom: 10px;
+  color: var(--color-text);
+}
+
+.value-card p {
+  font-size: 14px;
+  line-height: 1.6;
+  color: rgba(245, 241, 232, 0.75);
 }
 
 /* =============================================================
@@ -441,39 +792,6 @@ button {
 .why__content p {
   color: rgba(245, 241, 232, 0.9);
   margin-bottom: 28px;
-}
-
-.why__trust-row {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 24px;
-  margin-bottom: 32px;
-}
-
-.why__trust-item {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 8px;
-}
-
-.why__trust-item svg {
-  width: 32px;
-  height: 32px;
-  flex-shrink: 0;
-}
-
-.why__trust-title {
-  font-size: 14px;
-  font-weight: 500;
-  line-height: 1.3;
-  color: var(--color-text);
-}
-
-.why__trust-desc {
-  font-size: 13px;
-  line-height: 1.5;
-  color: rgba(245, 241, 232, 0.65);
 }
 
 /* =============================================================
@@ -659,15 +977,30 @@ button {
 /* =============================================================
    Licensed & Trusted
    ============================================================= */
+.licensed {
+  padding: 96px 0;
+}
+
 .licensed__grid {
   display: grid;
   grid-template-columns: 1fr;
-  gap: 48px;
-  align-items: center;
+}
+
+.licensed__image {
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
 }
 
 .licensed__image img {
-  border-radius: 6px;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.licensed__text {
+  padding: 48px 24px;
+  max-width: 560px;
 }
 
 .licensed__text p {
@@ -707,6 +1040,7 @@ button {
   display: flex;
   flex-direction: column;
   gap: 6px;
+  max-width: 480px;
 }
 
 .contact__form label {
@@ -897,6 +1231,192 @@ button {
 }
 
 /* =============================================================
+   Welcome popup
+   ============================================================= */
+.popup-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 300;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: rgba(10, 11, 14, 0.75);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity var(--transition-base);
+}
+
+.popup-modal.is-open {
+  opacity: 1;
+  visibility: visible;
+}
+
+.popup-modal__box {
+  position: relative;
+  width: 100%;
+  max-width: 480px;
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.55);
+}
+
+.popup-modal__bg {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: center;
+}
+
+.popup-modal__overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    160deg,
+    rgba(27, 31, 39, 0.97) 0%,
+    rgba(232, 163, 61, 0.14) 45%,
+    rgba(27, 31, 39, 0.97) 100%
+  );
+}
+
+.popup-modal__close {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  z-index: 2;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1px solid rgba(245, 241, 232, 0.3);
+  background: rgba(27, 31, 39, 0.6);
+  color: var(--color-text);
+  font-size: 22px;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: border-color var(--transition-fast), color var(--transition-fast);
+}
+
+.popup-modal__close:hover {
+  border-color: var(--color-amber);
+  color: var(--color-amber);
+}
+
+.popup-modal__content {
+  position: relative;
+  z-index: 1;
+  padding: 48px 32px 36px;
+  text-align: center;
+}
+
+.popup-modal__content h2 {
+  font-size: clamp(21px, 4vw, 25px);
+  margin-bottom: 16px;
+}
+
+.popup-modal__content p {
+  font-size: 14px;
+  line-height: 1.6;
+  color: rgba(245, 241, 232, 0.85);
+  margin-bottom: 24px;
+}
+
+/* =============================================================
+   Team profile modal
+   ============================================================= */
+.team-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 300;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: rgba(10, 11, 14, 0.8);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity var(--transition-base);
+}
+
+.team-modal.is-open {
+  opacity: 1;
+  visibility: visible;
+}
+
+.team-modal__box {
+  position: relative;
+  width: 100%;
+  max-width: 620px;
+  max-height: 88vh;
+  overflow-y: auto;
+  background: var(--color-navy-deep);
+  border: 1px solid var(--color-navy-light);
+  border-radius: 14px;
+  display: grid;
+  grid-template-columns: 1fr;
+}
+
+.team-modal__photo {
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+}
+
+.team-modal__photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.team-modal__content {
+  padding: 32px 28px 36px;
+}
+
+.team-modal__content h3 {
+  font-size: clamp(22px, 3vw, 28px);
+  color: var(--color-text);
+  margin-bottom: 6px;
+}
+
+.team-modal__role {
+  color: var(--color-amber);
+  font-size: 14px;
+  font-weight: 500;
+  margin-bottom: 22px;
+}
+
+.team-modal__bio {
+  color: rgba(245, 241, 232, 0.85);
+  font-size: 15px;
+  line-height: 1.7;
+}
+
+.team-modal__close {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  z-index: 2;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1px solid rgba(245, 241, 232, 0.3);
+  background: rgba(27, 31, 39, 0.6);
+  color: var(--color-text);
+  font-size: 22px;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: border-color var(--transition-fast), color var(--transition-fast);
+}
+
+.team-modal__close:hover {
+  border-color: var(--color-amber);
+  color: var(--color-amber);
+}
+
+/* =============================================================
    Scroll-reveal (base animation, toggled via JS/IntersectionObserver)
    ============================================================= */
 .reveal {
@@ -933,6 +1453,18 @@ button {
     transition: none;
   }
 
+  .popup-modal {
+    transition: none;
+  }
+
+  .team-modal {
+    transition: none;
+  }
+
+  .team__photo {
+    transition: none;
+  }
+
   .service-card__panel {
     transition: none;
   }
@@ -944,6 +1476,34 @@ button {
 @media (min-width: 768px) {
   .about__grid {
     grid-template-columns: 1fr 1fr;
+    align-items: stretch;
+  }
+
+  .about__image {
+    aspect-ratio: auto;
+    min-height: 480px;
+  }
+
+  .about__text {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    max-width: none;
+    padding: 48px max(24px, calc((100vw - var(--max-width)) / 2 + 24px)) 48px var(--bleed-gutter);
+  }
+
+  .about__text > * {
+    max-width: 560px;
+  }
+
+  .team__grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 40px 32px;
+  }
+
+  .team-modal__box {
+    grid-template-columns: 240px 1fr;
+    max-height: 80vh;
   }
 
   .services__grid {
@@ -952,6 +1512,76 @@ button {
 
   .licensed__grid {
     grid-template-columns: 1fr 1fr;
+    align-items: stretch;
+  }
+
+  .licensed__image {
+    aspect-ratio: auto;
+    min-height: 480px;
+    order: 2;
+  }
+
+  .licensed__text {
+    order: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    max-width: none;
+    padding: 48px var(--bleed-gutter) 48px max(24px, calc((100vw - var(--max-width)) / 2 + 24px));
+  }
+
+  .licensed__text > * {
+    max-width: 560px;
+  }
+
+  .identity__split {
+    grid-template-columns: 1fr 1fr;
+    align-items: stretch;
+  }
+
+  .identity__image {
+    aspect-ratio: auto;
+    min-height: 480px;
+    order: 2;
+  }
+
+  .identity__text {
+    order: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    max-width: none;
+    padding: 48px var(--bleed-gutter) 48px max(24px, calc((100vw - var(--max-width)) / 2 + 24px));
+  }
+
+  .identity__text > * {
+    max-width: 560px;
+  }
+
+  .mission-panel {
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    gap: 56px;
+    padding: 56px;
+  }
+
+  .mission-panel__icon-square {
+    width: 120px;
+    height: 120px;
+  }
+
+  .mission-panel__icon-circle {
+    width: 86px;
+    height: 86px;
+  }
+
+  .mission-panel__icon-circle svg {
+    width: 46px;
+    height: 46px;
+  }
+
+  .values__grid {
+    grid-template-columns: repeat(2, 1fr);
   }
 
   /* Image dissolves into the section background on the edge facing the text column */
@@ -962,7 +1592,8 @@ button {
     -webkit-mask-repeat: no-repeat;
   }
 
-  .licensed__image img {
+  .licensed__image img,
+  .identity__image img {
     mask-image: linear-gradient(to left, black 55%, transparent 100%);
     -webkit-mask-image: linear-gradient(to left, black 55%, transparent 100%);
     mask-repeat: no-repeat;
@@ -989,6 +1620,17 @@ button {
   }
 }
 
+@media (min-width: 1024px) {
+  .values__grid {
+    grid-template-columns: repeat(4, 1fr);
+  }
+
+  .team__grid {
+    grid-template-columns: repeat(4, 1fr);
+    gap: 32px;
+  }
+}
+
 @media (min-width: 900px) {
   .why__content {
     max-width: 640px;
@@ -1002,24 +1644,6 @@ button {
         rgba(27, 31, 39, 0.1) 100%);
   }
 
-  .why__trust-row {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 0;
-  }
-
-  .why__trust-item {
-    padding: 0 24px;
-    border-right: 1px solid rgba(245, 241, 232, 0.2);
-  }
-
-  .why__trust-item:first-child {
-    padding-left: 0;
-  }
-
-  .why__trust-item:last-child {
-    border-right: none;
-  }
 }
 
 @media (max-width: 767px) {
@@ -1037,16 +1661,18 @@ button {
   }
 
   .nav__links.is-open {
-    max-height: 260px;
+    max-height: 380px;
   }
 
-  .nav__links a {
+  .nav__links a:not(.nav__cta) {
     padding: 18px 24px;
     border-top: 1px solid rgba(245, 241, 232, 0.08);
   }
 
-  .nav__cta {
-    display: none;
+  .nav__links .nav__cta {
+    display: flex;
+    justify-content: center;
+    margin: 16px 24px;
   }
 
   .nav__toggle {

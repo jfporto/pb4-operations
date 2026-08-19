@@ -45,11 +45,12 @@
     <div class="nav__inner">
       <a href="#hero" class="nav__logo">PB4 OPERATIONS</a>
       <nav class="nav__links" aria-label="Primary">
+        <a href="#about">About</a>
         <a href="#services">Services</a>
         <a href="#projects">Projects</a>
-        <a href="#contact">Contact</a>
+        <a href="#team">Our Team</a>
+        <a href="#contact" class="btn btn--primary nav__cta">Discuss Your Project</a>
       </nav>
-      <a href="#contact" class="btn btn--primary nav__cta">Contact Us</a>
       <button class="nav__toggle" id="navToggle" aria-label="Toggle menu" aria-expanded="false">
         <span></span><span></span><span></span>
       </button>
@@ -72,8 +73,8 @@
   </section>
 
   <!-- ================= ABOUT ================= -->
-  <section class="about section" id="about">
-    <div class="section__inner about__grid">
+  <section class="about" id="about">
+    <div class="about__grid">
       <div class="about__image reveal">
         <img src="images/about/about-photo.png" alt="PB4 Operations installation team at work" loading="lazy">
       </div>
@@ -86,95 +87,307 @@
     </div>
   </section>
 
+  <!-- ================= MEET THE TEAM ================= -->
+  <section class="team section" id="team">
+    <div class="section__inner">
+      <span class="section-eyebrow reveal">Our Team</span>
+      <h2 class="section__title team__title reveal">Meet the People Behind PB4</h2>
+      <p class="team__intro reveal">Our team brings hands-on experience, dependable leadership, and a shared commitment to delivering quality work for every client and every project.</p>
+
+      <div class="team__grid">
+        <div class="team__card reveal" data-name="[Name]" data-role="[Role]" data-bio="Full biography coming soon.">
+          <div class="team__photo-wrap">
+            <img class="team__photo" src="images/team/member-1-placeholder.svg" alt="[Name], [Role] at PB4 Operations" loading="lazy">
+            <button class="team__view-btn" type="button">View Profile</button>
+          </div>
+          <h3 class="team__name">[Name]</h3>
+          <p class="team__role">[Role]</p>
+        </div>
+        <div class="team__card reveal" data-name="[Name]" data-role="[Role]" data-bio="Full biography coming soon.">
+          <div class="team__photo-wrap">
+            <img class="team__photo" src="images/team/member-2-placeholder.svg" alt="[Name], [Role] at PB4 Operations" loading="lazy">
+            <button class="team__view-btn" type="button">View Profile</button>
+          </div>
+          <h3 class="team__name">[Name]</h3>
+          <p class="team__role">[Role]</p>
+        </div>
+        <div class="team__card reveal" data-name="[Name]" data-role="[Role]" data-bio="Full biography coming soon.">
+          <div class="team__photo-wrap">
+            <img class="team__photo" src="images/team/member-3-placeholder.svg" alt="[Name], [Role] at PB4 Operations" loading="lazy">
+            <button class="team__view-btn" type="button">View Profile</button>
+          </div>
+          <h3 class="team__name">[Name]</h3>
+          <p class="team__role">[Role]</p>
+        </div>
+        <div class="team__card reveal" data-name="[Name]" data-role="[Role]" data-bio="Full biography coming soon.">
+          <div class="team__photo-wrap">
+            <img class="team__photo" src="images/team/member-4-placeholder.svg" alt="[Name], [Role] at PB4 Operations" loading="lazy">
+            <button class="team__view-btn" type="button">View Profile</button>
+          </div>
+          <h3 class="team__name">[Name]</h3>
+          <p class="team__role">[Role]</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <!-- ================= SERVICES ================= -->
   <section class="services section" id="services">
     <div class="section__inner">
       <h2 class="section__title section__title--center reveal">Services</h2>
-      <div class="services__grid">
-        <div class="service-card reveal">
-          <div class="service-card__icon" aria-hidden="true">
-            <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <path d="M6 42h36M9 42V21l15-11 15 11v21M18 42V27h12v15" stroke="#E8A33D" stroke-width="2"
-                stroke-linecap="round" stroke-linejoin="round" />
-            </svg>
-          </div>
-          <h3>Construction</h3>
-          <p>From planning to build, we deliver quality construction services with attention to detail and lasting
-            results.</p>
-          <button class="service-card__toggle" aria-expanded="false" aria-controls="panel-construction">
-            <span>Learn More</span>
-            <svg class="service-card__chevron" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"
-              aria-hidden="true">
-              <path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-                stroke-linejoin="round" />
-            </svg>
-          </button>
-          <div class="service-card__panel" id="panel-construction" aria-hidden="true">
-            <div class="service-card__panel-inner">
-              <p>From residential builds to commercial projects, we handle every phase with precision — from planning
-                and permitting to final walkthrough. Our team is committed to clean execution and results that hold up
-                over time.</p>
-              <a href="#contact" class="btn btn--primary btn--small service-card__cta"
-                data-service="Construction">Request a Construction Quote</a>
+      <p class="services__intro reveal">Capabilities built across construction, electrical, and advanced energy solutions.</p>
+
+      <!-- Group 1: Core Services -->
+      <div class="services__group">
+        <span class="section-eyebrow reveal">Core Services</span>
+        <div class="services__grid">
+          <div class="service-card reveal">
+            <div class="service-card__icon" aria-hidden="true">
+              <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M6 42h36M9 42V21l15-11 15 11v21M18 42V27h12v15" stroke="#E8A33D" stroke-width="2"
+                  stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </div>
+            <h3>Construction</h3>
+            <p>From planning to build, we deliver quality construction services with attention to detail and lasting
+              results.</p>
+            <button class="service-card__toggle" aria-expanded="false" aria-controls="panel-construction">
+              <span>View details →</span>
+              <svg class="service-card__chevron" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"
+                aria-hidden="true">
+                <path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                  stroke-linejoin="round" />
+              </svg>
+            </button>
+            <div class="service-card__panel" id="panel-construction" aria-hidden="true">
+              <div class="service-card__panel-inner">
+                <p>From residential builds to commercial projects, we handle every phase with precision — from planning
+                  and permitting to final walkthrough. Our team is committed to clean execution and results that hold up
+                  over time.</p>
+                <a href="#contact" class="btn btn--primary btn--small service-card__cta"
+                  data-service="Construction">Request a Construction Quote</a>
+              </div>
             </div>
           </div>
-        </div>
-        <div class="service-card reveal">
-          <div class="service-card__icon" aria-hidden="true">
-            <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <path d="M26 4 10 28h12l-4 16 20-26H26l4-14Z" stroke="#E8A33D" stroke-width="2" stroke-linecap="round"
-                stroke-linejoin="round" />
-            </svg>
-          </div>
-          <h3>Electrical</h3>
-          <p>Safe, code-compliant electrical installations and upgrades for homes and businesses.</p>
-          <button class="service-card__toggle" aria-expanded="false" aria-controls="panel-electrical">
-            <span>Learn More</span>
-            <svg class="service-card__chevron" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"
-              aria-hidden="true">
-              <path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-                stroke-linejoin="round" />
-            </svg>
-          </button>
-          <div class="service-card__panel" id="panel-electrical" aria-hidden="true">
-            <div class="service-card__panel-inner">
-              <p>Our licensed electricians handle everything from panel upgrades to full residential and commercial
-                wiring, always following code and safety standards. Every job is inspected and completed with care.</p>
-              <a href="#contact" class="btn btn--primary btn--small service-card__cta" data-service="Electrical">Request
-                an Electrical Quote</a>
+          <div class="service-card reveal">
+            <div class="service-card__icon" aria-hidden="true">
+              <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M26 4 10 28h12l-4 16 20-26H26l4-14Z" stroke="#E8A33D" stroke-width="2" stroke-linecap="round"
+                  stroke-linejoin="round" />
+              </svg>
+            </div>
+            <h3>Electrical</h3>
+            <p>Safe, code-compliant electrical installations and upgrades for homes and businesses.</p>
+            <button class="service-card__toggle" aria-expanded="false" aria-controls="panel-electrical">
+              <span>View details →</span>
+              <svg class="service-card__chevron" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"
+                aria-hidden="true">
+                <path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                  stroke-linejoin="round" />
+              </svg>
+            </button>
+            <div class="service-card__panel" id="panel-electrical" aria-hidden="true">
+              <div class="service-card__panel-inner">
+                <p>Our licensed electricians handle everything from panel upgrades to full residential and commercial
+                  wiring, always following code and safety standards. Every job is inspected and completed with care.</p>
+                <a href="#contact" class="btn btn--primary btn--small service-card__cta" data-service="Electrical">Request
+                  an Electrical Quote</a>
+              </div>
             </div>
           </div>
-        </div>
-        <div class="service-card reveal">
-          <div class="service-card__icon" aria-hidden="true">
-            <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <rect x="8" y="14" width="28" height="22" rx="2" stroke="#E8A33D" stroke-width="2" />
-              <rect x="36" y="20" width="4" height="10" fill="#E8A33D" />
-              <path d="M24 19v6M21 25h6" stroke="#E8A33D" stroke-width="2" stroke-linecap="round" />
-            </svg>
-          </div>
-          <h3>Battery Storage</h3>
-          <p>Energy storage solutions that bring reliability, backup power, and peace of mind — battery storage
-            installation in Plano, TX and surrounding areas.</p>
-          <button class="service-card__toggle" aria-expanded="false" aria-controls="panel-battery">
-            <span>Learn More</span>
-            <svg class="service-card__chevron" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"
-              aria-hidden="true">
-              <path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-                stroke-linejoin="round" />
-            </svg>
-          </button>
-          <div class="service-card__panel" id="panel-battery" aria-hidden="true">
-            <div class="service-card__panel-inner">
-              <p>We design and install battery storage systems that keep your home or business powered when it matters
-                most — reliable backup, smart integration, and peace of mind for every client.</p>
-              <a href="#contact" class="btn btn--primary btn--small service-card__cta"
-                data-service="Battery Storage">Request a Battery Storage Quote</a>
+          <div class="service-card reveal">
+            <div class="service-card__icon" aria-hidden="true">
+              <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <rect x="8" y="14" width="28" height="22" rx="2" stroke="#E8A33D" stroke-width="2" />
+                <rect x="36" y="20" width="4" height="10" fill="#E8A33D" />
+                <path d="M24 19v6M21 25h6" stroke="#E8A33D" stroke-width="2" stroke-linecap="round" />
+              </svg>
+            </div>
+            <h3>Battery Storage</h3>
+            <p>Energy storage solutions that bring reliability, backup power, and peace of mind — battery storage
+              installation in Plano, TX and surrounding areas.</p>
+            <button class="service-card__toggle" aria-expanded="false" aria-controls="panel-battery">
+              <span>View details →</span>
+              <svg class="service-card__chevron" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"
+                aria-hidden="true">
+                <path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                  stroke-linejoin="round" />
+              </svg>
+            </button>
+            <div class="service-card__panel" id="panel-battery" aria-hidden="true">
+              <div class="service-card__panel-inner">
+                <p>We design and install battery storage systems that keep your home or business powered when it matters
+                  most — reliable backup, smart integration, and peace of mind for every client.</p>
+                <a href="#contact" class="btn btn--primary btn--small service-card__cta"
+                  data-service="Battery Storage">Request a Battery Storage Quote</a>
+              </div>
             </div>
           </div>
         </div>
       </div>
-      <p class="services__note">Solar solutions — coming soon</p>
+
+      <div class="services__divider"></div>
+
+      <!-- Group 2: Advanced Solutions -->
+      <div class="services__group">
+        <span class="section-eyebrow reveal">Advanced Solutions</span>
+        <div class="services__grid">
+          <div class="service-card reveal">
+            <div class="service-card__icon" aria-hidden="true">
+              <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <circle cx="10" cy="12" r="3" stroke="#E8A33D" stroke-width="2" />
+                <circle cx="38" cy="10" r="3" stroke="#E8A33D" stroke-width="2" />
+                <circle cx="24" cy="24" r="4" stroke="#E8A33D" stroke-width="2" />
+                <circle cx="10" cy="36" r="3" stroke="#E8A33D" stroke-width="2" />
+                <circle cx="38" cy="38" r="3" stroke="#E8A33D" stroke-width="2" />
+                <path d="M12.5 14l9 8M35.5 12l-9 8M12.5 34l9-8M35.5 36l-9-8" stroke="#E8A33D" stroke-width="2"
+                  stroke-linecap="round" />
+              </svg>
+            </div>
+            <h3>Virtual Power Plants</h3>
+            <p>Connecting battery storage systems into a coordinated network that shares power more efficiently.</p>
+            <button class="service-card__toggle" aria-expanded="false" aria-controls="panel-vpp">
+              <span>View details →</span>
+              <svg class="service-card__chevron" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"
+                aria-hidden="true">
+                <path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                  stroke-linejoin="round" />
+              </svg>
+            </button>
+            <div class="service-card__panel" id="panel-vpp" aria-hidden="true">
+              <div class="service-card__panel-inner">
+                <p>We link individual battery storage systems into a coordinated network, helping homes and businesses
+                  share backup power, ease strain on the grid, and get more value from their energy storage investment.</p>
+                <a href="#contact" class="btn btn--primary btn--small service-card__cta"
+                  data-service="Virtual Power Plants">Request a VPP Consultation</a>
+              </div>
+            </div>
+          </div>
+          <div class="service-card service-card--placeholder reveal">
+            <div class="service-card__icon" aria-hidden="true">
+              <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <circle cx="24" cy="24" r="16" stroke="#E8A33D" stroke-width="2" stroke-dasharray="4 4" />
+                <path d="M24 16v16M16 24h16" stroke="#E8A33D" stroke-width="2" stroke-linecap="round" />
+              </svg>
+            </div>
+            <h3>[Service]</h3>
+          </div>
+          <div class="service-card service-card--placeholder reveal">
+            <div class="service-card__icon" aria-hidden="true">
+              <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <circle cx="24" cy="24" r="16" stroke="#E8A33D" stroke-width="2" stroke-dasharray="4 4" />
+                <path d="M24 16v16M16 24h16" stroke="#E8A33D" stroke-width="2" stroke-linecap="round" />
+              </svg>
+            </div>
+            <h3>[Service]</h3>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= WHO WE ARE ================= -->
+  <section class="identity" id="who-we-are">
+
+    <!-- Block 1: We Are -->
+    <div class="identity__block identity__block--bleed">
+      <div class="identity__split">
+        <div class="identity__text reveal">
+          <span class="section-eyebrow">We Are</span>
+          <h2 class="identity__title">
+            <span>Built on</span>
+            <span class="identity__title-strong text-amber">Integrity.</span>
+          </h2>
+          <p>PB4 Operations is a trusted team of electrical and construction professionals serving Plano, Texas, and surrounding communities. We combine skilled workmanship, dependable service, and practical solutions to complete every project safely, efficiently, and to a high standard.</p>
+        </div>
+        <div class="identity__image reveal">
+          <img src="images/we-are/we-are-photo.png" alt="The PB4 Operations team at work" loading="lazy">
+        </div>
+      </div>
+    </div>
+
+    <div class="identity__divider"></div>
+
+    <!-- Block 2: Our Mission -->
+    <div class="identity__block">
+      <div class="section__inner">
+        <div class="mission-panel reveal">
+          <div class="mission-panel__texture" aria-hidden="true"></div>
+          <div class="mission-panel__icon" aria-hidden="true">
+            <span class="mission-panel__icon-square">
+              <span class="mission-panel__icon-circle">
+                <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M24 4 8 10v12c0 12 8 18 16 22 8-4 16-10 16-22V10L24 4Z" stroke="#E8A33D" stroke-width="2" stroke-linejoin="round"/>
+                  <path d="M26 13l-7 11h5l-2 9 8-12h-5l3-8z" stroke="#E8A33D" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+                </svg>
+              </span>
+            </span>
+          </div>
+          <div class="mission-panel__content">
+            <span class="section-eyebrow">Our Mission</span>
+            <span class="mission-panel__mark" aria-hidden="true"></span>
+            <h2 class="mission-panel__title">Reliable work.<br>Lasting impact.</h2>
+            <p>Our mission is to deliver reliable electrical, construction, and battery storage solutions through safe practices, skilled workmanship, and clear communication. We approach every project with accountability and attention to detail—building results our clients can depend on.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="identity__divider"></div>
+
+    <!-- Block 3: Our Values -->
+    <div class="identity__block">
+      <div class="section__inner identity__values">
+        <span class="section-eyebrow reveal">Our Values</span>
+        <div class="values__grid">
+          <div class="value-card reveal">
+            <div class="value-card__icon" aria-hidden="true">
+              <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M24 4 8 10v12c0 12 8 18 16 22 8-4 16-10 16-22V10L24 4Z" stroke="#E8A33D" stroke-width="2" stroke-linejoin="round"/>
+                <path d="M17 24l5 5 10-11" stroke="#E8A33D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </div>
+            <h3>Safety First</h3>
+            <p>We prioritize the safety of our people, clients, and communities in everything we do.</p>
+          </div>
+          <div class="value-card reveal">
+            <div class="value-card__icon" aria-hidden="true">
+              <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M24 8v32" stroke="#E8A33D" stroke-width="2" stroke-linecap="round"/>
+                <path d="M10 14h28" stroke="#E8A33D" stroke-width="2" stroke-linecap="round"/>
+                <path d="M10 14l-6 12M10 14l6 12" stroke="#E8A33D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M38 14l-6 12M38 14l6 12" stroke="#E8A33D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M4 26a6 3 0 0 0 12 0" stroke="#E8A33D" stroke-width="2"/>
+                <path d="M32 26a6 3 0 0 0 12 0" stroke="#E8A33D" stroke-width="2"/>
+                <path d="M17 40h14" stroke="#E8A33D" stroke-width="2" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <h3>Integrity</h3>
+            <p>We do what's right, every time. Honesty and transparency guide our work.</p>
+          </div>
+          <div class="value-card reveal">
+            <div class="value-card__icon" aria-hidden="true">
+              <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M32 8a8 8 0 0 0-10.6 10.6L6 34l4 4 15.4-15.4A8 8 0 0 0 36 12l-5 5-4-4 5-5Z" stroke="#E8A33D" stroke-width="2" stroke-linejoin="round"/>
+              </svg>
+            </div>
+            <h3>Quality Workmanship</h3>
+            <p>We take pride in delivering high-quality work that meets the highest standards.</p>
+          </div>
+          <div class="value-card reveal">
+            <div class="value-card__icon" aria-hidden="true">
+              <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <circle cx="16" cy="16" r="5" stroke="#E8A33D" stroke-width="2"/>
+                <path d="M6 40v-4c0-5 4-9 10-9s10 4 10 9v4" stroke="#E8A33D" stroke-width="2" stroke-linecap="round"/>
+                <circle cx="34" cy="14" r="4" stroke="#E8A33D" stroke-width="2"/>
+                <path d="M28 40v-3c0-4 3-7 8-7 3 0 6 1.3 7.5 4" stroke="#E8A33D" stroke-width="2" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <h3>Customer Focused</h3>
+            <p>Our clients are at the center of every decision we make. We listen, communicate, and deliver.</p>
+          </div>
+        </div>
+      </div>
     </div>
   </section>
 
@@ -185,50 +398,10 @@
     <div class="section__inner">
       <div class="why__content reveal">
         <span class="why__eyebrow">WHY PB4</span>
-        <h2 class="section__title">Built Right.<br>Every Time.</h2>
+        <h2 class="section__title">Built <span class="text-amber">Right.</span><br>Every Time.</h2>
         <p>At PB4 Operations, we deliver dependable construction, electrical, and battery storage installations built to
           last. Every project reflects our commitment to quality workmanship and consistent results — powering homes and
           businesses today, with solar expanding soon.</p>
-        <div class="why__trust-row">
-          <div class="why__trust-item">
-            <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-              <path d="M24 4 8 10v12c0 12 8 18 16 22 8-4 16-10 16-22V10L24 4Z" stroke="#E8A33D" stroke-width="2"
-                stroke-linejoin="round" />
-              <path d="M17 24l5 5 10-11" stroke="#E8A33D" stroke-width="2" stroke-linecap="round"
-                stroke-linejoin="round" />
-            </svg>
-            <span class="why__trust-title">Dependable &amp; Safe</span>
-            <p class="why__trust-desc">Every installation follows strict safety standards from start to finish.</p>
-          </div>
-          <div class="why__trust-item">
-            <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-              <circle cx="24" cy="18" r="10" stroke="#E8A33D" stroke-width="2" />
-              <path d="M18 26l-4 14 10-6 10 6-4-14" stroke="#E8A33D" stroke-width="2" stroke-linejoin="round" />
-            </svg>
-            <span class="why__trust-title">Quality Workmanship</span>
-            <p class="why__trust-desc">Precision and care in every detail of the job.</p>
-          </div>
-          <div class="why__trust-item">
-            <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-              <circle cx="16" cy="16" r="5" stroke="#E8A33D" stroke-width="2" />
-              <path d="M6 40v-4c0-5 4-9 10-9s10 4 10 9v4" stroke="#E8A33D" stroke-width="2" stroke-linecap="round" />
-              <circle cx="34" cy="14" r="4" stroke="#E8A33D" stroke-width="2" />
-              <path d="M28 40v-3c0-4 3-7 8-7 3 0 6 1.3 7.5 4" stroke="#E8A33D" stroke-width="2"
-                stroke-linecap="round" />
-            </svg>
-            <span class="why__trust-title">Customer Focused</span>
-            <p class="why__trust-desc">Clear communication and honest service, every step of the way.</p>
-          </div>
-          <div class="why__trust-item">
-            <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-              <circle cx="24" cy="24" r="18" stroke="#E8A33D" stroke-width="2" />
-              <path d="M24 14v10l7 5" stroke="#E8A33D" stroke-width="2" stroke-linecap="round"
-                stroke-linejoin="round" />
-            </svg>
-            <span class="why__trust-title">On Time, Every Time</span>
-            <p class="why__trust-desc">Projects delivered on schedule, without shortcuts.</p>
-          </div>
-        </div>
         <button class="btn btn--ghost btn--disabled" disabled>See our Google reviews (coming soon)</button>
       </div>
     </div>
@@ -317,8 +490,8 @@
   </section>
 
   <!-- ================= LICENSED & TRUSTED ================= -->
-  <section class="licensed section" id="licensed">
-    <div class="section__inner licensed__grid">
+  <section class="licensed" id="licensed">
+    <div class="licensed__grid">
       <div class="licensed__text reveal">
         <h2 class="section__title">Licensed &amp; Trusted</h2>
         <p>PB4 Operations is proudly licensed by the Texas Department of Licensing &amp; Regulation.</p>
@@ -356,6 +529,7 @@
             <option value="Construction">Construction</option>
             <option value="Electrical">Electrical</option>
             <option value="Battery Storage">Battery Storage</option>
+            <option value="Virtual Power Plants">Virtual Power Plants</option>
           </select>
 
           <label for="message">Message</label>
@@ -409,6 +583,35 @@
   <div class="lightbox" id="lightbox" aria-hidden="true">
     <button class="lightbox__close" id="lightboxClose" aria-label="Close full-size photo">&times;</button>
     <img id="lightboxImg" src="" alt="">
+  </div>
+
+  <!-- ================= WELCOME POPUP ================= -->
+  <div class="popup-modal" id="popupModal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="popupModalTitle">
+    <div class="popup-modal__box">
+      <div class="popup-modal__bg" style="background-image: url('images/popup/popup-bg-photo.png');"></div>
+      <div class="popup-modal__overlay"></div>
+      <button class="popup-modal__close" id="popupModalClose" aria-label="Close">&times;</button>
+      <div class="popup-modal__content">
+        <h2 id="popupModalTitle">Looking for a Trusted Partner for Your Next Project?</h2>
+        <p>PB4 Operations proudly serves Plano, TX and surrounding areas, supporting commercial and field projects with a commitment to quality and professionalism.</p>
+        <button class="btn btn--primary" id="popupModalCta">View More Details</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= TEAM PROFILE MODAL ================= -->
+  <div class="team-modal" id="teamModal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="teamModalName">
+    <div class="team-modal__box">
+      <button class="team-modal__close" id="teamModalClose" aria-label="Close profile">&times;</button>
+      <div class="team-modal__photo">
+        <img id="teamModalImg" src="" alt="">
+      </div>
+      <div class="team-modal__content">
+        <h3 id="teamModalName"></h3>
+        <p class="team-modal__role" id="teamModalRole"></p>
+        <p class="team-modal__bio" id="teamModalBio"></p>
+      </div>
+    </div>
   </div>
 
   <script src="js/script.js"></script>
