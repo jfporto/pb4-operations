@@ -43,7 +43,7 @@
   <!-- ================= NAV ================= -->
   <header class="nav" id="nav">
     <div class="nav__inner">
-      <a href="#hero" class="nav__logo">PB4 OPERATIONS</a>
+      <a href="#hero" class="nav__logo"><img src="images/logo/pb4-logo.svg" alt="PB4 Operations" class="nav__logo-img"></a>
       <nav class="nav__links" aria-label="Primary">
         <a href="#about">About</a>
         <a href="#services">Services</a>
@@ -91,7 +91,7 @@
   <section class="team section" id="team">
     <div class="section__inner">
       <span class="section-eyebrow reveal">Our Team</span>
-      <h2 class="section__title team__title reveal">Meet the People Behind PB4</h2>
+      <h2 class="section__title team__title reveal">Meet the People Behind <span class="text-amber">PB4</span></h2>
       <p class="team__intro reveal">Our team brings hands-on experience, dependable leadership, and a shared commitment to delivering quality work for every client and every project.</p>
 
       <div class="team__grid">
@@ -439,53 +439,58 @@
   <!-- ================= PROJECTS ================= -->
   <section class="projects section" id="projects">
     <div class="section__inner">
-      <h2 class="section__title section__title--center reveal">Selected Projects</h2>
-      <p class="projects__intro reveal">A look at the craftsmanship behind every PB4 installation.</p>
-      <div class="projects__grid">
-        <div class="project-card reveal">
-          <img src="images/projects/project-1.jpg" alt="Reliable power installation for a modern home" loading="lazy">
-          <span class="project-card__tag">Battery Storage</span>
-          <div class="project-card__caption">
-            <h3>Reliable Power Solutions for Modern Homes</h3>
-            <p>A clean installation completed with a focus on efficient performance and dependable everyday power.</p>
-          </div>
+      <div class="projects__top">
+        <div class="projects__intro-col reveal">
+          <span class="section-eyebrow">Our Projects</span>
+          <h2 class="section__title projects__title">From Plan to <span class="text-amber">Reality.</span></h2>
+          <p class="projects__intro">Explore real PB4 Operations projects across electrical, battery storage, and energy solutions — each reflecting the care, precision, and attention we bring to every job.</p>
+          <button type="button" class="projects__explore" id="projectsExplore">
+            <span class="projects__explore-line" aria-hidden="true"></span>
+            <span class="projects__explore-text">Explore the Work <span aria-hidden="true">→</span></span>
+          </button>
         </div>
-        <div class="project-card reveal">
-          <img src="images/projects/project-2.png" alt="Hybrid solar and battery storage system" loading="lazy">
-          <span class="project-card__tag">Battery Storage</span>
-          <div class="project-card__caption">
-            <h3>Hybrid Solar and Battery Power System</h3>
-            <p>Combines solar generation with battery storage to support steady power and added household resilience.
-            </p>
+
+        <div class="projects__gallery">
+          <div class="project-card project-card--featured reveal" data-title="Hybrid Solar and Battery Power System" data-caption="Combines solar generation with battery storage to support steady power and added household resilience.">
+            <img src="images/projects/project-2.png" alt="Hybrid solar and battery storage system" loading="lazy">
+            <div class="project-card__caption">
+              <span class="project-card__featured-label">Featured Project</span>
+              <h3>Hybrid Battery Power System</h3>
+            </div>
           </div>
-        </div>
-        <div class="project-card reveal">
-          <img src="images/projects/project-3.jpg" alt="Completed PB4 Operations installation project" loading="lazy">
-          <span class="project-card__tag">Battery Storage</span>
-          <div class="project-card__caption">
-            <h3>Craftsmanship That Speaks for Itself</h3>
-            <p>Highlights careful workmanship and attention to detail throughout another completed PB4 project.</p>
-          </div>
-        </div>
-        <div class="project-card reveal">
-          <img src="images/projects/project-4.jpg" alt="Residential power installation project" loading="lazy">
-          <span class="project-card__tag">Electrical</span>
-          <div class="project-card__caption">
-            <h3>Powering the Future, One Home at a Time</h3>
-            <p>Advances the PB4 vision with another completed project focused on consistent power for the home.</p>
-          </div>
-        </div>
-        <div class="project-card reveal">
-          <img src="images/projects/project-5.png" alt="Completed PB4 Operations home project" loading="lazy">
-          <span class="project-card__tag">Battery Storage</span>
-          <div class="project-card__caption">
-            <h3>Another Project Completed by PB4 Operations</h3>
-            <p>Showcases another home project, reflecting the company's commitment to strong workmanship and results.
-            </p>
+          <div class="projects__gallery-grid">
+            <div class="project-card reveal" data-title="Reliable Power Solutions for Modern Homes" data-caption="A clean installation completed with a focus on efficient performance and dependable everyday power.">
+              <img src="images/projects/project-1.jpg" alt="Reliable power installation for a modern home" loading="lazy">
+              <div class="project-card__caption"><h3>Reliable Power Solutions for Modern Homes</h3></div>
+            </div>
+            <div class="project-card reveal" data-title="Craftsmanship That Speaks for Itself" data-caption="Highlights careful workmanship and attention to detail throughout another completed PB4 project.">
+              <img src="images/projects/project-3.jpg" alt="Completed PB4 Operations installation project" loading="lazy">
+              <div class="project-card__caption"><h3>Craftsmanship That Speaks for Itself</h3></div>
+            </div>
+            <div class="project-card reveal" data-title="Powering the Future, One Home at a Time" data-caption="Advances the PB4 vision with another completed project focused on consistent power for the home.">
+              <img src="images/projects/project-4.jpg" alt="Residential power installation project" loading="lazy">
+              <div class="project-card__caption"><h3>Powering the Future, One Home at a Time</h3></div>
+            </div>
+            <div class="project-card reveal" data-title="Another Project Completed by PB4 Operations" data-caption="Showcases another home project, reflecting the company's commitment to strong workmanship and results.">
+              <img src="images/projects/project-5.png" alt="Completed PB4 Operations home project" loading="lazy">
+              <div class="project-card__caption"><h3>Another Project Completed by PB4 Operations</h3></div>
+            </div>
           </div>
         </div>
       </div>
-      <p class="projects__cta reveal">Have a project like this in mind? <a href="#contact">Let's talk.</a></p>
+
+      <div class="projects__cta-card reveal">
+        <div class="projects__cta-left">
+          <svg class="projects__cta-icon" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <path d="M24 6l4 14 14 4-14 4-4 14-4-14-14-4 14-4z" stroke="#E8A33D" stroke-width="2" stroke-linejoin="round"/>
+          </svg>
+          <div>
+            <p class="projects__cta-title">Have a project in mind?</p>
+            <p class="projects__cta-sub">Tell us what you need — we'll help you plan it out.</p>
+          </div>
+        </div>
+        <a href="#contact" class="btn btn--primary projects__cta-btn">Contact Us <span aria-hidden="true">→</span></a>
+      </div>
     </div>
   </section>
 
@@ -514,26 +519,82 @@
   <!-- ================= CONTACT ================= -->
   <section class="contact section" id="contact">
     <div class="section__inner contact__grid">
-      <div class="contact__form-wrap reveal">
-        <h2 class="section__title">Contact Us</h2>
+      <div class="contact__intro reveal">
+        <span class="section-eyebrow">Let's Work Together</span>
+        <h2 class="section__title contact__title">Let's Make It <span class="text-amber">Happen.</span></h2>
+        <p class="contact__lede">Tell us what you're working on and how we can help. Our team is ready to learn about your needs and discuss the right next step.</p>
+
+        <div class="contact__points">
+          <div class="contact__point">
+            <svg class="contact__point-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <path d="M6.6 10.8c1.4 2.8 3.8 5.2 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.5.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1C10.6 21 3 13.4 3 4c0-.6.4-1 1-1h3.4c.6 0 1 .4 1 1 0 1.2.2 2.4.6 3.5.1.3 0 .7-.2 1L6.6 10.8Z" stroke="#E8A33D" stroke-width="1.6" stroke-linejoin="round"/>
+            </svg>
+            <div>
+              <span class="contact__point-label">Call Us</span>
+              <p class="contact__point-value">713-255-2361<br>Mon – Fri, 8:00 AM – 4:00 PM</p>
+            </div>
+          </div>
+          <div class="contact__point">
+            <svg class="contact__point-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <path d="M12 21s7-6.1 7-11.5A7 7 0 0 0 5 9.5C5 14.9 12 21 12 21Z" stroke="#E8A33D" stroke-width="1.6" stroke-linejoin="round"/>
+              <circle cx="12" cy="9.5" r="2.5" stroke="#E8A33D" stroke-width="1.6"/>
+            </svg>
+            <div>
+              <span class="contact__point-label">Service Area</span>
+              <p class="contact__point-value">Plano, TX<br>&amp; Surrounding Areas</p>
+            </div>
+          </div>
+          <div class="contact__point">
+            <svg class="contact__point-icon" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <path d="M24 4 8 10v12c0 12 8 18 16 22 8-4 16-10 16-22V10L24 4Z" stroke="#E8A33D" stroke-width="2" stroke-linejoin="round"/>
+              <path d="M17 24l5 5 10-11" stroke="#E8A33D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <div>
+              <span class="contact__point-label">Licensed in Texas</span>
+              <p class="contact__point-value">TDLR #224897<br>Master Electrician</p>
+            </div>
+          </div>
+        </div>
+
+        <a href="https://instagram.com/pb4operations" class="contact__point contact__social" target="_blank" rel="noopener noreferrer" aria-label="PB4 Operations on Instagram">
+          <svg class="contact__point-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <rect x="2" y="2" width="20" height="20" rx="5" stroke="#E8A33D" stroke-width="1.6"/>
+            <circle cx="12" cy="12" r="4.5" stroke="#E8A33D" stroke-width="1.6"/>
+            <circle cx="17.5" cy="6.5" r="1.2" fill="#E8A33D"/>
+          </svg>
+          <div>
+            <span class="contact__point-label">Follow Us</span>
+            <p class="contact__point-value">@pb4operations</p>
+          </div>
+        </a>
+      </div>
+
+      <div class="contact__panel reveal">
+        <span class="section-eyebrow">Project Inquiry</span>
         <form class="contact__form" id="contactForm" action="contact-handler.php" method="POST">
-          <label for="name">Name</label>
-          <input type="text" id="name" name="name" required>
+          <div class="contact__form-row">
+            <div class="contact__field">
+              <label for="name">Full Name</label>
+              <input type="text" id="name" name="name" required>
+            </div>
+            <div class="contact__field">
+              <label for="contactMethod">Email or Phone</label>
+              <input type="text" id="contactMethod" name="contactMethod" required>
+            </div>
+          </div>
 
-          <label for="contactMethod">Email or Phone</label>
-          <input type="text" id="contactMethod" name="contactMethod" required>
-
-          <label for="service">Service</label>
-          <select id="service" name="service">
-            <option value="">General Inquiry</option>
+          <label for="service">What can we help with?</label>
+          <select id="service" name="service" required>
+            <option value="" disabled selected>Select a service</option>
             <option value="Construction">Construction</option>
             <option value="Electrical">Electrical</option>
             <option value="Battery Storage">Battery Storage</option>
             <option value="Virtual Power Plants">Virtual Power Plants</option>
+            <option value="Other">Other</option>
           </select>
 
-          <label for="message">Message</label>
-          <textarea id="message" name="message" rows="5" required></textarea>
+          <label for="message">Tell us about your project</label>
+          <textarea id="message" name="message" rows="3" required></textarea>
 
           <!-- Honeypot: hidden from real users, bots tend to fill every field -->
           <div class="hp-field" aria-hidden="true">
@@ -541,24 +602,20 @@
             <input type="text" id="company" name="company" tabindex="-1" autocomplete="off">
           </div>
 
-          <button type="submit" class="btn btn--primary">Send Message</button>
+          <button type="submit" class="btn btn--primary contact__submit">Send Your Inquiry <span aria-hidden="true">→</span></button>
           <p class="contact__form-status" id="formStatus" role="status" aria-live="polite"></p>
+
+          <div class="contact__trust">
+            <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <rect x="5" y="11" width="14" height="9" rx="2" stroke="#E8A33D" stroke-width="1.6"/>
+              <path d="M8 11V8a4 4 0 0 1 8 0v3" stroke="#E8A33D" stroke-width="1.6" stroke-linecap="round"/>
+            </svg>
+            <div>
+              <p class="contact__trust-title">Your information is safe.</p>
+              <p class="contact__trust-sub">We respect your privacy.</p>
+            </div>
+          </div>
         </form>
-      </div>
-      <div class="contact__info reveal">
-        <h3>Get in Touch</h3>
-        <p>3605 Waddell Dr<br>Plano, Texas 75025</p>
-        <p><a href="tel:7132552361">713-255-2361</a></p>
-        <p>TDLR License #224897 — Master Electrician</p>
-        <a href="https://instagram.com/pb4operations" class="social-link" target="_blank" rel="noopener noreferrer"
-          aria-label="PB4 Operations on Instagram">
-          <svg viewBox="0 0 24 24" width="28" height="28" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <rect x="2" y="2" width="20" height="20" rx="5" stroke="#F5F1E8" stroke-width="1.6" />
-            <circle cx="12" cy="12" r="4.5" stroke="#F5F1E8" stroke-width="1.6" />
-            <circle cx="17.5" cy="6.5" r="1.2" fill="#F5F1E8" />
-          </svg>
-          <span>@pb4operations</span>
-        </a>
       </div>
     </div>
   </section>
@@ -582,7 +639,15 @@
   <!-- ================= LIGHTBOX ================= -->
   <div class="lightbox" id="lightbox" aria-hidden="true">
     <button class="lightbox__close" id="lightboxClose" aria-label="Close full-size photo">&times;</button>
-    <img id="lightboxImg" src="" alt="">
+    <button class="lightbox__nav lightbox__nav--prev" id="lightboxPrev" aria-label="Previous project">&#8249;</button>
+    <button class="lightbox__nav lightbox__nav--next" id="lightboxNext" aria-label="Next project">&#8250;</button>
+    <div class="lightbox__content">
+      <img id="lightboxImg" src="" alt="">
+      <div class="lightbox__info">
+        <h3 id="lightboxTitle"></h3>
+        <p id="lightboxCaption"></p>
+      </div>
+    </div>
   </div>
 
   <!-- ================= WELCOME POPUP ================= -->

@@ -125,55 +125,119 @@
   }
 
   /* ---------------------------------------------------------
-     Projects lightbox
+     Projects lightbox — image + title + caption, with
+     prev/next navigation across all projects.
   --------------------------------------------------------- */
   var lightbox = document.getElementById('lightbox');
   var lightboxImg = document.getElementById('lightboxImg');
+  var lightboxTitle = document.getElementById('lightboxTitle');
+  var lightboxCaption = document.getElementById('lightboxCaption');
   var lightboxClose = document.getElementById('lightboxClose');
+  var lightboxPrev = document.getElementById('lightboxPrev');
+  var lightboxNext = document.getElementById('lightboxNext');
   var lastFocused = null;
-
-  function openLightbox(img) {
-    lastFocused = document.activeElement;
-    lightboxImg.src = img.src;
-    lightboxImg.alt = img.alt;
-    lightbox.classList.add('is-open');
-    lightbox.setAttribute('aria-hidden', 'false');
-    document.body.style.overflow = 'hidden';
-    lightboxClose.focus();
-  }
-
-  function closeLightbox() {
-    lightbox.classList.remove('is-open');
-    lightbox.setAttribute('aria-hidden', 'true');
-    document.body.style.overflow = '';
-    if (lastFocused) lastFocused.focus();
-  }
+  var lightboxItems = [];
+  var lightboxIndex = 0;
 
   if (lightbox && lightboxImg && lightboxClose) {
-    document.querySelectorAll('.project-card').forEach(function (card) {
-      var img = card.querySelector('img');
-      if (!img) return;
+    var projectCards = document.querySelectorAll('.project-card');
 
+    lightboxItems = Array.prototype.map.call(projectCards, function (card) {
+      var img = card.querySelector('img');
+      return {
+        src: img.src,
+        alt: img.alt,
+        title: card.getAttribute('data-title') || img.alt,
+        caption: card.getAttribute('data-caption') || ''
+      };
+    });
+
+    function renderLightbox(index) {
+      var item = lightboxItems[index];
+      lightboxImg.src = item.src;
+      lightboxImg.alt = item.alt;
+      if (lightboxTitle) lightboxTitle.textContent = item.title;
+      if (lightboxCaption) lightboxCaption.textContent = item.caption;
+    }
+
+    function openLightbox(index) {
+      lastFocused = document.activeElement;
+      lightboxIndex = index;
+      renderLightbox(lightboxIndex);
+      lightbox.classList.add('is-open');
+      lightbox.setAttribute('aria-hidden', 'false');
+      document.body.style.overflow = 'hidden';
+      lightboxClose.focus();
+    }
+
+    function closeLightbox() {
+      lightbox.classList.remove('is-open');
+      lightbox.setAttribute('aria-hidden', 'true');
+      document.body.style.overflow = '';
+      if (lastFocused) lastFocused.focus();
+    }
+
+    function showNext() {
+      lightboxIndex = (lightboxIndex + 1) % lightboxItems.length;
+      renderLightbox(lightboxIndex);
+    }
+
+    function showPrev() {
+      lightboxIndex = (lightboxIndex - 1 + lightboxItems.length) % lightboxItems.length;
+      renderLightbox(lightboxIndex);
+    }
+
+    projectCards.forEach(function (card, index) {
       card.setAttribute('role', 'button');
       card.setAttribute('tabindex', '0');
-      card.setAttribute('aria-label', 'View larger photo: ' + img.alt);
+      card.setAttribute('aria-label', 'View project: ' + (card.getAttribute('data-title') || ''));
 
-      card.addEventListener('click', function () { openLightbox(img); });
+      card.addEventListener('click', function () { openLightbox(index); });
       card.addEventListener('keydown', function (e) {
         if (e.key === 'Enter' || e.key === ' ') {
           e.preventDefault();
-          openLightbox(img);
+          openLightbox(index);
         }
       });
     });
 
     lightboxClose.addEventListener('click', closeLightbox);
+
+    if (lightboxPrev) {
+      lightboxPrev.addEventListener('click', function (e) {
+        e.stopPropagation();
+        showPrev();
+      });
+    }
+
+    if (lightboxNext) {
+      lightboxNext.addEventListener('click', function (e) {
+        e.stopPropagation();
+        showNext();
+      });
+    }
+
     lightbox.addEventListener('click', function (e) {
       if (e.target === lightbox) closeLightbox();
     });
+
     document.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape' && lightbox.classList.contains('is-open')) closeLightbox();
+      if (!lightbox.classList.contains('is-open')) return;
+      if (e.key === 'Escape') closeLightbox();
+      if (e.key === 'ArrowRight') showNext();
+      if (e.key === 'ArrowLeft') showPrev();
     });
+
+    /* "Explore the Work" opens the lightbox on the featured project */
+    var exploreBtn = document.getElementById('projectsExplore');
+    if (exploreBtn) {
+      var featuredIndex = Array.prototype.findIndex.call(projectCards, function (c) {
+        return c.classList.contains('project-card--featured');
+      });
+      exploreBtn.addEventListener('click', function () {
+        openLightbox(featuredIndex >= 0 ? featuredIndex : 0);
+      });
+    }
   }
 
   /* ---------------------------------------------------------
