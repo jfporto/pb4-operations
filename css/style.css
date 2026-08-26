@@ -806,6 +806,14 @@ button {
 /* =============================================================
    How We Work
    ============================================================= */
+.how__intro {
+  text-align: center;
+  max-width: 560px;
+  margin: 0 auto;
+  color: rgba(245, 241, 232, 0.75);
+  font-size: 15px;
+}
+
 .how__grid {
   display: grid;
   grid-template-columns: 1fr;
