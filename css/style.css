@@ -132,7 +132,8 @@ button {
 
 /* Anchor targets clear the fixed bar */
 section[id],
-.identity__block[id] {
+.identity__block[id],
+.trust__licensed[id] {
   scroll-margin-top: calc(var(--nav-height-scrolled) + 18px);
 }
 
@@ -204,6 +205,131 @@ section[id],
   border: 1px solid rgba(232, 163, 61, 0.18);
   mask-image: linear-gradient(to top, black 10%, transparent 65%);
   -webkit-mask-image: linear-gradient(to top, black 10%, transparent 65%);
+}
+
+/* =============================================================
+   Section seams — the shared bridge between two sections.
+
+   A page built from sections reads as one scroll only if the
+   boundaries are designed. Two things have to carry across each
+   join: the ground tone, and at least one graphic layer.
+
+   TONE — every boundary has a named colour below. The section
+   above ends on it and the section below starts on it, so the
+   two gradients meet without a step.
+
+   GRAPHIC — a .seam is an inert band that overlaps the join and
+   lets one layer continue through it. Convention: the LOWER
+   section owns the boundary with .seam--top (it washes the
+   upper section's ground down and continues the graphic). The
+   upper section may add .seam--bottom to project its own light
+   or geometry downwards.
+
+       <div class="seam seam--top seam--rake" aria-hidden="true"></div>
+
+   Tune per boundary with --seam-h, --seam-from, --seam-line,
+   --seam-rake-angle, --seam-rake-gap and --seam-glow. Nothing
+   here is boundary-specific, so new sections reuse it as is.
+   ============================================================= */
+:root {
+  /* Ground tone at each boundary — shared by both neighbours */
+  --ground-about-svc: #1B1F27;
+  --ground-svc-trust: #161E2B;
+  --ground-trust-how: #12161E;
+  --ground-how-projects: var(--color-charcoal);
+}
+
+.seam {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: var(--seam-h, clamp(104px, 12vw, 190px));
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+}
+
+.seam--top {
+  top: 0;
+}
+
+.seam--bottom {
+  bottom: 0;
+}
+
+/* Tonal wash — the neighbour's ground colour bleeds across the join */
+.seam::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to bottom, var(--seam-from, transparent) 0%, transparent 94%);
+}
+
+.seam--bottom::before {
+  background: linear-gradient(to top, var(--seam-from, transparent) 0%, transparent 94%);
+}
+
+/* Rake — the industrial hatch keeps running through the join and
+   dissolves on both sides of it, so neither section's geometry
+   simply stops at an edge. */
+.seam--rake::after {
+  content: '';
+  position: absolute;
+  left: -12%;
+  right: -12%;
+  top: -40%;
+  bottom: -40%;
+  background: repeating-linear-gradient(var(--seam-rake-angle, 102deg),
+      var(--seam-line, rgba(245, 241, 232, 0.07)) 0 1px,
+      transparent 1px var(--seam-rake-gap, 84px));
+  -webkit-mask-image: linear-gradient(to bottom, transparent 4%, black 46%, transparent 94%);
+  mask-image: linear-gradient(to bottom, transparent 4%, black 46%, transparent 94%);
+}
+
+/* Edge light — atmospheric pool sitting on the join, so the two
+   sections share one light source rather than two */
+.seam--glow {
+  background: radial-gradient(var(--seam-glow-shape, 62% 118% at 50% 100%),
+      var(--seam-glow, rgba(31, 58, 95, 0.42)), transparent 72%);
+}
+
+.seam--bottom.seam--glow {
+  background: radial-gradient(var(--seam-glow-shape, 62% 118% at 50% 0%),
+      var(--seam-glow, rgba(31, 58, 95, 0.42)), transparent 72%);
+}
+
+/* EDGE DISSOLVE — the other half of the contract. A seam can only
+   match a tone that is actually there, and a section's composited
+   edge colour is its base gradient PLUS every decorative layer on
+   top. So each section masks its own planes and light pools away
+   before its edges; what meets at a boundary is then the ground
+   colour and nothing else. Applied per layer in each section block,
+   using these two ramps. */
+:root {
+  --edge-fade-bottom: linear-gradient(to bottom, black 56%, transparent 96%);
+  --edge-fade-top: linear-gradient(to bottom, transparent 2%, black 34%);
+  --edge-fade-both: linear-gradient(to bottom, transparent 2%, black 30%, black 82%, transparent 100%);
+}
+
+/* Filament — a single hairline that crosses the boundary and fades
+   out either side, used where a harder join needs stitching */
+.seam--filament {
+  --seam-filament-y: 50%;
+}
+
+.seam--filament::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: var(--seam-filament-y);
+  height: 1px;
+  background: linear-gradient(90deg,
+      transparent,
+      var(--seam-filament-color, rgba(232, 163, 61, 0.42)) 26%,
+      rgba(245, 241, 232, 0.08) 68%,
+      transparent);
+  transform: rotate(var(--seam-filament-tilt, -0.5deg));
 }
 
 /* =============================================================
@@ -689,6 +815,7 @@ section[id],
 
 .hero__headline-line--strong {
   font-weight: var(--fw-semibold);
+  color: var(--color-amber);
 }
 
 .hero__subtitle {
@@ -813,6 +940,8 @@ section[id],
       transparent 88.3%),
     /* seats the composition on a deeper base */
     radial-gradient(76% 46% at 46% 112%, rgba(9, 11, 15, 0.6), transparent 72%);
+  mask-image: var(--edge-fade-bottom);
+  -webkit-mask-image: var(--edge-fade-bottom);
 }
 
 /* Field of diagonal hairlines, fading as it crosses the composition */
@@ -825,8 +954,14 @@ section[id],
   background: repeating-linear-gradient(102deg,
       rgba(245, 241, 232, 0.055) 0 1px,
       transparent 1px 84px);
-  mask-image: linear-gradient(145deg, black 0%, rgba(0, 0, 0, 0.45) 42%, transparent 70%);
-  -webkit-mask-image: linear-gradient(145deg, black 0%, rgba(0, 0, 0, 0.45) 42%, transparent 70%);
+  mask-image:
+    linear-gradient(145deg, black 0%, rgba(0, 0, 0, 0.45) 42%, transparent 70%),
+    linear-gradient(to bottom, black 72%, transparent 100%);
+  -webkit-mask-image:
+    linear-gradient(145deg, black 0%, rgba(0, 0, 0, 0.45) 42%, transparent 70%),
+    linear-gradient(to bottom, black 72%, transparent 100%);
+  mask-composite: intersect;
+  -webkit-mask-composite: source-in;
 }
 
 /* Atmospheric light: warm pool behind the title, cool volume behind the
@@ -837,6 +972,8 @@ section[id],
     radial-gradient(40% 46% at 72% 30%, rgba(232, 163, 61, 0.1), transparent 70%),
     radial-gradient(62% 60% at 98% 86%, rgba(31, 58, 95, 0.66), transparent 72%),
     radial-gradient(38% 34% at 6% 96%, rgba(232, 163, 61, 0.08), transparent 72%);
+  mask-image: var(--edge-fade-bottom);
+  -webkit-mask-image: var(--edge-fade-bottom);
 }
 
 .about .fx--texture {
@@ -1017,124 +1154,533 @@ section[id],
 }
 
 /* =============================================================
-   Services
+   Services — photographic accordion panels
    ============================================================= */
-.services__intro {
-  text-align: center;
-  max-width: 560px;
-  margin: 0 auto 48px;
-  color: rgba(245, 241, 232, 0.75);
-  font-size: 15px;
+.svc {
+  position: relative;
+  overflow: hidden;
+  /* Picks the About gradient up where it ends and rolls it towards navy */
+  background: linear-gradient(178deg,
+      var(--ground-about-svc) 0%,
+      #1A202B 26%,
+      #19222F 62%,
+      var(--ground-svc-trust) 100%);
+  padding: clamp(104px, 11vw, 160px) 0 clamp(84px, 10vw, 136px);
 }
 
-.services__divider {
+/* --- Background: same four resources as About, weighted differently.
+   About opened towards the upper right with warm light; Services mirrors
+   it — cool navy volume on the left, warm rim on the right — and swaps
+   the diagonal hatch for a vertical measure, so the two sections share a
+   language without repeating a composition. --- */
+.svc::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    /* navy plane sweeping in from the lower right */
+    linear-gradient(254deg,
+      transparent 34%,
+      rgba(42, 74, 114, 0.26) 37%,
+      rgba(31, 58, 95, 0.13) 64%,
+      rgba(31, 58, 95, 0.02) 86%,
+      transparent 88%),
+    /* deeper shelf under the section head, held clear of the join */
+    radial-gradient(84% 34% at 54% 4%, rgba(9, 11, 15, 0.4), transparent 72%);
+  mask-image: var(--edge-fade-both);
+  -webkit-mask-image: var(--edge-fade-both);
+}
+
+/* Vertical measure lines — reads as a rhythm against the horizontal rows */
+.svc::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(90deg,
+      rgba(245, 241, 232, 0.05) 0 1px,
+      transparent 1px 108px);
+  mask-image:
+    linear-gradient(202deg, black 0%, rgba(0, 0, 0, 0.32) 46%, transparent 76%),
+    linear-gradient(to bottom, transparent 0%, black 18%);
+  -webkit-mask-image:
+    linear-gradient(202deg, black 0%, rgba(0, 0, 0, 0.32) 46%, transparent 76%),
+    linear-gradient(to bottom, transparent 0%, black 18%);
+  mask-composite: intersect;
+  -webkit-mask-composite: source-in;
+}
+
+/* About -> Services: the About hatch keeps its 102deg run through the
+   join, and the About ground washes down past it */
+.svc > .seam--top {
+  --seam-h: clamp(130px, 15vw, 240px);
+  --seam-from: var(--ground-about-svc);
+  --seam-line: rgba(245, 241, 232, 0.075);
+  --seam-rake-angle: 102deg;
+  --seam-rake-gap: 84px;
+}
+
+.svc .fx--light {
+  background:
+    radial-gradient(44% 40% at 97% 3%, rgba(232, 163, 61, 0.17), transparent 68%),
+    radial-gradient(58% 52% at 2% 32%, rgba(31, 58, 95, 0.62), transparent 72%),
+    radial-gradient(52% 42% at 72% 98%, rgba(42, 74, 114, 0.42), transparent 72%),
+    radial-gradient(30% 26% at 22% 90%, rgba(232, 163, 61, 0.07), transparent 70%);
+  mask-image: var(--edge-fade-both);
+  -webkit-mask-image: var(--edge-fade-both);
+}
+
+.svc .fx--texture {
+  background-image: radial-gradient(rgba(245, 241, 232, 0.13) 1px, transparent 1px);
+  background-size: 24px 24px;
+  mask-image:
+    radial-gradient(50% 46% at 1% 10%, black, transparent 74%),
+    radial-gradient(42% 36% at 97% 93%, rgba(0, 0, 0, 0.65), transparent 72%);
+  -webkit-mask-image:
+    radial-gradient(50% 46% at 1% 10%, black, transparent 74%),
+    radial-gradient(42% 36% at 97% 93%, rgba(0, 0, 0, 0.65), transparent 72%);
+}
+
+.svc .fx--diagonals::before {
+  top: 13%;
+  background: linear-gradient(90deg, transparent, rgba(232, 163, 61, 0.42) 22%, rgba(245, 241, 232, 0.1) 62%, transparent);
+  transform: rotate(-1.6deg);
+}
+
+.svc .fx--diagonals::after {
+  bottom: 5%;
+  background: linear-gradient(90deg, transparent, rgba(245, 241, 232, 0.14) 26%, rgba(245, 241, 232, 0.06) 74%, transparent);
+  transform: rotate(1.4deg);
+}
+
+.svc__inner {
+  position: relative;
+  z-index: 1;
   max-width: var(--max-width);
-  margin: 56px auto;
-  height: 1px;
-  background: rgba(232, 163, 61, 0.3);
+  margin: 0 auto;
+  padding: 0 var(--gutter);
 }
 
-.services__group .section-eyebrow {
-  margin-bottom: 28px;
-}
-
-.services__grid {
+/* --- Head: title left, intro set against it --- */
+.svc__head {
   display: grid;
-  grid-template-columns: 1fr;
-  gap: 24px;
-  align-items: start;
+  gap: clamp(20px, 2.6vw, 34px);
+  margin-bottom: clamp(40px, 5vw, 68px);
 }
 
-.service-card {
-  background: rgba(31, 58, 95, 0.15);
-  border: 1px solid rgba(31, 58, 95, 0.6);
-  border-radius: 10px;
-  padding: 44px 34px;
-  transition: transform var(--transition-fast), border-color var(--transition-fast);
+.svc__title {
+  font-size: clamp(30px, 4.2vw, 50px);
+  line-height: 1.08;
+  letter-spacing: -0.015em;
 }
 
-.service-card:hover {
-  transform: translateY(-4px);
-  border-color: var(--color-amber);
+.svc__title-line {
+  display: block;
+  font-weight: var(--fw-light);
+  color: var(--color-cream);
 }
 
-.service-card__icon {
-  width: 56px;
-  height: 56px;
-  margin-bottom: 24px;
+.svc__title-line--accent {
+  font-weight: var(--fw-semibold);
+  color: var(--color-amber);
 }
 
-.service-card h3 {
-  font-size: 23px;
-  margin-bottom: 14px;
+.svc__intro {
+  font-size: var(--step-lead);
+  font-weight: var(--fw-light);
+  line-height: 1.7;
+  color: var(--text-secondary);
+  max-width: 58ch;
 }
 
-.service-card p {
-  color: rgba(245, 241, 232, 0.8);
-  font-size: 15px;
-  line-height: 1.6;
+@media (min-width: 1000px) {
+  .svc__head {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 0.92fr);
+    align-items: end;
+    gap: clamp(32px, 5vw, 80px);
+  }
+
+  .svc__intro {
+    padding-bottom: 6px;
+  }
 }
 
-.service-card--placeholder {
-  background: rgba(31, 58, 95, 0.06);
-  border-style: dashed;
-  border-color: rgba(31, 58, 95, 0.5);
+/* --- Groups: Core Services / Advanced Solutions --- */
+.svc-group + .svc-group {
+  margin-top: clamp(44px, 5vw, 72px);
 }
 
-.service-card--placeholder .service-card__icon { opacity: 0.6; }
-
-.service-card--placeholder h3 { color: rgba(245, 241, 232, 0.6); }
-
-.service-card--placeholder p { color: rgba(245, 241, 232, 0.45); }
-
-.service-card--placeholder:hover {
-  transform: none;
-  border-color: rgba(31, 58, 95, 0.5);
-}
-
-.service-card__toggle {
+.svc-group__label {
   display: flex;
   align-items: center;
-  gap: 6px;
-  margin-top: 18px;
-  background: none;
-  border: none;
-  padding: 0;
-  color: var(--color-amber);
-  font-family: var(--font-body);
-  font-weight: 500;
-  font-size: 14px;
-  transition: opacity var(--transition-fast);
-}
-
-.service-card__toggle:hover {
-  opacity: 0.8;
-}
-
-.service-card__chevron {
-  width: 14px;
-  height: 14px;
-  transition: transform var(--transition-fast);
-}
-
-.service-card__toggle.is-open .service-card__chevron {
-  transform: rotate(180deg);
-}
-
-.service-card__panel {
-  max-height: 0;
-  overflow: hidden;
-  transition: max-height var(--transition-base);
-}
-
-.service-card__panel-inner {
-  padding-top: 18px;
-}
-
-.service-card__panel-inner p {
-  color: rgba(245, 241, 232, 0.8);
-  font-size: 14px;
+  gap: 18px;
   margin-bottom: 18px;
+  font-family: var(--font-body);
+  font-size: 12px;
+  font-weight: var(--fw-semibold);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--text-tertiary);
+}
+
+.svc-group__label::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, var(--line-soft), transparent);
+}
+
+/* --- Rows --- */
+.svc-stack {
+  display: grid;
+  gap: 10px;
+}
+
+.svc-row {
+  position: relative;
+  border: 1px solid var(--line-soft);
+  background: linear-gradient(100deg, rgba(27, 34, 47, 0.86), rgba(22, 27, 37, 0.78));
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  transition: border-color var(--transition-base), background var(--transition-base),
+    box-shadow var(--transition-base);
+}
+
+/* Amber spine: the one signal that marks the active service */
+.svc-row::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: var(--color-amber);
+  transform: scaleY(0);
+  transform-origin: top;
+  transition: transform var(--dur-base) var(--ease-out-soft);
+  z-index: 2;
+}
+
+.svc-row.is-open::before {
+  transform: scaleY(1);
+}
+
+.svc-row.is-open {
+  border-color: rgba(232, 163, 61, 0.34);
+  background: linear-gradient(100deg, rgba(31, 58, 95, 0.44), rgba(22, 27, 37, 0.9) 62%);
+  box-shadow: 0 30px 70px rgba(0, 0, 0, 0.45);
+}
+
+.svc-row__heading {
+  margin: 0;
+  font-family: inherit;
+  font-size: inherit;
+  font-weight: inherit;
+  line-height: inherit;
+}
+
+.svc-row__head {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: clamp(14px, 1.8vw, 24px);
+  width: 100%;
+  min-height: 72px;
+  padding: clamp(16px, 2vw, 22px) clamp(16px, 2vw, 28px);
+  text-align: left;
+  background: none;
+  border: 0;
+  color: inherit;
+  transition: background var(--transition-fast);
+}
+
+.svc-row__head:hover {
+  background: rgba(245, 241, 232, 0.035);
+}
+
+.svc-row__head:focus-visible {
+  outline-offset: -3px;
+}
+
+.svc-row__head--static {
+  cursor: default;
+}
+
+.svc-row__icon {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  flex-shrink: 0;
+  border: 1px solid var(--line-soft);
+  background: rgba(18, 21, 27, 0.5);
+  color: rgba(232, 163, 61, 0.62);
+  transition: color var(--transition-base), border-color var(--transition-base),
+    background var(--transition-base);
+}
+
+.svc-row__icon svg {
+  width: 24px;
+  height: 24px;
+}
+
+.svc-row__head:hover .svc-row__icon {
+  color: var(--color-amber);
+}
+
+.svc-row.is-open .svc-row__icon {
+  color: var(--color-amber);
+  border-color: var(--line-amber);
+  background: var(--amber-wash);
+}
+
+.svc-row__titles {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.svc-row__name {
+  font-family: var(--font-heading);
+  font-size: clamp(19px, 2vw, 24px);
+  font-weight: var(--fw-regular);
+  line-height: 1.2;
+  color: var(--color-cream);
+  transition: color var(--transition-base);
+}
+
+.svc-row.is-open .svc-row__name {
+  font-weight: var(--fw-medium);
+  color: var(--color-amber);
+}
+
+.svc-row__benefit {
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--text-tertiary);
+}
+
+/* Plus that rotates into a minus */
+.svc-row__marker {
+  position: relative;
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+}
+
+.svc-row__marker::before,
+.svc-row__marker::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 1.5px;
+  margin-top: -0.75px;
+  background: var(--text-tertiary);
+  transition: transform var(--dur-base) var(--ease-out-soft), background var(--transition-base);
+}
+
+.svc-row__marker::after {
+  transform: rotate(90deg);
+}
+
+.svc-row__head:hover .svc-row__marker::before,
+.svc-row__head:hover .svc-row__marker::after {
+  background: var(--color-cream);
+}
+
+.svc-row.is-open .svc-row__marker::before,
+.svc-row.is-open .svc-row__marker::after {
+  background: var(--color-amber);
+}
+
+.svc-row.is-open .svc-row__marker::after {
+  transform: rotate(0deg);
+}
+
+/* --- Expanding panel. Rows grow from 0fr to 1fr, so nothing depends on a
+   measured pixel height and the content can never be clipped. Without
+   JavaScript every panel stays open. --- */
+.svc-row__panel {
+  display: grid;
+  grid-template-rows: 1fr;
+}
+
+.js .svc-row__panel {
+  transition: grid-template-rows var(--dur-base) var(--ease-out-soft);
+}
+
+.js .svc-row:not(.is-open) .svc-row__panel {
+  grid-template-rows: 0fr;
+}
+
+.svc-row__panel-clip {
+  overflow: hidden;
+  min-height: 0;
+  visibility: visible;
+}
+
+/* Keeps the collapsed CTA out of the tab order once the row has closed */
+.js .svc-row:not(.is-open) .svc-row__panel-clip {
+  visibility: hidden;
+  transition: visibility 0s linear var(--dur-base);
+}
+
+.svc-row__panel-inner {
+  --svc-fig-h: clamp(158px, 44vw, 196px);
+  display: grid;
+  gap: clamp(18px, 2.4vw, 32px);
+  padding: 4px clamp(16px, 2vw, 28px) clamp(22px, 2.6vw, 32px);
+}
+
+@media (min-width: 860px) {
+  .svc-row__panel-inner {
+    /* Roughly 38% photograph / 62% content: the image supports the
+       copy and the CTA, it does not lead the panel */
+    --svc-fig-h: clamp(172px, 16vw, 226px);
+    grid-template-columns: minmax(0, 0.61fr) minmax(0, 1fr);
+    align-items: center;
+    /* Aligns the panel with the service name above it */
+    padding-left: calc(clamp(16px, 2vw, 28px) + 46px + clamp(14px, 1.8vw, 24px));
+  }
+}
+
+.svc-figure {
+  position: relative;
+  overflow: hidden;
+  background: var(--color-navy-deep);
+  border: 1px solid var(--line-soft);
+  height: var(--svc-fig-h);
+  box-shadow: 0 16px 34px rgba(0, 0, 0, 0.38);
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 20px), calc(100% - 20px) 100%, 0 100%);
+}
+
+.svc-figure img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Reserved photographic slot — deliberately unmistakable */
+.svc-figure--pending {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  height: auto;
+  min-height: var(--svc-fig-h);
+  padding: 18px;
+  text-align: center;
+  border: 1px dashed rgba(232, 163, 61, 0.38);
+  background:
+    repeating-linear-gradient(135deg,
+      rgba(31, 58, 95, 0.2) 0 10px,
+      rgba(18, 21, 27, 0.28) 10px 20px);
+  box-shadow: none;
+  clip-path: none;
+}
+
+.svc-figure__pending {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  color: rgba(232, 163, 61, 0.72);
+}
+
+.svc-figure__pending svg {
+  width: clamp(32px, 4vw, 40px);
+  height: auto;
+}
+
+.svc-figure__pending span {
+  font-size: 11.5px;
+  font-weight: var(--fw-semibold);
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+}
+
+.svc-figure__note {
+  margin-top: 10px;
+  max-width: 30ch;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--text-tertiary);
+}
+
+.svc-row__body {
+  display: grid;
+  justify-items: start;
+  gap: 20px;
+}
+
+.svc-row__body p {
+  font-size: 15px;
+  line-height: 1.75;
+  color: var(--text-secondary);
+  max-width: 54ch;
+}
+
+/* --- Reserved service slots: visible, identifiable, inert --- */
+.svc-row--reserved {
+  border-style: dashed;
+  border-color: rgba(232, 163, 61, 0.26);
+  background: rgba(22, 27, 37, 0.42);
+}
+
+.svc-row--reserved .svc-row__icon {
+  border-style: dashed;
+  border-color: rgba(232, 163, 61, 0.3);
+  color: rgba(232, 163, 61, 0.48);
+}
+
+.svc-row--reserved .svc-row__name {
+  font-weight: var(--fw-light);
+  color: var(--text-tertiary);
+}
+
+.svc-row--reserved .svc-row__benefit {
+  color: var(--text-quiet);
+}
+
+.svc-row__reserved-tag {
+  flex-shrink: 0;
+  padding: 5px 13px;
+  border: 1px dashed rgba(232, 163, 61, 0.42);
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: var(--fw-semibold);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(232, 163, 61, 0.78);
+  white-space: nowrap;
+}
+
+@media (max-width: 559px) {
+  .svc-row__head--static {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .svc-row__reserved-tag {
+    grid-column: 2;
+    grid-row: 2;
+    justify-self: start;
+    margin-top: 10px;
+  }
+}
+
+@media (max-width: 400px) {
+  .svc-row__icon {
+    width: 40px;
+    height: 40px;
+  }
+
+  .svc-row__icon svg {
+    width: 21px;
+    height: 21px;
+  }
 }
 
 /* =============================================================
@@ -1158,6 +1704,15 @@ section[id],
   height: 1px;
   background: var(--color-amber);
   flex-shrink: 0;
+}
+
+/* Centred headings carry the label alone, with no leading rule */
+.section-eyebrow--plain {
+  gap: 0;
+}
+
+.section-eyebrow--plain::before {
+  display: none;
 }
 
 .identity__block { padding: 80px 24px; }
@@ -1335,67 +1890,558 @@ section[id],
 }
 
 /* =============================================================
-   Why PB4
+   Why PB4 + Licensed & Trusted — two blocks, one continuous
+   surface. The residence photograph carries the first; the
+   credential is given its own stage in the second.
    ============================================================= */
-.why {
+.trust {
   position: relative;
-  overflow: hidden;
-  padding: 96px 24px;
+  background: linear-gradient(180deg,
+      var(--ground-svc-trust) 0%,
+      #141A24 44%,
+      var(--ground-trust-how) 100%);
 }
 
-.why__bg {
+/* --- Block 1 — Why PB4 --- */
+.trust__why {
+  position: relative;
+  overflow: hidden;
+  padding: clamp(84px, 10vw, 140px) 0 clamp(72px, 9vw, 116px);
+}
+
+.trust__why-media {
+  position: absolute;
+  inset: 0;
+}
+
+.trust__why-bg {
   position: absolute;
   inset: 0;
   background-size: cover;
-  background-position: center;
+  background-position: 80% 50%;
 }
 
-.why__overlay {
+/* Directional veil: the copy sits on a dark field at the left while the
+   house and the last of the sunset stay readable at the right. The top
+   and bottom edges dissolve into the neighbouring sections. */
+.trust__why-veil {
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, rgba(27, 31, 39, 0.95) 0%, rgba(27, 31, 39, 0.93) 100%);
+  background:
+    linear-gradient(180deg,
+      rgba(22, 30, 43, 0.98) 0%,
+      rgba(20, 26, 36, 0.44) 18%,
+      rgba(18, 22, 30, 0.34) 58%,
+      rgba(18, 22, 30, 0.98) 100%),
+    linear-gradient(96deg,
+      rgba(13, 16, 22, 0.96) 0%,
+      rgba(13, 16, 22, 0.9) 38%,
+      rgba(16, 23, 35, 0.68) 60%,
+      rgba(18, 27, 42, 0.3) 82%,
+      rgba(18, 27, 42, 0.12) 100%);
 }
 
-.why .section__inner {
+.trust__why .fx--diagonals::before {
+  top: 14%;
+  background: linear-gradient(90deg, transparent, rgba(245, 241, 232, 0.16) 24%, transparent 80%);
+}
+
+.trust__why .fx--diagonals::after {
+  bottom: 10%;
+  background: linear-gradient(90deg, transparent, rgba(232, 163, 61, 0.5) 28%, rgba(232, 163, 61, 0.08) 68%, transparent);
+}
+
+.trust__why-inner {
   position: relative;
   z-index: 1;
+  max-width: var(--max-width);
+  margin: 0 auto;
+  padding: 0 var(--gutter);
 }
 
-.why__content {
-  max-width: 560px;
+.trust__why-copy {
+  max-width: 620px;
 }
 
-.why__eyebrow {
+.trust__title {
+  font-size: clamp(32px, 4.6vw, 56px);
+  line-height: 1.06;
+  letter-spacing: -0.015em;
+}
+
+.trust__title-line {
   display: block;
-  color: var(--color-amber);
-  font-size: 13px;
-  font-weight: 500;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  margin-bottom: 12px;
+  font-weight: var(--fw-light);
+  color: var(--color-cream);
 }
 
-.why__content p {
-  color: rgba(245, 241, 232, 0.9);
-  margin-bottom: 28px;
+.trust__title-line--accent {
+  font-weight: var(--fw-semibold);
+  color: var(--color-amber);
+}
+
+.trust__lead {
+  margin-top: clamp(20px, 2.4vw, 28px);
+  font-size: var(--step-lead);
+  font-weight: var(--fw-light);
+  line-height: 1.7;
+  color: var(--text-secondary);
+}
+
+/* Commitments read as a ledger of how the work is run — not as cards */
+.trust__commitments {
+  list-style: none;
+  max-width: 900px;
+  margin-top: clamp(36px, 4.4vw, 56px);
+  display: grid;
+  border-top: 1px solid var(--line-soft);
+}
+
+.trust__commitment {
+  position: relative;
+  padding: clamp(17px, 2vw, 22px) 0 clamp(17px, 2vw, 22px) 26px;
+  border-bottom: 1px solid var(--line-soft);
+}
+
+.trust__commitment::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: calc(clamp(17px, 2vw, 22px) + 0.6em);
+  width: 13px;
+  height: 1px;
+  background: var(--color-amber);
+}
+
+.trust__commitment h3 {
+  font-size: 17px;
+  font-weight: var(--fw-medium);
+  color: var(--color-cream);
+}
+
+.trust__commitment p {
+  margin-top: 6px;
+  max-width: 56ch;
+  font-size: 14.5px;
+  line-height: 1.65;
+  color: var(--text-tertiary);
+}
+
+@media (min-width: 860px) {
+  .trust__commitments {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: clamp(32px, 4vw, 64px);
+  }
+}
+
+/* Reserved for client reviews — flagged, never faked */
+.trust__pending {
+  display: inline-flex;
+  align-items: center;
+  gap: 11px;
+  margin-top: clamp(26px, 3vw, 36px);
+  font-size: 13px;
+  letter-spacing: 0.05em;
+  color: var(--text-tertiary);
+}
+
+.trust__pending-dot {
+  width: 9px;
+  height: 9px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  border: 1px dashed rgba(232, 163, 61, 0.7);
+}
+
+/* --- Block 2 — Licensed & Trusted -------------------------------
+   The photograph is not a card placed beside the text. It is masked
+   into the ground, lit from behind by the same navy volume that
+   lights the block, and the credential closes the editorial column
+   rather than sitting in a plate of its own. --- */
+.trust__licensed {
+  position: relative;
+  overflow: hidden;
+  padding: clamp(66px, 7.5vw, 110px) 0 clamp(96px, 11vw, 152px);
+}
+
+/* Hairline carrying the eye from Why PB4 into this block */
+.trust__licensed::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: var(--gutter);
+  right: var(--gutter);
+  height: 1px;
+  z-index: 1;
+  background: linear-gradient(90deg,
+      rgba(232, 163, 61, 0.55) 0,
+      rgba(232, 163, 61, 0.14) 26%,
+      var(--line-soft) 58%,
+      transparent);
+}
+
+/* Angled plane: volume behind the photograph, no hard edges */
+.trust__licensed::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(98deg,
+      rgba(31, 58, 95, 0.32) 0%,
+      rgba(31, 58, 95, 0.12) 36%,
+      rgba(31, 58, 95, 0.02) 56%,
+      transparent 70%),
+    radial-gradient(66% 52% at 26% 48%, rgba(8, 10, 14, 0.44), transparent 74%);
+  mask-image: var(--edge-fade-bottom);
+  -webkit-mask-image: var(--edge-fade-bottom);
+}
+
+.trust__licensed .fx--light {
+  background:
+    /* navy volume the helmet sits inside */
+    radial-gradient(48% 58% at 27% 50%, rgba(31, 58, 95, 0.74), transparent 72%),
+    /* warm graze picking up the photograph's own rim light */
+    radial-gradient(28% 32% at 41% 74%, rgba(232, 163, 61, 0.17), transparent 70%),
+    /* amber pool behind the credential */
+    radial-gradient(40% 44% at 94% 72%, rgba(232, 163, 61, 0.11), transparent 70%),
+    radial-gradient(52% 44% at 88% 6%, rgba(42, 74, 114, 0.42), transparent 72%);
+  mask-image: var(--edge-fade-bottom);
+  -webkit-mask-image: var(--edge-fade-bottom);
+}
+
+.trust__licensed .fx--texture {
+  background-image: radial-gradient(rgba(245, 241, 232, 0.13) 1px, transparent 1px);
+  background-size: 22px 22px;
+  mask-image:
+    radial-gradient(40% 48% at 97% 30%, black, transparent 72%),
+    radial-gradient(34% 40% at 4% 92%, rgba(0, 0, 0, 0.7), transparent 72%);
+  -webkit-mask-image:
+    radial-gradient(40% 48% at 97% 30%, black, transparent 72%),
+    radial-gradient(34% 40% at 4% 92%, rgba(0, 0, 0, 0.7), transparent 72%);
+}
+
+.trust__licensed .fx--diagonals::before {
+  top: 16%;
+  background: linear-gradient(90deg, transparent, rgba(245, 241, 232, 0.14) 32%, rgba(245, 241, 232, 0.05) 74%, transparent);
+  transform: rotate(-1.4deg);
+}
+
+.trust__licensed .fx--diagonals::after {
+  bottom: 9%;
+  background: linear-gradient(90deg, transparent, rgba(232, 163, 61, 0.34) 24%, rgba(232, 163, 61, 0.08) 56%, transparent 74%);
+  transform: rotate(1.2deg);
+}
+
+.trust__licensed-inner {
+  position: relative;
+  z-index: 1;
+  max-width: var(--max-width);
+  margin: 0 auto;
+  padding: 0 var(--gutter);
+  display: grid;
+  gap: clamp(26px, 3.4vw, 48px);
+  align-items: center;
+}
+
+@media (min-width: 900px) {
+  .trust__licensed-inner {
+    grid-template-columns: minmax(0, 1.04fr) minmax(0, 1fr);
+    gap: clamp(32px, 4vw, 68px);
+  }
+
+  /* The photograph leans towards the page edge, where it dissolves */
+  .trust__helmet {
+    margin-left: calc(var(--gutter) * -0.5);
+  }
+}
+
+/* No frame, no shadow, no clip: the mask is what ends the photograph */
+.trust__helmet {
+  position: relative;
+}
+
+.trust__helmet img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  object-position: 40% 54%;
+  /* Two ramps intersected: the sides dissolve hard (into the page
+     edge on one side, into the text column on the other) while the
+     top and bottom feather gently, so the helmet and the PB4 mark
+     stay fully readable. Where mask-composite is unsupported the
+     image simply keeps its rectangle. */
+  -webkit-mask-image:
+    linear-gradient(94deg, transparent 0%, rgba(0, 0, 0, 0.5) 9%, black 27%, black 55%, rgba(0, 0, 0, 0.42) 80%, transparent 97%),
+    linear-gradient(to bottom, transparent 0%, black 13%, black 83%, transparent 100%);
+  mask-image:
+    linear-gradient(94deg, transparent 0%, rgba(0, 0, 0, 0.5) 9%, black 27%, black 55%, rgba(0, 0, 0, 0.42) 80%, transparent 97%),
+    linear-gradient(to bottom, transparent 0%, black 13%, black 83%, transparent 100%);
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
+}
+
+/* Registration mark — an industrial reference point floating in the
+   atmosphere, not a frame around a card */
+.trust__helmet::before {
+  content: '';
+  position: absolute;
+  left: clamp(6px, 1.4vw, 20px);
+  top: 9%;
+  z-index: 2;
+  width: clamp(42px, 5vw, 68px);
+  aspect-ratio: 1;
+  border-top: 2px solid rgba(232, 163, 61, 0.82);
+  border-left: 2px solid rgba(232, 163, 61, 0.82);
+  pointer-events: none;
+}
+
+.trust__credential {
+  position: relative;
+}
+
+.trust__licensed-title {
+  margin-top: 4px;
+  font-size: clamp(29px, 3.9vw, 47px);
+  line-height: 1.08;
+  letter-spacing: -0.015em;
+}
+
+.trust__licensed-line {
+  display: block;
+  font-weight: var(--fw-light);
+  color: var(--color-cream);
+}
+
+.trust__licensed-line--accent {
+  font-weight: var(--fw-semibold);
+  color: var(--color-amber);
+}
+
+.trust__licensed-lead {
+  margin-top: clamp(18px, 2.2vw, 26px);
+  max-width: 50ch;
+  font-size: 15.5px;
+  line-height: 1.75;
+  color: var(--text-secondary);
+}
+
+/* The credential is the closing movement of the same column: a rule,
+   a label, the number, and what it qualifies. No plate. */
+.trust__license {
+  position: relative;
+  margin-top: clamp(28px, 3.2vw, 40px);
+  padding-top: clamp(22px, 2.6vw, 30px);
+  border-top: 1px solid var(--line-soft);
+}
+
+.trust__license::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: -1px;
+  width: clamp(64px, 8vw, 96px);
+  height: 2px;
+  background: var(--color-amber);
+}
+
+.trust__license-issuer {
+  display: block;
+  font-size: 11.5px;
+  font-weight: var(--fw-medium);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-tertiary);
+}
+
+.trust__license-number {
+  margin: 12px 0 10px;
+  font-family: var(--font-heading);
+  font-size: clamp(42px, 5.6vw, 64px);
+  font-weight: var(--fw-light);
+  line-height: 0.96;
+  letter-spacing: 0.005em;
+  color: var(--color-amber);
+  text-shadow: 0 0 38px rgba(232, 163, 61, 0.28);
+}
+
+.trust__license-hash {
+  margin-right: 3px;
+  font-size: 0.52em;
+  color: rgba(232, 163, 61, 0.55);
+  vertical-align: 0.34em;
+}
+
+.trust__license-class {
+  font-size: 15.5px;
+  font-weight: var(--fw-semibold);
+  letter-spacing: 0.015em;
+  color: var(--color-cream);
+}
+
+.trust__license-area {
+  margin-top: 9px;
+  font-size: 13.5px;
+  letter-spacing: 0.01em;
+  color: var(--text-tertiary);
+}
+
+/* Licensed & Trusted -> How We Work */
+.trust__licensed > .seam--bottom {
+  --seam-h: clamp(120px, 13vw, 210px);
+  --seam-from: var(--ground-trust-how);
+  --seam-glow: rgba(31, 58, 95, 0.34);
+}
+
+@media (max-width: 899px) {
+  .trust__helmet img {
+    aspect-ratio: 3 / 2;
+    -webkit-mask-image:
+      linear-gradient(94deg, transparent 0%, rgba(0, 0, 0, 0.55) 7%, black 22%, black 70%, rgba(0, 0, 0, 0.5) 88%, transparent 100%),
+      linear-gradient(to bottom, transparent 0%, black 12%, black 84%, transparent 100%);
+    mask-image:
+      linear-gradient(94deg, transparent 0%, rgba(0, 0, 0, 0.55) 7%, black 22%, black 70%, rgba(0, 0, 0, 0.5) 88%, transparent 100%),
+      linear-gradient(to bottom, transparent 0%, black 12%, black 84%, transparent 100%);
+  }
+
+  .trust__licensed .fx--light {
+    background:
+      radial-gradient(64% 34% at 50% 24%, rgba(31, 58, 95, 0.7), transparent 74%),
+      radial-gradient(46% 20% at 46% 40%, rgba(232, 163, 61, 0.14), transparent 72%),
+      radial-gradient(60% 32% at 80% 86%, rgba(232, 163, 61, 0.1), transparent 72%);
+  }
+
+  .trust__licensed::after {
+    background:
+      linear-gradient(176deg, rgba(31, 58, 95, 0.26) 0%, rgba(31, 58, 95, 0.06) 42%, transparent 64%),
+      radial-gradient(84% 34% at 50% 26%, rgba(8, 10, 14, 0.4), transparent 76%);
+  }
+}
+
+/* On narrow screens the copy covers the photograph, so the veil closes up */
+@media (max-width: 899px) {
+  .trust__why-bg {
+    background-position: 64% 42%;
+  }
+
+  .trust__why-veil {
+    background:
+      linear-gradient(180deg,
+        rgba(20, 26, 36, 0.97) 0%,
+        rgba(18, 22, 30, 0.74) 26%,
+        rgba(18, 22, 30, 0.9) 54%,
+        rgba(18, 22, 30, 0.98) 100%);
+  }
 }
 
 /* =============================================================
-   How We Work
+   How We Work — one continuous timeline.
+   The breath between Licensed & Trusted and Projects: the lightest
+   background of the three, carrying only what the sequence needs.
    ============================================================= */
-.how__intro {
-  text-align: center;
-  max-width: 560px;
-  margin: 0 auto;
-  color: rgba(245, 241, 232, 0.75);
-  font-size: 15px;
+.how {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(180deg,
+      var(--ground-trust-how) 0%,
+      #161C26 34%,
+      #1A202A 72%,
+      var(--ground-how-projects) 100%);
+  padding: clamp(92px, 10vw, 148px) 0 clamp(96px, 11vw, 152px);
 }
 
-.how__grid {
+.how .fx--light {
+  background:
+    radial-gradient(54% 44% at 50% 4%, rgba(31, 58, 95, 0.5), transparent 72%),
+    radial-gradient(38% 42% at 10% 60%, rgba(31, 58, 95, 0.28), transparent 72%),
+    radial-gradient(46% 38% at 50% 104%, rgba(232, 163, 61, 0.08), transparent 70%);
+  mask-image: linear-gradient(to bottom, transparent 1%, black 26%, black 76%, transparent 99%);
+  -webkit-mask-image: linear-gradient(to bottom, transparent 1%, black 26%, black 76%, transparent 99%);
+}
+
+/* A very wide, very faint hatch: present, never busy */
+.how__grain {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(100deg,
+      rgba(245, 241, 232, 0.038) 0 1px,
+      transparent 1px 132px);
+  mask-image: radial-gradient(78% 64% at 50% 46%, black, transparent 78%);
+  -webkit-mask-image: radial-gradient(78% 64% at 50% 46%, black, transparent 78%);
+}
+
+/* Licensed & Trusted -> How We Work: the hatch of the block above
+   keeps running through the join before it dissolves */
+.how > .seam--top {
+  --seam-h: clamp(130px, 14vw, 230px);
+  --seam-from: var(--ground-trust-how);
+  --seam-line: rgba(245, 241, 232, 0.055);
+  --seam-rake-angle: 100deg;
+  --seam-rake-gap: 118px;
+}
+
+/* How We Work -> Projects */
+.how > .seam--bottom {
+  --seam-h: clamp(90px, 10vw, 150px);
+  --seam-from: var(--ground-how-projects);
+}
+
+.how__inner {
+  position: relative;
+  z-index: 1;
+  max-width: var(--max-width);
+  margin: 0 auto;
+  padding: 0 var(--gutter);
+}
+
+.how__head {
+  max-width: 660px;
+  margin: 0 auto clamp(56px, 6.4vw, 92px);
+  text-align: center;
+}
+
+.how__head .section-eyebrow {
+  margin-bottom: 16px;
+}
+
+.how__title {
+  font-size: clamp(30px, 4vw, 48px);
+  font-weight: var(--fw-light);
+  line-height: 1.1;
+  letter-spacing: -0.015em;
+  color: var(--color-cream);
+}
+
+.how__title-accent {
+  font-weight: var(--fw-semibold);
+  color: var(--color-amber);
+}
+
+.how__intro {
+  margin-top: 18px;
+  font-size: 15.5px;
+  line-height: 1.7;
+  color: var(--text-tertiary);
+}
+
+/* The timeline element is only an observer hook: its children carry
+   the animation, so the block itself must not fade as a whole. */
+.js .how__timeline[data-reveal],
+.js .how__timeline.reveal {
+  opacity: 1;
+  transform: none;
+  transition: none;
+}
+
+.how__steps {
+  --how-gap: clamp(24px, 3vw, 44px);
+  list-style: none;
   display: grid;
-  grid-template-columns: 1fr;
-  gap: 40px;
-  margin-top: 16px;
+  gap: var(--how-gap);
   position: relative;
 }
 
@@ -1403,32 +2449,229 @@ section[id],
   position: relative;
 }
 
-.how__number {
+/* --- The connector. Two layers: a base that settles into the amber
+   line, and a brighter head that runs ahead of it. One element per
+   segment, so the light travels the whole timeline in sequence. --- */
+.how__step::before,
+.how__step::after {
+  content: '';
+  position: absolute;
+  background-repeat: no-repeat;
+}
+
+.how__step::before {
+  background-color: rgba(245, 241, 232, 0.13);
+  background-image: linear-gradient(90deg, rgba(232, 163, 61, 0.8), rgba(232, 163, 61, 0.4));
+  /* Drawn by default: without JavaScript the line is simply there */
+  background-size: 100% 100%;
+}
+
+.how__step::after {
+  background-image: linear-gradient(90deg,
+      rgba(255, 238, 205, 0) 0%,
+      rgba(255, 238, 205, 0) 70%,
+      rgba(255, 238, 205, 0.92) 96%,
+      #FFF6E6 100%);
+  background-size: 0% 100%;
+  opacity: 0;
+}
+
+.js .how__step::before {
+  background-size: 0% 100%;
+}
+
+.js .how__timeline.is-visible .how__step::before {
+  background-size: 100% 100%;
+  transition: background-size 430ms var(--ease-inout) calc(var(--step-index) * 380ms + 180ms);
+}
+
+.js .how__timeline.is-visible .how__step::after {
+  animation: how-head 430ms var(--ease-inout) calc(var(--step-index) * 380ms + 180ms) both;
+}
+
+@keyframes how-head {
+  0% { background-size: 0% 100%; opacity: 0; }
+  16% { opacity: 1; }
+  84% { opacity: 1; }
+  100% { background-size: 100% 100%; opacity: 0; }
+}
+
+.how__step:last-child::before,
+.how__step:last-child::after {
+  content: none;
+}
+
+/* --- Markers. The light arriving lights each one up, then it settles
+   into its resting state. --- */
+.how__marker {
   position: relative;
   z-index: 1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 44px;
-  height: 44px;
+  display: grid;
+  place-items: center;
+  width: 50px;
+  height: 50px;
   border-radius: 50%;
-  border: 1px solid var(--color-amber);
-  background: var(--color-charcoal);
+  border: 1px solid var(--line-amber);
+  background: rgba(18, 23, 32, 0.62);
   color: var(--color-amber);
+}
+
+.js .how__marker {
+  opacity: 0;
+  transform: scale(0.76);
+}
+
+.js .how__timeline.is-visible .how__marker {
+  animation: how-marker-on 540ms var(--ease-out-soft) calc(var(--step-index) * 380ms + 280ms) both;
+}
+
+@keyframes how-marker-on {
+  0% {
+    opacity: 0;
+    transform: scale(0.76);
+    border-color: var(--line-soft);
+    background: rgba(18, 23, 32, 0.62);
+    box-shadow: 0 0 0 0 rgba(232, 163, 61, 0);
+    color: var(--text-quiet);
+  }
+
+  40% {
+    opacity: 1;
+    transform: scale(1.07);
+    border-color: var(--color-amber-bright);
+    background: rgba(232, 163, 61, 0.24);
+    box-shadow: 0 0 0 5px rgba(232, 163, 61, 0.09), 0 0 24px rgba(232, 163, 61, 0.4);
+    color: #FFF2DA;
+  }
+
+  100% {
+    opacity: 1;
+    transform: scale(1);
+    border-color: var(--line-amber);
+    background: rgba(18, 23, 32, 0.62);
+    box-shadow: 0 0 0 0 rgba(232, 163, 61, 0);
+    color: var(--color-amber);
+  }
+}
+
+.how__num {
   font-family: var(--font-heading);
-  font-weight: 300;
-  font-size: 16px;
-  margin-bottom: 18px;
+  font-weight: var(--fw-light);
+  font-size: 17px;
+  letter-spacing: 0.04em;
 }
 
 .how__step h3 {
-  font-size: 19px;
-  margin-bottom: 8px;
+  font-size: 20px;
+  font-weight: var(--fw-medium);
+  letter-spacing: 0.005em;
+  color: var(--color-cream);
 }
 
 .how__step p {
-  font-size: 14px;
-  color: rgba(245, 241, 232, 0.75);
+  margin-top: 8px;
+  max-width: 34ch;
+  font-size: 14.5px;
+  line-height: 1.65;
+  color: var(--text-tertiary);
+}
+
+/* Text keeps its own, faster cadence: everything is readable long
+   before the line finishes drawing */
+.js .how__step h3,
+.js .how__step p {
+  opacity: 0;
+  transform: translateY(12px);
+  transition:
+    opacity 500ms var(--ease-out-soft) calc(var(--step-index) * 200ms + 260ms),
+    transform 500ms var(--ease-out-soft) calc(var(--step-index) * 200ms + 260ms);
+}
+
+.how__timeline.is-visible .how__step h3,
+.how__timeline.is-visible .how__step p {
+  opacity: 1;
+  transform: none;
+}
+
+/* --- Desktop: horizontal sequence --- */
+@media (min-width: 860px) {
+  .how__steps {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .how__step h3 {
+    margin-top: 24px;
+  }
+
+  .how__step::before,
+  .how__step::after {
+    top: 25px;
+    left: 60px;
+    width: calc(100% - 60px + var(--how-gap));
+    height: 1px;
+  }
+}
+
+/* --- Mobile / tablet: the same sequence, read downwards --- */
+@media (max-width: 859px) {
+  .how__steps {
+    --how-gap: 0px;
+  }
+
+  .how__step {
+    padding: 2px 0 clamp(28px, 5vw, 42px) 72px;
+  }
+
+  .how__marker {
+    position: absolute;
+    left: 0;
+    top: 0;
+  }
+
+  .how__step:last-child {
+    padding-bottom: 0;
+  }
+
+  .how__step::before,
+  .how__step::after {
+    top: 60px;
+    left: 24.5px;
+    width: 1px;
+    height: calc(100% - 60px);
+  }
+
+  .how__step::before {
+    background-image: linear-gradient(180deg, rgba(232, 163, 61, 0.8), rgba(232, 163, 61, 0.4));
+    background-size: 100% 100%;
+  }
+
+  .how__step::after {
+    background-image: linear-gradient(180deg,
+        rgba(255, 238, 205, 0) 0%,
+        rgba(255, 238, 205, 0) 70%,
+        rgba(255, 238, 205, 0.92) 96%,
+        #FFF6E6 100%);
+    background-size: 100% 0%;
+  }
+
+  .js .how__step::before {
+    background-size: 100% 0%;
+  }
+
+  .js .how__timeline.is-visible .how__step::before {
+    background-size: 100% 100%;
+  }
+
+  .js .how__timeline.is-visible .how__step::after {
+    animation-name: how-head-v;
+  }
+
+  @keyframes how-head-v {
+    0% { background-size: 100% 0%; opacity: 0; }
+    16% { opacity: 1; }
+    84% { opacity: 1; }
+    100% { background-size: 100% 100%; opacity: 0; }
+  }
 }
 
 /* =============================================================
@@ -1624,59 +2867,6 @@ section[id],
   gap: 8px;
   white-space: nowrap;
   align-self: flex-start;
-}
-
-/* =============================================================
-   Licensed & Trusted
-   ============================================================= */
-.licensed {
-  padding: 96px 0;
-}
-
-.licensed__grid {
-  display: grid;
-  grid-template-columns: 1fr;
-}
-
-.licensed__image {
-  aspect-ratio: 4 / 3;
-  overflow: hidden;
-}
-
-.licensed__image img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-}
-
-.licensed__text {
-  padding: 48px 24px;
-  max-width: 560px;
-}
-
-.licensed__text p {
-  color: rgba(245, 241, 232, 0.85);
-  margin-bottom: 20px;
-}
-
-.licensed__text .badge {
-  display: inline-block;
-  margin-bottom: 24px;
-}
-
-.licensed__serving {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  font-weight: 500;
-  color: var(--color-text);
-}
-
-.licensed__serving svg {
-  width: 20px;
-  height: 20px;
-  flex-shrink: 0;
 }
 
 /* =============================================================
@@ -2275,8 +3465,36 @@ section[id],
     transition: none;
   }
 
-  .service-card__panel {
+  .js .svc-row__panel,
+  .svc-row::before,
+  .svc-row__marker::before,
+  .svc-row__marker::after {
     transition: none;
+  }
+
+  /* The timeline is drawn immediately; the sequence is still legible
+     through the numbering and the connecting line. */
+  .js .how__marker,
+  .js .how__step h3,
+  .js .how__step p {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+
+  .js .how__timeline.is-visible .how__marker,
+  .js .how__timeline.is-visible .how__step::after {
+    animation: none;
+  }
+
+  .js .how__step::before,
+  .js .how__timeline.is-visible .how__step::before {
+    transition: none;
+    background-size: 100% 100%;
+  }
+
+  .js .how__step::after {
+    opacity: 0;
   }
 
   .floating-instagram {
@@ -2316,34 +3534,6 @@ section[id],
     flex-direction: row;
     align-items: center;
     justify-content: space-between;
-  }
-
-  .services__grid {
-    grid-template-columns: repeat(3, 1fr);
-  }
-
-  .licensed__grid {
-    grid-template-columns: 1fr 1fr;
-    align-items: stretch;
-  }
-
-  .licensed__image {
-    aspect-ratio: auto;
-    min-height: 480px;
-    order: 2;
-  }
-
-  .licensed__text {
-    order: 1;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    max-width: none;
-    padding: 48px var(--bleed-gutter) 48px max(24px, calc((100vw - var(--max-width)) / 2 + 24px));
-  }
-
-  .licensed__text > * {
-    max-width: 560px;
   }
 
   .identity__split {
@@ -2397,27 +3587,11 @@ section[id],
   }
 
   /* Image dissolves into the section background on the edge facing the text column */
-  .licensed__image img,
   .identity__image img {
     mask-image: linear-gradient(to left, black 55%, transparent 100%);
     -webkit-mask-image: linear-gradient(to left, black 55%, transparent 100%);
     mask-repeat: no-repeat;
     -webkit-mask-repeat: no-repeat;
-  }
-
-  .how__grid {
-    grid-template-columns: repeat(4, 1fr);
-  }
-
-  .how__grid::before {
-    content: '';
-    position: absolute;
-    top: 22px;
-    left: 60px;
-    right: 60px;
-    height: 1px;
-    background: rgba(245, 241, 232, 0.15);
-    z-index: 0;
   }
 
   .contact__grid {
@@ -2467,18 +3641,6 @@ section[id],
 }
 
 @media (min-width: 900px) {
-  .why__content {
-    max-width: 640px;
-  }
-
-  .why__overlay {
-    background: linear-gradient(90deg,
-        rgba(27, 31, 39, 0.96) 0%,
-        rgba(27, 31, 39, 0.88) 42%,
-        rgba(31, 58, 95, 0.5) 68%,
-        rgba(27, 31, 39, 0.1) 100%);
-  }
-
 }
 
 @media (max-width: 767px) {

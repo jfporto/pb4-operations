@@ -123,7 +123,13 @@
     .map(function (link) {
       return { link: link, section: document.getElementById(link.getAttribute('href').slice(1)) };
     })
-    .filter(function (item) { return item.section; });
+    .filter(function (item) { return item.section; })
+    /* The menu lists the Company sections before Services, but on the page
+       Services comes first. The indicator walks the list top-down, so it has
+       to be ordered the way the page is, not the way the menu is. */
+    .sort(function (a, b) {
+      return a.section.compareDocumentPosition(b.section) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1;
+    });
 
   if (navTargets.length) {
     var activeTicking = false;
@@ -206,37 +212,47 @@
   }
 
   /* ---------------------------------------------------------
-     Services accordion
+     Services accordion — one service open at a time.
+     The panel height is handled entirely in CSS (0fr -> 1fr),
+     so nothing here measures or caps a height and the content
+     can never be clipped.
   --------------------------------------------------------- */
-  document.querySelectorAll('.service-card__toggle').forEach(function (btn) {
-    var panel = document.getElementById(btn.getAttribute('aria-controls'));
-    if (!panel) return;
+  var svcHeads = Array.prototype.slice.call(document.querySelectorAll('.svc-row__head[aria-controls]'));
 
-    btn.addEventListener('click', function () {
-      var isOpen = btn.classList.contains('is-open');
+  if (svcHeads.length) {
+    svcHeads.forEach(function (head) {
+      var row = head.closest('.svc-row');
+      if (!row) return;
 
-      if (isOpen) {
-        panel.style.maxHeight = '0px';
-      } else {
-        panel.style.maxHeight = panel.scrollHeight + 'px';
-      }
+      head.addEventListener('click', function () {
+        var willOpen = !row.classList.contains('is-open');
 
-      btn.classList.toggle('is-open', !isOpen);
-      btn.setAttribute('aria-expanded', String(!isOpen));
-      panel.setAttribute('aria-hidden', String(isOpen));
-      btn.querySelector('span').textContent = isOpen ? 'View details →' : 'Show Less';
+        /* Collapse whatever else is open, so the active service always
+           keeps the visual weight of the section. */
+        svcHeads.forEach(function (other) {
+          var otherRow = other.closest('.svc-row');
+          if (!otherRow || otherRow === row) return;
+          otherRow.classList.remove('is-open');
+          other.setAttribute('aria-expanded', 'false');
+        });
+
+        row.classList.toggle('is-open', willOpen);
+        head.setAttribute('aria-expanded', String(willOpen));
+      });
     });
-  });
+  }
 
   /* ---------------------------------------------------------
      Service CTA -> Contact form service select
   --------------------------------------------------------- */
   var serviceSelect = document.getElementById('service');
   if (serviceSelect) {
-    document.querySelectorAll('.service-card__cta').forEach(function (link) {
+    document.querySelectorAll('.svc-cta').forEach(function (link) {
+      var service = link.getAttribute('data-service');
+      /* Reserved slots carry no service name and must never reach the form */
+      if (!service) return;
       link.addEventListener('click', function () {
-        var service = link.getAttribute('data-service');
-        if (service) serviceSelect.value = service;
+        serviceSelect.value = service;
       });
     });
   }
