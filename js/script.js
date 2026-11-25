@@ -10,11 +10,14 @@
   if (yearEl) yearEl.textContent = new Date().getFullYear();
 
   /* ---------------------------------------------------------
-     Nav: compact on scroll + mobile toggle
+     Nav: integrated into the hero, solid and compact on scroll,
+     Company submenu, mobile panel and active-section indicator.
   --------------------------------------------------------- */
   var nav = document.getElementById('nav');
+  var navMenu = document.getElementById('navMenu');
   var navToggle = document.getElementById('navToggle');
-  var navLinks = document.querySelector('.nav__links');
+  var companyToggle = document.getElementById('companyToggle');
+  var companyMenu = document.getElementById('companyMenu');
 
   function onScroll() {
     if (window.scrollY > 40) {
@@ -26,26 +29,140 @@
   window.addEventListener('scroll', onScroll, { passive: true });
   onScroll();
 
-  if (navToggle && navLinks) {
-    navToggle.addEventListener('click', function () {
-      var isOpen = navLinks.classList.toggle('is-open');
-      navToggle.classList.toggle('is-open', isOpen);
-      navToggle.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+  /* --- Company submenu --- */
+  function setSubmenu(open) {
+    if (!companyToggle || !companyMenu) return;
+    companyMenu.classList.toggle('is-open', open);
+    companyToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+  }
+
+  if (companyToggle && companyMenu) {
+    var subItem = companyToggle.closest('.nav__item--has-sub');
+    var pointerMenu = window.matchMedia('(hover: hover) and (min-width: 900px)');
+    var closeTimer = null;
+
+    companyToggle.addEventListener('click', function (e) {
+      /* With a mouse on desktop the pointer already opened the submenu, so a
+         click must not close what the user is about to use. Keyboard
+         activation (detail === 0) and touch keep the toggle behaviour. */
+      if (e.detail > 0 && pointerMenu.matches) {
+        setSubmenu(true);
+        return;
+      }
+      setSubmenu(companyToggle.getAttribute('aria-expanded') !== 'true');
     });
 
-    navLinks.querySelectorAll('a').forEach(function (link) {
-      link.addEventListener('click', function () {
-        navLinks.classList.remove('is-open');
-        navToggle.classList.remove('is-open');
-        navToggle.setAttribute('aria-expanded', 'false');
+    /* Desktop pointer: opens on hover and stays open while the pointer is
+       over the trigger or the panel. The short delay forgives a pointer
+       that clips the corner on its way down. Touch keeps using the click. */
+    if (subItem) {
+      subItem.addEventListener('pointerenter', function (e) {
+        if (e.pointerType === 'touch' || !pointerMenu.matches) return;
+        window.clearTimeout(closeTimer);
+        setSubmenu(true);
       });
+
+      subItem.addEventListener('pointerleave', function (e) {
+        if (e.pointerType === 'touch' || !pointerMenu.matches) return;
+        window.clearTimeout(closeTimer);
+        closeTimer = window.setTimeout(function () { setSubmenu(false); }, 220);
+      });
+
+      subItem.addEventListener('focusout', function (e) {
+        if (subItem.contains(e.relatedTarget) || subItem.matches(':hover')) return;
+        setSubmenu(false);
+      });
+    }
+
+    /* Closing the submenu must work with the keyboard alone */
+    nav.addEventListener('keydown', function (e) {
+      if (e.key !== 'Escape') return;
+      if (companyToggle.getAttribute('aria-expanded') !== 'true') return;
+      setSubmenu(false);
+      companyToggle.focus();
+    });
+
+    document.addEventListener('click', function (e) {
+      if (!nav.contains(e.target)) setSubmenu(false);
+    });
+
+    nav.addEventListener('focusout', function (e) {
+      if (!nav.contains(e.relatedTarget)) setSubmenu(false);
     });
   }
 
+  /* --- Mobile panel --- */
+  function setMobileMenu(open) {
+    if (!navMenu || !navToggle) return;
+    navMenu.classList.toggle('is-open', open);
+    navToggle.classList.toggle('is-open', open);
+    navToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+    navToggle.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+    if (!open) setSubmenu(false);
+  }
+
+  if (navToggle && navMenu) {
+    navToggle.addEventListener('click', function () {
+      setMobileMenu(!navMenu.classList.contains('is-open'));
+    });
+
+    navMenu.addEventListener('click', function (e) {
+      if (e.target.closest('a')) setMobileMenu(false);
+    });
+
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && navMenu.classList.contains('is-open')) {
+        setMobileMenu(false);
+        navToggle.focus();
+      }
+    });
+  }
+
+  /* --- Active section indicator --- */
+  var navTargets = Array.prototype.slice.call(nav.querySelectorAll('a[href^="#"]:not(.nav__cta):not(.nav__logo)'))
+    .map(function (link) {
+      return { link: link, section: document.getElementById(link.getAttribute('href').slice(1)) };
+    })
+    .filter(function (item) { return item.section; });
+
+  if (navTargets.length) {
+    var activeTicking = false;
+
+    function updateActiveSection() {
+      activeTicking = false;
+      var offset = (nav.classList.contains('is-scrolled') ? 62 : 88) + 24;
+      var current = null;
+
+      navTargets.forEach(function (item) {
+        if (item.section.getBoundingClientRect().top <= offset) current = item;
+      });
+
+      navTargets.forEach(function (item) {
+        item.link.classList.toggle('is-active', item === current);
+      });
+
+      /* The submenu lives under "Company": light it up for its sections */
+      if (companyToggle) {
+        companyToggle.classList.toggle('is-active', !!(current && companyMenu.contains(current.link)));
+      }
+    }
+
+    window.addEventListener('scroll', function () {
+      if (!activeTicking) {
+        window.requestAnimationFrame(updateActiveSection);
+        activeTicking = true;
+      }
+    }, { passive: true });
+    updateActiveSection();
+  }
+
   /* ---------------------------------------------------------
-     Scroll-reveal via IntersectionObserver
+     Entrance animations via IntersectionObserver.
+     Direction, intensity and delay come from the markup
+     (data-reveal / --reveal-delay), so one observer drives the
+     whole system.
   --------------------------------------------------------- */
-  var revealEls = document.querySelectorAll('.reveal');
+  var revealEls = document.querySelectorAll('.reveal, [data-reveal]');
 
   if (prefersReducedMotion || !('IntersectionObserver' in window)) {
     revealEls.forEach(function (el) { el.classList.add('is-visible'); });
@@ -285,56 +402,6 @@
         if (aboutSection) aboutSection.scrollIntoView({ behavior: prefersReducedMotion ? 'auto' : 'smooth' });
       });
     }
-  }
-
-  /* ---------------------------------------------------------
-     Team profile modal
-  --------------------------------------------------------- */
-  var teamModal = document.getElementById('teamModal');
-
-  if (teamModal) {
-    var teamModalClose = document.getElementById('teamModalClose');
-    var teamModalImg = document.getElementById('teamModalImg');
-    var teamModalName = document.getElementById('teamModalName');
-    var teamModalRole = document.getElementById('teamModalRole');
-    var teamModalBio = document.getElementById('teamModalBio');
-    var teamLastFocused = null;
-
-    function openTeamModal(card) {
-      var photo = card.querySelector('.team__photo');
-      teamLastFocused = document.activeElement;
-      teamModalImg.src = photo.src;
-      teamModalImg.alt = photo.alt;
-      teamModalName.textContent = card.getAttribute('data-name');
-      teamModalRole.textContent = card.getAttribute('data-role');
-      teamModalBio.textContent = card.getAttribute('data-bio');
-      teamModal.classList.add('is-open');
-      teamModal.setAttribute('aria-hidden', 'false');
-      document.body.style.overflow = 'hidden';
-      teamModalClose.focus();
-    }
-
-    function closeTeamModal() {
-      teamModal.classList.remove('is-open');
-      teamModal.setAttribute('aria-hidden', 'true');
-      document.body.style.overflow = '';
-      if (teamLastFocused) teamLastFocused.focus();
-    }
-
-    document.querySelectorAll('.team__view-btn').forEach(function (btn) {
-      btn.addEventListener('click', function () {
-        var card = btn.closest('.team__card');
-        if (card) openTeamModal(card);
-      });
-    });
-
-    teamModalClose.addEventListener('click', closeTeamModal);
-    teamModal.addEventListener('click', function (e) {
-      if (e.target === teamModal) closeTeamModal();
-    });
-    document.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape' && teamModal.classList.contains('is-open')) closeTeamModal();
-    });
   }
 
   /* ---------------------------------------------------------

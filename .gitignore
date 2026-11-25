@@ -1,0 +1,5 @@
+# Artefatos de ferramentas locais (repositorio publico)
+.playwright-mcp/
+
+# Ferramentas e arquivos de trabalho locais
+.claude/
