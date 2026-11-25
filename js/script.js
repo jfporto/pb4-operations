@@ -4,6 +4,38 @@
   var prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   /* ---------------------------------------------------------
+     Scroll lock shared by every overlay. Counted, so one overlay
+     closing cannot unlock the page while another is still open,
+     and the scroll position is restored exactly on release.
+  --------------------------------------------------------- */
+  var scrollLock = (function () {
+    var depth = 0;
+    var savedY = 0;
+
+    return {
+      on: function () {
+        if (depth++ > 0) return;
+        savedY = window.pageYOffset || document.documentElement.scrollTop || 0;
+        document.body.style.top = -savedY + 'px';
+        document.body.classList.add('is-scroll-locked');
+      },
+      off: function () {
+        if (depth === 0) return;
+        if (--depth > 0) return;
+        document.body.classList.remove('is-scroll-locked');
+        document.body.style.top = '';
+        /* The page scrolls smoothly by default; restoring a position
+           must not be animated. */
+        var root = document.documentElement;
+        var previous = root.style.scrollBehavior;
+        root.style.scrollBehavior = 'auto';
+        window.scrollTo(0, savedY);
+        root.style.scrollBehavior = previous;
+      }
+    };
+  })();
+
+  /* ---------------------------------------------------------
      Footer year
   --------------------------------------------------------- */
   var yearEl = document.getElementById('year');
@@ -186,6 +218,50 @@
   }
 
   /* ---------------------------------------------------------
+     How We Work — the hover state only exists once the entrance
+     sequence has finished, so the two never overlap.
+  --------------------------------------------------------- */
+  var howTimeline = document.querySelector('.how__timeline');
+
+  if (howTimeline) {
+    var howMarkers = howTimeline.querySelectorAll('.how__marker');
+    var lastMarker = howMarkers[howMarkers.length - 1];
+    /* 4 steps x 380ms stagger + 280ms offset + a 540ms animation */
+    var howSequence = 4 * 380 + 540 + 300;
+
+    function settleTimeline() {
+      howTimeline.classList.add('is-settled');
+    }
+
+    if (prefersReducedMotion || !('IntersectionObserver' in window)) {
+      settleTimeline();
+    } else {
+      if (lastMarker) {
+        lastMarker.addEventListener('animationend', function (e) {
+          if (e.animationName === 'how-marker-on') settleTimeline();
+        });
+      }
+
+      /* Fallback for the case where the animation never reports back:
+         wait for the sequence to be over, never settle before it. */
+      function scheduleSettle() {
+        window.setTimeout(settleTimeline, howSequence);
+      }
+
+      if (howTimeline.classList.contains('is-visible')) {
+        scheduleSettle();
+      } else if ('MutationObserver' in window) {
+        var howWatcher = new MutationObserver(function () {
+          if (!howTimeline.classList.contains('is-visible')) return;
+          howWatcher.disconnect();
+          scheduleSettle();
+        });
+        howWatcher.observe(howTimeline, { attributes: true, attributeFilter: ['class'] });
+      }
+    }
+  }
+
+  /* ---------------------------------------------------------
      Hero parallax (lightweight, CSS transform only)
   --------------------------------------------------------- */
   var heroBg = document.getElementById('heroBg');
@@ -258,117 +334,253 @@
   }
 
   /* ---------------------------------------------------------
-     Projects lightbox — image + title + caption, with
-     prev/next navigation across all projects.
+     Projects lightbox.
+
+     Each gallery item is a real link to its own photograph, so the
+     work is reachable with JavaScript off. This upgrades those
+     links into a viewer: one project at a time, with its
+     identification, its position in the gallery and prev/next.
   --------------------------------------------------------- */
   var lightbox = document.getElementById('lightbox');
-  var lightboxImg = document.getElementById('lightboxImg');
-  var lightboxTitle = document.getElementById('lightboxTitle');
-  var lightboxCaption = document.getElementById('lightboxCaption');
-  var lightboxClose = document.getElementById('lightboxClose');
-  var lightboxPrev = document.getElementById('lightboxPrev');
-  var lightboxNext = document.getElementById('lightboxNext');
-  var lastFocused = null;
-  var lightboxItems = [];
-  var lightboxIndex = 0;
+  var projectLinks = Array.prototype.slice.call(document.querySelectorAll('[data-project]'));
 
-  if (lightbox && lightboxImg && lightboxClose) {
-    var projectCards = document.querySelectorAll('.project-card');
+  if (lightbox && projectLinks.length) {
+    var lbImage = document.getElementById('lbImage');
+    var lbCat = document.getElementById('lbCat');
+    var lbTitle = document.getElementById('lbTitle');
+    var lbNote = document.getElementById('lbNote');
+    var lbIndexEl = document.getElementById('lbIndex');
+    var lbTotalEl = document.getElementById('lbTotal');
+    var lbLive = document.getElementById('lbLive');
+    var lbClose = document.getElementById('lbClose');
+    var lbPrev = document.getElementById('lbPrev');
+    var lbNext = document.getElementById('lbNext');
+    var lbStage = lightbox.querySelector('.lb__stage');
 
-    lightboxItems = Array.prototype.map.call(projectCards, function (card) {
-      var img = card.querySelector('img');
+    var lbItems = projectLinks.map(function (link) {
+      var img = link.querySelector('img');
       return {
-        src: img.src,
-        alt: img.alt,
-        title: card.getAttribute('data-title') || img.alt,
-        caption: card.getAttribute('data-caption') || ''
+        src: link.getAttribute('href') || (img && img.src),
+        alt: (img && img.getAttribute('alt')) || '',
+        category: link.getAttribute('data-category') || '',
+        title: link.getAttribute('data-title') || '',
+        note: link.getAttribute('data-note') || ''
       };
     });
 
-    function renderLightbox(index) {
-      var item = lightboxItems[index];
-      lightboxImg.src = item.src;
-      lightboxImg.alt = item.alt;
-      if (lightboxTitle) lightboxTitle.textContent = item.title;
-      if (lightboxCaption) lightboxCaption.textContent = item.caption;
+    var lbIndex = 0;
+    var lbOpener = null;
+    var lbSwapTimer = null;
+    var lbHideTimer = null;
+    var lbPreloaded = {};
+
+    if (lbTotalEl) lbTotalEl.textContent = String(lbItems.length);
+
+    function lbPreload(index) {
+      var item = lbItems[(index + lbItems.length) % lbItems.length];
+      if (!item || lbPreloaded[item.src]) return;
+      lbPreloaded[item.src] = true;
+      var pre = new Image();
+      pre.src = item.src;
     }
 
-    function openLightbox(index) {
-      lastFocused = document.activeElement;
-      lightboxIndex = index;
-      renderLightbox(lightboxIndex);
+    function lbCommit(index) {
+      var item = lbItems[index];
+      lbImage.src = item.src;
+      lbImage.alt = item.alt;
+      if (lbCat) {
+        lbCat.textContent = item.category;
+        lbCat.hidden = !item.category;
+      }
+      if (lbTitle) lbTitle.textContent = item.title;
+      if (lbNote) {
+        lbNote.textContent = item.note;
+        lbNote.hidden = !item.note;
+      }
+      if (lbIndexEl) lbIndexEl.textContent = String(index + 1);
+      if (lbLive) lbLive.textContent = item.title + ', ' + (index + 1) + ' of ' + lbItems.length;
+      lightbox.classList.remove('is-swapping');
+    }
+
+    /* A swap fades the photograph out, waits for the next one to be
+       decoded, and fades it back in — never a half-drawn image. */
+    function lbRender(index, immediate) {
+      lbIndex = index;
+      lbPreload(index + 1);
+      lbPreload(index - 1);
+      window.clearTimeout(lbSwapTimer);
+
+      if (immediate || prefersReducedMotion) {
+        lbCommit(index);
+        return;
+      }
+
+      lightbox.classList.add('is-swapping');
+
+      var pending = new Image();
+      var fired = false;
+
+      function go() {
+        if (fired || lbIndex !== index) return;
+        fired = true;
+        lbCommit(index);
+      }
+
+      pending.src = lbItems[index].src;
+
+      lbSwapTimer = window.setTimeout(function () {
+        if (pending.complete) {
+          go();
+        } else {
+          pending.onload = go;
+          pending.onerror = go;
+          /* Never let a slow photograph hold the viewer blank */
+          window.setTimeout(go, 600);
+        }
+      }, 170);
+    }
+
+    function lbFocusable() {
+      return Array.prototype.filter.call(
+        lightbox.querySelectorAll('button:not([disabled])'),
+        function (el) { return el.offsetParent !== null || el === document.activeElement; }
+      );
+    }
+
+    function lbOpen(index, opener) {
+      lbOpener = opener || document.activeElement;
+      window.clearTimeout(lbHideTimer);
+      lightbox.hidden = false;
+      lbRender(index, true);
+      /* Flush the layout so the opening transition has a start state */
+      void lightbox.offsetWidth;
       lightbox.classList.add('is-open');
       lightbox.setAttribute('aria-hidden', 'false');
-      document.body.style.overflow = 'hidden';
-      lightboxClose.focus();
+      scrollLock.on();
+      if (lbClose) lbClose.focus();
     }
 
-    function closeLightbox() {
+    function lbCloseView() {
+      if (!lightbox.classList.contains('is-open')) return;
       lightbox.classList.remove('is-open');
       lightbox.setAttribute('aria-hidden', 'true');
-      document.body.style.overflow = '';
-      if (lastFocused) lastFocused.focus();
+      scrollLock.off();
+      if (lbOpener && typeof lbOpener.focus === 'function') lbOpener.focus();
+      lbHideTimer = window.setTimeout(function () {
+        if (!lightbox.classList.contains('is-open')) lightbox.hidden = true;
+      }, 260);
     }
 
-    function showNext() {
-      lightboxIndex = (lightboxIndex + 1) % lightboxItems.length;
-      renderLightbox(lightboxIndex);
+    /* The gallery wraps: from the last project, next returns to the
+       first. With the counter on screen the position is never lost. */
+    function lbStep(delta) {
+      lbRender((lbIndex + delta + lbItems.length) % lbItems.length);
     }
 
-    function showPrev() {
-      lightboxIndex = (lightboxIndex - 1 + lightboxItems.length) % lightboxItems.length;
-      renderLightbox(lightboxIndex);
-    }
-
-    projectCards.forEach(function (card, index) {
-      card.setAttribute('role', 'button');
-      card.setAttribute('tabindex', '0');
-      card.setAttribute('aria-label', 'View project: ' + (card.getAttribute('data-title') || ''));
-
-      card.addEventListener('click', function () { openLightbox(index); });
-      card.addEventListener('keydown', function (e) {
-        if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault();
-          openLightbox(index);
-        }
+    projectLinks.forEach(function (link, index) {
+      link.addEventListener('click', function (e) {
+        /* Let modified clicks keep opening the photograph directly */
+        if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+        e.preventDefault();
+        lbOpen(index, link);
       });
     });
 
-    lightboxClose.addEventListener('click', closeLightbox);
-
-    if (lightboxPrev) {
-      lightboxPrev.addEventListener('click', function (e) {
-        e.stopPropagation();
-        showPrev();
-      });
-    }
-
-    if (lightboxNext) {
-      lightboxNext.addEventListener('click', function (e) {
-        e.stopPropagation();
-        showNext();
-      });
-    }
+    if (lbClose) lbClose.addEventListener('click', lbCloseView);
+    if (lbPrev) lbPrev.addEventListener('click', function () { lbStep(-1); });
+    if (lbNext) lbNext.addEventListener('click', function () { lbStep(1); });
 
     lightbox.addEventListener('click', function (e) {
-      if (e.target === lightbox) closeLightbox();
+      if (e.target.hasAttribute('data-lb-dismiss')) lbCloseView();
     });
 
     document.addEventListener('keydown', function (e) {
       if (!lightbox.classList.contains('is-open')) return;
-      if (e.key === 'Escape') closeLightbox();
-      if (e.key === 'ArrowRight') showNext();
-      if (e.key === 'ArrowLeft') showPrev();
+
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        lbCloseView();
+        return;
+      }
+
+      if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        lbStep(1);
+        return;
+      }
+
+      if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        lbStep(-1);
+        return;
+      }
+
+      if (e.key !== 'Tab') return;
+
+      /* Focus trap */
+      var focusable = lbFocusable();
+      if (!focusable.length) return;
+      var first = focusable[0];
+      var last = focusable[focusable.length - 1];
+
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      } else if (!lightbox.contains(document.activeElement)) {
+        e.preventDefault();
+        first.focus();
+      }
     });
 
-    /* "Explore the Work" opens the lightbox on the featured project */
-    var exploreBtn = document.getElementById('projectsExplore');
-    if (exploreBtn) {
-      var featuredIndex = Array.prototype.findIndex.call(projectCards, function (c) {
-        return c.classList.contains('project-card--featured');
+    /* Horizontal swipe on the photograph. Vertical movement is left
+       alone, so scrolling a narrow viewer still works. */
+    if (lbStage && window.PointerEvent === undefined) {
+      var touchX = 0;
+      var touchY = 0;
+
+      lbStage.addEventListener('touchstart', function (e) {
+        touchX = e.changedTouches[0].clientX;
+        touchY = e.changedTouches[0].clientY;
+      }, { passive: true });
+
+      lbStage.addEventListener('touchend', function (e) {
+        var dx = e.changedTouches[0].clientX - touchX;
+        var dy = e.changedTouches[0].clientY - touchY;
+        if (Math.abs(dx) < 48 || Math.abs(dx) < Math.abs(dy) * 1.6) return;
+        lbStep(dx < 0 ? 1 : -1);
+      }, { passive: true });
+    } else if (lbStage) {
+      var swipeId = null;
+      var swipeX = 0;
+      var swipeY = 0;
+
+      lbStage.addEventListener('pointerdown', function (e) {
+        if (e.pointerType === 'mouse') return;
+        swipeId = e.pointerId;
+        swipeX = e.clientX;
+        swipeY = e.clientY;
       });
-      exploreBtn.addEventListener('click', function () {
-        openLightbox(featuredIndex >= 0 ? featuredIndex : 0);
+
+      lbStage.addEventListener('pointerup', function (e) {
+        if (e.pointerId !== swipeId) return;
+        swipeId = null;
+        var dx = e.clientX - swipeX;
+        var dy = e.clientY - swipeY;
+        if (Math.abs(dx) < 48 || Math.abs(dx) < Math.abs(dy) * 1.6) return;
+        lbStep(dx < 0 ? 1 : -1);
+      });
+
+      lbStage.addEventListener('pointercancel', function () { swipeId = null; });
+    }
+
+    /* The head link opens the gallery on the lead photograph */
+    var galleryOpen = document.getElementById('projectsExplore');
+    if (galleryOpen) {
+      galleryOpen.addEventListener('click', function () {
+        lbOpen(0, galleryOpen);
       });
     }
   }
@@ -388,18 +600,23 @@
       popupLastFocused = document.activeElement;
       popupModal.classList.add('is-open');
       popupModal.setAttribute('aria-hidden', 'false');
-      document.body.style.overflow = 'hidden';
+      scrollLock.on();
       if (popupClose) popupClose.focus();
     }
 
     function closePopup() {
       popupModal.classList.remove('is-open');
       popupModal.setAttribute('aria-hidden', 'true');
-      document.body.style.overflow = '';
+      scrollLock.off();
       if (popupLastFocused) popupLastFocused.focus();
     }
 
-    window.setTimeout(openPopup, 1500);
+    window.setTimeout(function () {
+      /* If the visitor is already looking at a project, the welcome
+         message waits rather than interrupting. */
+      if (lightbox && lightbox.classList.contains('is-open')) return;
+      openPopup();
+    }, 1500);
 
     if (popupClose) popupClose.addEventListener('click', closePopup);
 
@@ -408,7 +625,8 @@
     });
 
     document.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape' && popupModal.classList.contains('is-open')) closePopup();
+      if (e.key !== 'Escape' || !popupModal.classList.contains('is-open')) return;
+      closePopup();
     });
 
     if (popupCta) {

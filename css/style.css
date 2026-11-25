@@ -62,6 +62,13 @@
   --dur-slow: 780ms;
   --transition-fast: var(--dur-fast) var(--ease-inout);
   --transition-base: var(--dur-base) var(--ease-inout);
+
+  /* Pointer feedback on the How We Work steps. One duration and one
+     curve for every property that moves, in and out. The curve leaves
+     and arrives decisively: an asymptotic ease-out reads as a lag at
+     the end of the return. */
+  --how-hover-dur: 240ms;
+  --how-hover-ease: cubic-bezier(0.33, 0, 0.2, 1);
 }
 
 /* =============================================================
@@ -142,6 +149,30 @@ section[id],
   outline-offset: 3px;
 }
 
+/* Page scroll held while an overlay is open. Fixing the body keeps
+   the position on every platform; JavaScript restores it on release. */
+body.is-scroll-locked {
+  position: fixed;
+  left: 0;
+  right: 0;
+  width: 100%;
+  overflow: hidden;
+}
+
+/* Available to assistive technology, absent from the visual design */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
 /* =============================================================
    Graphic system — four reusable background resources sharing
    one visual language. Predominant: industrial geometry +
@@ -219,17 +250,17 @@ section[id],
    two gradients meet without a step.
 
    GRAPHIC — a .seam is an inert band that overlaps the join and
-   lets one layer continue through it. Convention: the LOWER
-   section owns the boundary with .seam--top (it washes the
-   upper section's ground down and continues the graphic). The
-   upper section may add .seam--bottom to project its own light
-   or geometry downwards.
+   lets one graphic continue through it. The band is clipped, so the
+   only thing it may ever paint is something already masked to zero
+   at the band's own top and bottom. Light pools and tonal washes do
+   NOT belong here: a clipped gradient ends in a visible edge. Light
+   belongs to the sections, masked with --edge-fade-all.
 
        <div class="seam seam--top seam--rake" aria-hidden="true"></div>
 
-   Tune per boundary with --seam-h, --seam-from, --seam-line,
-   --seam-rake-angle, --seam-rake-gap and --seam-glow. Nothing
-   here is boundary-specific, so new sections reuse it as is.
+   Tune per boundary with --seam-h, --seam-line, --seam-rake-angle
+   and --seam-rake-gap. Nothing here is boundary-specific, so new
+   sections reuse it as is.
    ============================================================= */
 :root {
   /* Ground tone at each boundary — shared by both neighbours */
@@ -237,6 +268,8 @@ section[id],
   --ground-svc-trust: #161E2B;
   --ground-trust-how: #12161E;
   --ground-how-projects: var(--color-charcoal);
+  --ground-projects-identity: var(--color-charcoal);
+  --ground-hero-about: #10131A;
 }
 
 .seam {
@@ -257,21 +290,9 @@ section[id],
   bottom: 0;
 }
 
-/* Tonal wash — the neighbour's ground colour bleeds across the join */
-.seam::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(to bottom, var(--seam-from, transparent) 0%, transparent 94%);
-}
-
-.seam--bottom::before {
-  background: linear-gradient(to top, var(--seam-from, transparent) 0%, transparent 94%);
-}
-
 /* Rake — the industrial hatch keeps running through the join and
    dissolves on both sides of it, so neither section's geometry
-   simply stops at an edge. */
+   simply stops at an edge. Masked to zero at both ends of the band. */
 .seam--rake::after {
   content: '';
   position: absolute;
@@ -286,50 +307,22 @@ section[id],
   mask-image: linear-gradient(to bottom, transparent 4%, black 46%, transparent 94%);
 }
 
-/* Edge light — atmospheric pool sitting on the join, so the two
-   sections share one light source rather than two */
-.seam--glow {
-  background: radial-gradient(var(--seam-glow-shape, 62% 118% at 50% 100%),
-      var(--seam-glow, rgba(31, 58, 95, 0.42)), transparent 72%);
-}
-
-.seam--bottom.seam--glow {
-  background: radial-gradient(var(--seam-glow-shape, 62% 118% at 50% 0%),
-      var(--seam-glow, rgba(31, 58, 95, 0.42)), transparent 72%);
-}
-
 /* EDGE DISSOLVE — the other half of the contract. A seam can only
    match a tone that is actually there, and a section's composited
    edge colour is its base gradient PLUS every decorative layer on
    top. So each section masks its own planes and light pools away
    before its edges; what meets at a boundary is then the ground
-   colour and nothing else. Applied per layer in each section block,
-   using these two ramps. */
+   colour and nothing else. Applied per layer in each section block. */
 :root {
   --edge-fade-bottom: linear-gradient(to bottom, black 56%, transparent 96%);
   --edge-fade-top: linear-gradient(to bottom, transparent 2%, black 34%);
   --edge-fade-both: linear-gradient(to bottom, transparent 2%, black 30%, black 82%, transparent 100%);
-}
 
-/* Filament — a single hairline that crosses the boundary and fades
-   out either side, used where a harder join needs stitching */
-.seam--filament {
-  --seam-filament-y: 50%;
-}
-
-.seam--filament::after {
-  content: '';
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: var(--seam-filament-y);
-  height: 1px;
-  background: linear-gradient(90deg,
-      transparent,
-      var(--seam-filament-color, rgba(232, 163, 61, 0.42)) 26%,
-      rgba(245, 241, 232, 0.08) 68%,
-      transparent);
-  transform: rotate(var(--seam-filament-tilt, -0.5deg));
+  /* THE RULE. A decorative layer must be worth nothing at the edges of
+     the section it belongs to, top and bottom alike, or its own
+     boundary becomes a visible line across the page. Everything that
+     is not the ground gradient itself is masked with this. */
+  --edge-fade-all: linear-gradient(to bottom, transparent 0%, black 15%, black 85%, transparent 100%);
 }
 
 /* =============================================================
@@ -746,13 +739,18 @@ section[id],
   display: flex;
   align-items: flex-end;
   overflow: hidden;
-  background: var(--color-charcoal-deep);
+  /* the exact colour About opens on, so the join has no step in it */
+  background: var(--ground-hero-about);
 }
 
+/* The photograph dissolves into the ground instead of being cut off
+   at the section edge. */
 .hero__media {
   position: absolute;
   inset: 0;
   overflow: hidden;
+  -webkit-mask-image: linear-gradient(to bottom, black 56%, rgba(0, 0, 0, 0.5) 82%, transparent 100%);
+  mask-image: linear-gradient(to bottom, black 56%, rgba(0, 0, 0, 0.5) 82%, transparent 100%);
 }
 
 .hero__bg {
@@ -769,11 +767,13 @@ section[id],
   inset: 0;
   background:
     linear-gradient(178deg, rgba(18, 21, 27, 0.5) 0%, rgba(18, 21, 27, 0) 32%),
-    linear-gradient(0deg, var(--color-charcoal-deep) 0%, rgba(18, 21, 27, 0.9) 18%, rgba(18, 21, 27, 0.42) 52%, rgba(18, 21, 27, 0.3) 100%);
+    linear-gradient(0deg, var(--ground-hero-about) 0%, rgba(16, 19, 26, 0.92) 16%, rgba(16, 19, 26, 0.45) 52%, rgba(16, 19, 26, 0.3) 100%);
 }
 
 .hero .fx {
   z-index: 1;
+  mask-image: var(--edge-fade-all);
+  -webkit-mask-image: var(--edge-fade-all);
 }
 
 .hero__inner {
@@ -833,40 +833,6 @@ section[id],
   flex-wrap: wrap;
 }
 
-/* Industrial geometry: diagonal hairline closing the composition */
-.hero__edge {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 96px;
-  z-index: 2;
-  overflow: hidden;
-  pointer-events: none;
-}
-
-.hero__edge::before,
-.hero__edge::after {
-  content: '';
-  position: absolute;
-  left: -6%;
-  right: -6%;
-  height: 1px;
-  transform-origin: left center;
-}
-
-.hero__edge::before {
-  bottom: 26px;
-  background: linear-gradient(90deg, transparent, var(--line-mid) 14%, var(--line-mid) 58%, rgba(232, 163, 61, 0.6) 76%, transparent);
-  transform: rotate(-1.6deg);
-}
-
-.hero__edge::after {
-  bottom: 18px;
-  background: linear-gradient(90deg, transparent, rgba(245, 241, 232, 0.07) 30%, transparent 70%);
-  transform: rotate(-1.6deg);
-}
-
 @media (min-width: 900px) {
   .hero__bg {
     background-position: 76% center;
@@ -875,7 +841,7 @@ section[id],
   .hero__scrim {
     background:
       linear-gradient(100deg, rgba(18, 21, 27, 0.97) 0%, rgba(18, 21, 27, 0.9) 30%, rgba(27, 31, 39, 0.58) 56%, rgba(27, 31, 39, 0.16) 100%),
-      linear-gradient(0deg, rgba(18, 21, 27, 0.72) 0%, rgba(18, 21, 27, 0) 42%);
+      linear-gradient(0deg, rgba(16, 19, 26, 0.78) 0%, rgba(16, 19, 26, 0) 44%);
   }
 
   .hero__inner {
@@ -932,16 +898,16 @@ section[id],
   pointer-events: none;
   background:
     /* lighter plane opening towards the upper right */
+    /* long ramps on both sides: a plane, not a rectangle with an edge */
     linear-gradient(104deg,
-      transparent 43%,
-      rgba(42, 74, 114, 0.26) 43.3%,
-      rgba(31, 58, 95, 0.13) 70%,
-      rgba(31, 58, 95, 0.03) 88%,
-      transparent 88.3%),
+      transparent 34%,
+      rgba(42, 74, 114, 0.2) 56%,
+      rgba(31, 58, 95, 0.1) 76%,
+      transparent 96%),
     /* seats the composition on a deeper base */
     radial-gradient(76% 46% at 46% 112%, rgba(9, 11, 15, 0.6), transparent 72%);
-  mask-image: var(--edge-fade-bottom);
-  -webkit-mask-image: var(--edge-fade-bottom);
+  mask-image: var(--edge-fade-all);
+  -webkit-mask-image: var(--edge-fade-all);
 }
 
 /* Field of diagonal hairlines, fading as it crosses the composition */
@@ -955,11 +921,11 @@ section[id],
       rgba(245, 241, 232, 0.055) 0 1px,
       transparent 1px 84px);
   mask-image:
-    linear-gradient(145deg, black 0%, rgba(0, 0, 0, 0.45) 42%, transparent 70%),
-    linear-gradient(to bottom, black 72%, transparent 100%);
+    linear-gradient(145deg, black 0%, rgba(0, 0, 0, 0.45) 42%, transparent 74%),
+    var(--edge-fade-all);
   -webkit-mask-image:
-    linear-gradient(145deg, black 0%, rgba(0, 0, 0, 0.45) 42%, transparent 70%),
-    linear-gradient(to bottom, black 72%, transparent 100%);
+    linear-gradient(145deg, black 0%, rgba(0, 0, 0, 0.45) 42%, transparent 74%),
+    var(--edge-fade-all);
   mask-composite: intersect;
   -webkit-mask-composite: source-in;
 }
@@ -972,8 +938,8 @@ section[id],
     radial-gradient(40% 46% at 72% 30%, rgba(232, 163, 61, 0.1), transparent 70%),
     radial-gradient(62% 60% at 98% 86%, rgba(31, 58, 95, 0.66), transparent 72%),
     radial-gradient(38% 34% at 6% 96%, rgba(232, 163, 61, 0.08), transparent 72%);
-  mask-image: var(--edge-fade-bottom);
-  -webkit-mask-image: var(--edge-fade-bottom);
+  mask-image: var(--edge-fade-all);
+  -webkit-mask-image: var(--edge-fade-all);
 }
 
 .about .fx--texture {
@@ -987,14 +953,10 @@ section[id],
     radial-gradient(44% 42% at 1% 94%, rgba(0, 0, 0, 0.7), transparent 72%);
 }
 
-.about .fx--diagonals::before {
-  top: 11%;
-  background: linear-gradient(90deg, transparent, rgba(245, 241, 232, 0.22) 28%, rgba(245, 241, 232, 0.1) 72%, transparent);
-}
-
-.about .fx--diagonals::after {
-  bottom: 4%;
-  background: linear-gradient(90deg, transparent, rgba(245, 241, 232, 0.12) 18%, rgba(232, 163, 61, 0.55) 64%, rgba(232, 163, 61, 0.12) 82%, transparent);
+.about .fx--texture,
+.about .fx--arc {
+  mask-composite: intersect;
+  -webkit-mask-composite: source-in;
 }
 
 .about .fx--arc::before {
@@ -1182,15 +1144,14 @@ section[id],
   background:
     /* navy plane sweeping in from the lower right */
     linear-gradient(254deg,
-      transparent 34%,
-      rgba(42, 74, 114, 0.26) 37%,
-      rgba(31, 58, 95, 0.13) 64%,
-      rgba(31, 58, 95, 0.02) 86%,
-      transparent 88%),
+      transparent 26%,
+      rgba(42, 74, 114, 0.2) 50%,
+      rgba(31, 58, 95, 0.1) 72%,
+      transparent 94%),
     /* deeper shelf under the section head, held clear of the join */
     radial-gradient(84% 34% at 54% 4%, rgba(9, 11, 15, 0.4), transparent 72%);
-  mask-image: var(--edge-fade-both);
-  -webkit-mask-image: var(--edge-fade-both);
+  mask-image: var(--edge-fade-all);
+  -webkit-mask-image: var(--edge-fade-all);
 }
 
 /* Vertical measure lines — reads as a rhythm against the horizontal rows */
@@ -1205,10 +1166,10 @@ section[id],
       transparent 1px 108px);
   mask-image:
     linear-gradient(202deg, black 0%, rgba(0, 0, 0, 0.32) 46%, transparent 76%),
-    linear-gradient(to bottom, transparent 0%, black 18%);
+    var(--edge-fade-all);
   -webkit-mask-image:
     linear-gradient(202deg, black 0%, rgba(0, 0, 0, 0.32) 46%, transparent 76%),
-    linear-gradient(to bottom, transparent 0%, black 18%);
+    var(--edge-fade-all);
   mask-composite: intersect;
   -webkit-mask-composite: source-in;
 }
@@ -1216,9 +1177,8 @@ section[id],
 /* About -> Services: the About hatch keeps its 102deg run through the
    join, and the About ground washes down past it */
 .svc > .seam--top {
-  --seam-h: clamp(130px, 15vw, 240px);
-  --seam-from: var(--ground-about-svc);
-  --seam-line: rgba(245, 241, 232, 0.075);
+  --seam-h: clamp(170px, 19vw, 300px);
+  --seam-line: rgba(245, 241, 232, 0.07);
   --seam-rake-angle: 102deg;
   --seam-rake-gap: 84px;
 }
@@ -1229,8 +1189,8 @@ section[id],
     radial-gradient(58% 52% at 2% 32%, rgba(31, 58, 95, 0.62), transparent 72%),
     radial-gradient(52% 42% at 72% 98%, rgba(42, 74, 114, 0.42), transparent 72%),
     radial-gradient(30% 26% at 22% 90%, rgba(232, 163, 61, 0.07), transparent 70%);
-  mask-image: var(--edge-fade-both);
-  -webkit-mask-image: var(--edge-fade-both);
+  mask-image: var(--edge-fade-all);
+  -webkit-mask-image: var(--edge-fade-all);
 }
 
 .svc .fx--texture {
@@ -1242,18 +1202,6 @@ section[id],
   -webkit-mask-image:
     radial-gradient(50% 46% at 1% 10%, black, transparent 74%),
     radial-gradient(42% 36% at 97% 93%, rgba(0, 0, 0, 0.65), transparent 72%);
-}
-
-.svc .fx--diagonals::before {
-  top: 13%;
-  background: linear-gradient(90deg, transparent, rgba(232, 163, 61, 0.42) 22%, rgba(245, 241, 232, 0.1) 62%, transparent);
-  transform: rotate(-1.6deg);
-}
-
-.svc .fx--diagonals::after {
-  bottom: 5%;
-  background: linear-gradient(90deg, transparent, rgba(245, 241, 232, 0.14) 26%, rgba(245, 241, 232, 0.06) 74%, transparent);
-  transform: rotate(1.4deg);
 }
 
 .svc__inner {
@@ -2288,12 +2236,7 @@ section[id],
   color: var(--text-tertiary);
 }
 
-/* Licensed & Trusted -> How We Work */
-.trust__licensed > .seam--bottom {
-  --seam-h: clamp(120px, 13vw, 210px);
-  --seam-from: var(--ground-trust-how);
-  --seam-glow: rgba(31, 58, 95, 0.34);
-}
+
 
 @media (max-width: 899px) {
   .trust__helmet img {
@@ -2349,7 +2292,7 @@ section[id],
       #161C26 34%,
       #1A202A 72%,
       var(--ground-how-projects) 100%);
-  padding: clamp(92px, 10vw, 148px) 0 clamp(96px, 11vw, 152px);
+  padding: clamp(92px, 10vw, 148px) 0 clamp(64px, 6.5vw, 96px);
 }
 
 .how .fx--light {
@@ -2357,8 +2300,8 @@ section[id],
     radial-gradient(54% 44% at 50% 4%, rgba(31, 58, 95, 0.5), transparent 72%),
     radial-gradient(38% 42% at 10% 60%, rgba(31, 58, 95, 0.28), transparent 72%),
     radial-gradient(46% 38% at 50% 104%, rgba(232, 163, 61, 0.08), transparent 70%);
-  mask-image: linear-gradient(to bottom, transparent 1%, black 26%, black 76%, transparent 99%);
-  -webkit-mask-image: linear-gradient(to bottom, transparent 1%, black 26%, black 76%, transparent 99%);
+  mask-image: var(--edge-fade-all);
+  -webkit-mask-image: var(--edge-fade-all);
 }
 
 /* A very wide, very faint hatch: present, never busy */
@@ -2370,25 +2313,26 @@ section[id],
   background: repeating-linear-gradient(100deg,
       rgba(245, 241, 232, 0.038) 0 1px,
       transparent 1px 132px);
-  mask-image: radial-gradient(78% 64% at 50% 46%, black, transparent 78%);
-  -webkit-mask-image: radial-gradient(78% 64% at 50% 46%, black, transparent 78%);
+  mask-image:
+    radial-gradient(78% 64% at 50% 46%, black, transparent 78%),
+    var(--edge-fade-all);
+  -webkit-mask-image:
+    radial-gradient(78% 64% at 50% 46%, black, transparent 78%),
+    var(--edge-fade-all);
+  mask-composite: intersect;
+  -webkit-mask-composite: source-in;
 }
 
 /* Licensed & Trusted -> How We Work: the hatch of the block above
    keeps running through the join before it dissolves */
 .how > .seam--top {
-  --seam-h: clamp(130px, 14vw, 230px);
-  --seam-from: var(--ground-trust-how);
-  --seam-line: rgba(245, 241, 232, 0.055);
+  --seam-h: clamp(140px, 15vw, 250px);
+  --seam-line: rgba(245, 241, 232, 0.05);
   --seam-rake-angle: 100deg;
   --seam-rake-gap: 118px;
 }
 
-/* How We Work -> Projects */
-.how > .seam--bottom {
-  --seam-h: clamp(90px, 10vw, 150px);
-  --seam-from: var(--ground-how-projects);
-}
+
 
 .how__inner {
   position: relative;
@@ -2561,6 +2505,10 @@ section[id],
   letter-spacing: 0.04em;
 }
 
+.how__step-text {
+  display: block;
+}
+
 .how__step h3 {
   font-size: 20px;
   font-weight: var(--fw-medium);
@@ -2599,7 +2547,7 @@ section[id],
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 
-  .how__step h3 {
+  .how__step-text {
     margin-top: 24px;
   }
 
@@ -2674,199 +2622,530 @@ section[id],
   }
 }
 
-/* =============================================================
-   Projects
-   ============================================================= */
-.projects__top {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 48px;
+
+/* --- Hover. Once the entrance sequence has finished, JavaScript marks
+   the timeline settled and the step starts answering the pointer.
+
+   Two things matter for this to feel solid. First, the step scales as
+   TWO elements, not four: the marker, and the text block as a whole.
+   Scaling the heading and the paragraph separately made each drift
+   about its own centre and shimmer against the other. Second, every
+   property that moves shares one duration and one curve, so the whole
+   step arrives and leaves together instead of trailing off. --- */
+.js .how__timeline.is-settled .how__marker {
+  animation: none;
+  opacity: 1;
+  transform: none;
 }
 
-.projects__intro-col {
+/* The entrance transition carries a long per-step delay. It has done
+   its job by now, and it must not leak into the pointer feedback. */
+.js .how__timeline.is-settled .how__step h3,
+.js .how__timeline.is-settled .how__step p {
+  transform: none;
+  transition: color var(--how-hover-dur) var(--how-hover-ease);
+  transition-delay: 0s;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .js .how__timeline.is-settled .how__marker,
+  .js .how__timeline.is-settled .how__step-text {
+    transition:
+      transform var(--how-hover-dur) var(--how-hover-ease),
+      border-color var(--how-hover-dur) var(--how-hover-ease),
+      background-color var(--how-hover-dur) var(--how-hover-ease),
+      box-shadow var(--how-hover-dur) var(--how-hover-ease);
+    transition-delay: 0s;
+    /* Rasterise each moving piece once onto its own layer. Without it
+       the glyphs are redrawn at a new fractional scale every frame,
+       which is what the shimmer was. Scoped to the settled state, so
+       no layer exists during the entrance or on touch devices. */
+    will-change: transform;
+  }
+
+  /* Anchored at the top left, under the marker: the block grows away
+     from the timeline instead of breathing around its own middle. */
+  .js .how__timeline.is-settled .how__step-text {
+    transform-origin: left top;
+  }
+
+  .js .how__timeline.is-settled .how__step:hover .how__marker {
+    transform: scale(1.13);
+    border-color: var(--color-amber-bright);
+    background-color: rgba(232, 163, 61, 0.22);
+    box-shadow: 0 0 0 6px rgba(232, 163, 61, 0.08), 0 0 30px rgba(232, 163, 61, 0.42);
+    color: #FFF2DA;
+  }
+
+  .js .how__timeline.is-settled .how__step:hover .how__step-text {
+    transform: scale(1.06);
+  }
+
+  .js .how__timeline.is-settled .how__step:hover h3 {
+    color: #FFFFFF;
+  }
+
+  .js .how__timeline.is-settled .how__step:hover p {
+    color: var(--text-secondary);
+  }
+}
+
+/* The highlight stays, the movement goes */
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: reduce) {
+  .js .how__timeline.is-settled .how__marker,
+  .js .how__timeline.is-settled .how__step-text,
+  .js .how__timeline.is-settled .how__step h3,
+  .js .how__timeline.is-settled .how__step p {
+    transition: none;
+    will-change: auto;
+  }
+
+  .js .how__timeline.is-settled .how__step:hover .how__marker,
+  .js .how__timeline.is-settled .how__step:hover .how__step-text {
+    transform: none;
+  }
+
+  .js .how__timeline.is-settled .how__step:hover .how__marker {
+    box-shadow: none;
+  }
+}
+
+/* =============================================================
+   Projects — the photographic section.
+
+   Its neighbours are built out of type and light; this one is built
+   out of five photographs, so it needs a darker ground to hang them
+   on and a quieter graphic language underneath them. The shared
+   resources stay, re-weighted: the hatch becomes an orthogonal
+   mounting grid, which is what every one of these photographs is
+   actually about — equipment fixed to a wall.
+   ============================================================= */
+.projects {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(180deg,
+      var(--ground-how-projects) 0%,
+      #171C25 20%,
+      #13171F 52%,
+      #171C26 84%,
+      var(--ground-projects-identity) 100%);
+  padding: clamp(60px, 6.2vw, 92px) 0 clamp(76px, 8vw, 118px);
+}
+
+.projects .fx--light {
+  background:
+    radial-gradient(40% 32% at 4% 2%, rgba(232, 163, 61, 0.15), transparent 70%),
+    radial-gradient(74% 56% at 62% 48%, rgba(31, 58, 95, 0.46), transparent 74%),
+    radial-gradient(36% 30% at 97% 94%, rgba(232, 163, 61, 0.07), transparent 70%);
+  mask-image: var(--edge-fade-all);
+  -webkit-mask-image: var(--edge-fade-all);
+}
+
+/* Mounting grid: the module that the photographs are hung on */
+.projects__plate {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    repeating-linear-gradient(90deg, rgba(245, 241, 232, 0.05) 0 1px, transparent 1px 132px),
+    repeating-linear-gradient(0deg, rgba(245, 241, 232, 0.03) 0 1px, transparent 1px 132px);
+  mask-image:
+    radial-gradient(86% 64% at 50% 46%, black, transparent 82%),
+    var(--edge-fade-all);
+  -webkit-mask-image:
+    radial-gradient(86% 64% at 50% 46%, black, transparent 82%),
+    var(--edge-fade-all);
+  mask-composite: intersect;
+  -webkit-mask-composite: source-in;
+}
+
+.projects .fx--texture {
+  background-image: radial-gradient(rgba(245, 241, 232, 0.12) 1px, transparent 1px);
+  background-size: 26px 26px;
+  mask-image:
+    radial-gradient(44% 40% at 99% 8%, black, transparent 74%),
+    radial-gradient(38% 32% at 2% 92%, rgba(0, 0, 0, 0.6), transparent 74%);
+  -webkit-mask-image:
+    radial-gradient(44% 40% at 99% 8%, black, transparent 74%),
+    radial-gradient(38% 32% at 2% 92%, rgba(0, 0, 0, 0.6), transparent 74%);
+}
+
+/* How We Work -> Projects. The lighter section's hatch keeps running
+   a little way into the photographic one before it dissolves; the
+   change of register is carried by the two ground gradients, which
+   share their tone across the join. */
+.projects > .seam--top {
+  --seam-h: clamp(150px, 17vw, 270px);
+  --seam-line: rgba(245, 241, 232, 0.045);
+  --seam-rake-angle: 100deg;
+  --seam-rake-gap: 118px;
+}
+
+.projects__inner {
+  position: relative;
+  z-index: 1;
+  max-width: var(--max-width);
+  margin: 0 auto;
+  padding: 0 var(--gutter);
+}
+
+/* --- Head: the title holds the left, the supporting text is set
+   against its baseline on the right, under a measured rule. --- */
+.pj-head {
+  display: grid;
+  gap: clamp(26px, 3vw, 38px);
+  margin-bottom: clamp(44px, 5vw, 78px);
+}
+
+.pj-title {
+  font-family: var(--font-heading);
+  font-size: clamp(34px, 4.8vw, 60px);
+  font-weight: var(--fw-light);
+  line-height: 1.04;
+  letter-spacing: -0.02em;
+  color: var(--color-cream);
+}
+
+.pj-title__strong {
+  font-weight: var(--fw-semibold);
+  color: var(--color-amber);
+}
+
+.pj-head__aside {
+  position: relative;
   display: flex;
   flex-direction: column;
-}
-
-.projects__title { margin-bottom: 18px; }
-
-.projects__intro {
-  color: rgba(245, 241, 232, 0.8);
-  font-size: 16px;
-  line-height: 1.7;
-}
-
-.projects__explore {
-  display: inline-flex;
-  flex-direction: column;
   align-items: flex-start;
-  gap: 14px;
-  background: none;
-  border: none;
-  padding: 0;
-  margin-top: 36px;
-  cursor: pointer;
-  text-align: left;
+  gap: clamp(18px, 2vw, 26px);
+  padding-top: clamp(18px, 2vw, 24px);
+  border-top: 1px solid var(--line-soft);
 }
 
-.projects__explore-line {
-  display: block;
-  width: 56px;
-  height: 2px;
-  border-radius: 2px;
+.pj-head__aside::before {
+  content: '';
+  position: absolute;
+  top: -1px;
+  left: 0;
+  width: 58px;
+  height: 1px;
   background: var(--color-amber);
+}
+
+.pj-intro {
+  max-width: 54ch;
+  font-size: 15.5px;
+  line-height: 1.72;
+  color: var(--text-tertiary);
+}
+
+.pj-open {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  padding: 4px 0;
+  border: 0;
+  background: none;
+  color: var(--color-amber);
+  font-family: var(--font-body);
+  font-size: 12.5px;
+  font-weight: var(--fw-medium);
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+}
+
+.pj-open__rule {
+  display: block;
+  width: 40px;
+  height: 1px;
+  background: currentColor;
   transition: width var(--transition-base);
 }
 
-.projects__explore:hover .projects__explore-line,
-.projects__explore:focus-visible .projects__explore-line {
-  width: 88px;
+.pj-open:hover .pj-open__rule,
+.pj-open:focus-visible .pj-open__rule {
+  width: 66px;
 }
 
-.projects__explore-text {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  font-family: var(--font-body);
-  font-weight: 500;
-  font-size: 14px;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--color-amber);
-  transition: color var(--transition-fast);
-}
-
-.projects__explore-text span {
-  display: inline-block;
-  transition: transform var(--transition-fast);
-}
-
-.projects__explore:hover .projects__explore-text span,
-.projects__explore:focus-visible .projects__explore-text span {
-  transform: translateX(4px);
-}
-
-/* Gallery: featured cell (~60%) + a 2x2 sub-grid of equal-size photos */
-.projects__gallery {
+/* --- Gallery. One photograph leads; four support it. The whole
+   hover state is driven by --pj-on, so the pointer, the keyboard and
+   touch all reach the same visual state from one set of rules. --- */
+.pj-grid {
   display: grid;
   grid-template-columns: 1fr;
-  gap: 16px;
+  gap: clamp(10px, 1.1vw, 16px);
 }
 
-.projects__gallery-grid {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 16px;
-}
-
-.project-card {
+.pj-item {
+  --pj-on: 0;
   position: relative;
+  display: block;
   overflow: hidden;
-  border-radius: 8px;
-  cursor: pointer;
-  aspect-ratio: 1 / 1;
+  border-radius: 3px;
+  aspect-ratio: 4 / 3;
+  background: #0E1116;
+  box-shadow:
+    0 18px 38px -28px rgba(0, 0, 0, 0.95),
+    inset 0 0 0 1px rgba(245, 241, 232, 0.07);
 }
 
-.project-card--featured {
-  aspect-ratio: 16 / 11;
-}
-
-.project-card img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  transition: transform var(--transition-base);
-}
-
-.project-card:hover img {
-  transform: scale(1.05);
-}
-
-.project-card:focus-visible {
+.pj-item:focus-visible {
+  --pj-on: 1;
   outline: 2px solid var(--color-amber);
   outline-offset: 3px;
 }
 
-/* Captions stay visible at all times — discreet label integrated into the photo */
-.project-card__caption {
+@media (hover: hover) and (pointer: fine) {
+  .pj-item:hover {
+    --pj-on: 1;
+  }
+}
+
+.pj-item img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: var(--pj-pos, 50% 50%);
+  transform: scale(calc(1 + 0.045 * var(--pj-on)));
+  /* Held back a touch at rest so the photographs sit in the section
+     rather than on top of it, and come up to full strength under the
+     pointer. The photographs themselves are untouched. */
+  filter: saturate(calc(0.94 + 0.06 * var(--pj-on))) brightness(calc(0.92 + 0.08 * var(--pj-on)));
+  transition: transform 640ms var(--ease-out-soft), filter var(--transition-base);
+}
+
+/* Per-photograph framing: the same crop would lose a different part
+   of each installation */
+.pj-item--lead img {
+  --pj-pos: 50% 52%;
+}
+
+.pj-item--portrait img {
+  --pj-pos: 62% 44%;
+}
+
+/* Reading gradient, plus a second layer that deepens on interaction */
+.pj-item__sheen {
   position: absolute;
   inset: 0;
+  z-index: 1;
+  background:
+    linear-gradient(187deg, rgba(14, 17, 22, 0.26) 0%, rgba(14, 17, 22, 0) 32%),
+    linear-gradient(0deg, rgba(9, 11, 15, 0.9) 0%, rgba(12, 15, 20, 0.52) 26%, rgba(12, 15, 20, 0) 58%);
+}
+
+.pj-item__sheen::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(0deg, rgba(9, 11, 15, 0.72) 0%, rgba(31, 58, 95, 0.2) 44%, transparent 74%);
+  opacity: var(--pj-on);
+  transition: opacity var(--transition-base);
+}
+
+/* Amber hairline, drawn on the frame itself rather than around it */
+.pj-item::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  border-radius: inherit;
+  border: 1px solid rgba(232, 163, 61, calc(0.46 * var(--pj-on)));
+  transition: border-color var(--transition-base);
+  pointer-events: none;
+}
+
+/* The lead photograph carries a machined corner tick: it marks the
+   hierarchy without a badge sitting on top of the image */
+.pj-item--lead::before {
+  content: '';
+  position: absolute;
+  left: 14px;
+  top: 14px;
+  z-index: 3;
+  width: 22px;
+  height: 22px;
+  border-left: 1px solid rgba(232, 163, 61, 0.55);
+  border-top: 1px solid rgba(232, 163, 61, 0.55);
+}
+
+.pj-item__zoom {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border: 1px solid rgba(245, 241, 232, calc(0.14 + 0.16 * var(--pj-on)));
+  background: rgba(12, 15, 20, 0.5);
+  backdrop-filter: blur(3px);
+  color: var(--color-cream);
+  opacity: calc(0.28 + 0.72 * var(--pj-on));
+  transform: scale(calc(0.92 + 0.08 * var(--pj-on)));
+  transition: opacity var(--transition-base), transform var(--transition-base), border-color var(--transition-base);
+}
+
+.pj-item__zoom svg {
+  width: 15px;
+  height: 15px;
+}
+
+/* Touch has no hover state, so the affordance is simply there */
+@media (hover: none) {
+  .pj-item__zoom {
+    opacity: 0.72;
+    transform: none;
+  }
+}
+
+/* The essentials are on the photograph at rest, not on hover */
+.pj-item__info {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 2;
   display: flex;
   flex-direction: column;
-  justify-content: flex-end;
-  padding: 18px;
-  background: linear-gradient(180deg, rgba(27, 31, 39, 0) 45%, rgba(27, 31, 39, 0.85) 100%);
-  transition: background var(--transition-fast);
+  align-items: flex-start;
+  gap: 7px;
+  padding: clamp(14px, 1.5vw, 22px);
+  transform: translateY(calc(-3px * var(--pj-on)));
+  transition: transform var(--transition-base);
 }
 
-.project-card:hover .project-card__caption,
-.project-card:focus-within .project-card__caption {
-  background: linear-gradient(180deg, rgba(27, 31, 39, 0) 32%, rgba(27, 31, 39, 0.92) 100%);
-}
-
-.project-card__caption h3 {
-  font-size: 15px;
-  font-weight: 500;
-  color: var(--color-text);
-}
-
-.project-card__featured-label {
-  display: block;
-  color: var(--color-amber);
+.pj-item__cat {
   font-size: 11px;
-  font-weight: 500;
-  letter-spacing: 0.08em;
+  font-weight: var(--fw-medium);
+  letter-spacing: 0.14em;
   text-transform: uppercase;
-  margin-bottom: 6px;
+  color: var(--color-amber);
 }
 
-.project-card--featured .project-card__caption { padding: 24px; }
+.pj-item__name {
+  font-family: var(--font-heading);
+  font-size: 15px;
+  font-weight: var(--fw-medium);
+  line-height: 1.3;
+  color: var(--color-cream);
+  text-shadow: 0 1px 14px rgba(0, 0, 0, 0.55);
+}
 
-.project-card--featured .project-card__caption h3 { font-size: 20px; }
+.pj-item--lead .pj-item__name {
+  font-size: clamp(18px, 1.8vw, 24px);
+  font-weight: var(--fw-light);
+  letter-spacing: -0.005em;
+}
 
-/* CTA card */
-.projects__cta-card {
-  margin-top: 64px;
-  background: rgba(31, 58, 95, 0.18);
-  border: 1px solid rgba(31, 58, 95, 0.6);
-  border-radius: 12px;
-  padding: 36px 32px;
+.pj-item__rule {
+  display: block;
+  width: calc(46px * var(--pj-on));
+  height: 1px;
+  background: var(--color-amber);
+  transition: width 420ms var(--ease-out-soft);
+}
+
+/* --- Gallery composition. One column, then two, then the
+   asymmetric three-column arrangement the section was designed
+   around. --- */
+@media (min-width: 560px) {
+  .pj-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  /* Full width and the photograph's own proportion: nothing of the
+     installation is cropped away before the three-column layout
+     takes over. */
+  .pj-item--lead {
+    grid-column: 1 / -1;
+    aspect-ratio: 4 / 3;
+  }
+}
+
+@media (min-width: 920px) {
+  .pj-grid {
+    grid-template-columns: 1.18fr 1fr 1fr;
+    gap: clamp(12px, 1.2vw, 18px);
+  }
+
+  .pj-item--lead {
+    grid-column: 1;
+    grid-row: 1 / span 2;
+    aspect-ratio: auto;
+    height: 100%;
+  }
+
+  .pj-item--lead img {
+    --pj-pos: 52% 48%;
+  }
+
+  .pj-item__name {
+    font-size: 15.5px;
+  }
+}
+
+/* --- CTA. A continuation of the gallery, held on the same rule
+   language as the head rather than boxed into a banner. --- */
+.pj-cta {
+  position: relative;
   display: flex;
   flex-direction: column;
-  gap: 28px;
+  align-items: flex-start;
+  gap: 24px;
+  margin-top: clamp(40px, 4.6vw, 70px);
+  padding-top: clamp(26px, 2.8vw, 38px);
+  border-top: 1px solid var(--line-soft);
 }
 
-.projects__cta-left {
-  display: flex;
-  align-items: center;
-  gap: 20px;
+.pj-cta::before {
+  content: '';
+  position: absolute;
+  top: -1px;
+  left: 0;
+  width: 104px;
+  height: 1px;
+  background: linear-gradient(90deg, var(--color-amber), rgba(232, 163, 61, 0));
 }
 
-.projects__cta-icon {
-  width: 40px;
-  height: 40px;
-  flex-shrink: 0;
-}
-
-.projects__cta-title {
+.pj-cta__title {
   font-family: var(--font-heading);
-  font-weight: 300;
-  font-size: 21px;
-  color: var(--color-text);
-  margin-bottom: 4px;
+  font-size: clamp(22px, 2.5vw, 31px);
+  font-weight: var(--fw-light);
+  line-height: 1.16;
+  color: var(--color-cream);
 }
 
-.projects__cta-sub {
-  font-size: 14px;
-  color: rgba(245, 241, 232, 0.7);
+.pj-cta__sub {
+  margin-top: 8px;
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--text-tertiary);
 }
 
-.projects__cta-btn {
+.pj-cta__btn {
   display: inline-flex;
   align-items: center;
   gap: 8px;
   white-space: nowrap;
-  align-self: flex-start;
+}
+
+@media (min-width: 760px) {
+  .pj-cta {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: clamp(32px, 5vw, 80px);
+  }
+}
+
+@media (min-width: 900px) {
+  .pj-head {
+    grid-template-columns: minmax(0, 1.04fr) minmax(0, 0.96fr);
+    align-items: end;
+    column-gap: clamp(40px, 5vw, 92px);
+  }
 }
 
 /* =============================================================
@@ -3156,99 +3435,233 @@ section[id],
 }
 
 /* =============================================================
-   Lightbox
+   Projects lightbox — a viewer for one project at a time: the
+   photograph whole, its identification beside it, and the position
+   in the gallery. Hidden until JavaScript upgrades the gallery, so
+   the photographs stay reachable through their own links if it
+   never runs.
    ============================================================= */
-.lightbox {
+.lb {
   position: fixed;
   inset: 0;
-  z-index: 200;
+  /* Above the nav (100), the floating Instagram link (150) and the
+     welcome popup (300): while it is open nothing else is reachable */
+  z-index: 400;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 48px;
-  background: rgba(10, 11, 14, 0.92);
+  padding: clamp(12px, 3vw, 44px);
   opacity: 0;
   visibility: hidden;
-  transition: opacity var(--transition-base);
+  transition: opacity 240ms var(--ease-inout), visibility 0s linear 240ms;
 }
 
-.lightbox.is-open {
+.lb[hidden] {
+  display: none;
+}
+
+.lb.is-open {
   opacity: 1;
   visibility: visible;
+  transition: opacity 240ms var(--ease-inout);
 }
 
-.lightbox__content {
+.lb__backdrop {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(70% 70% at 50% 44%, rgba(16, 20, 27, 0.9), rgba(7, 9, 12, 0.96));
+  backdrop-filter: blur(3px);
+}
+
+.lb__frame {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  width: 100%;
+  max-width: 1180px;
+  max-height: 100%;
+  overflow: hidden;
+  border: 1px solid rgba(245, 241, 232, 0.1);
+  border-radius: 4px;
+  background: linear-gradient(168deg, #161B24 0%, #11141B 62%, #0E1117 100%);
+  box-shadow: 0 44px 110px -46px rgba(0, 0, 0, 0.95);
+  opacity: 0;
+  transform: translateY(16px) scale(0.988);
+  transition: opacity 240ms var(--ease-inout), transform 340ms var(--ease-out-soft);
+}
+
+.lb.is-open .lb__frame {
+  opacity: 1;
+  transform: none;
+}
+
+.lb__stage {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 0;
+  padding: clamp(12px, 1.8vw, 24px);
+  background:
+    radial-gradient(64% 58% at 50% 46%, rgba(31, 58, 95, 0.2), transparent 76%),
+    #0A0D12;
+  touch-action: pan-y;
+}
+
+.lb__image {
+  max-width: 100%;
+  max-height: min(70vh, 700px);
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  border-radius: 2px;
+  opacity: 1;
+  transition: opacity 170ms var(--ease-inout);
+}
+
+.lb.is-swapping .lb__image {
+  opacity: 0;
+}
+
+.lb__panel {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  max-width: 900px;
-  max-height: 100%;
+  gap: 10px;
+  padding: clamp(18px, 2vw, 30px);
+  border-top: 1px solid rgba(245, 241, 232, 0.08);
 }
 
-.lightbox__content img {
-  max-width: 100%;
-  max-height: 65vh;
-  border-radius: 6px;
-  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
-  display: block;
+.lb__cat {
+  font-size: 11px;
+  font-weight: var(--fw-medium);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-amber);
 }
 
-.lightbox__info {
-  margin-top: 22px;
-  max-width: 600px;
-  text-align: center;
+.lb__title {
+  font-family: var(--font-heading);
+  font-size: clamp(19px, 2.2vw, 27px);
+  font-weight: var(--fw-light);
+  line-height: 1.18;
+  letter-spacing: -0.01em;
+  color: var(--color-cream);
 }
 
-.lightbox__info h3 {
-  font-size: clamp(19px, 3vw, 24px);
-  color: var(--color-text);
-  margin-bottom: 8px;
+.lb__note {
+  max-width: 46ch;
+  font-size: 14.5px;
+  line-height: 1.68;
+  color: var(--text-tertiary);
 }
 
-.lightbox__info p {
-  font-size: 14px;
-  line-height: 1.6;
-  color: rgba(245, 241, 232, 0.8);
-}
-
-.lightbox__close,
-.lightbox__nav {
-  position: absolute;
-  border-radius: 50%;
-  border: 1px solid rgba(245, 241, 232, 0.3);
-  background: rgba(27, 31, 39, 0.7);
-  color: var(--color-text);
-  line-height: 1;
+.lb__controls {
   display: flex;
   align-items: center;
-  justify-content: center;
-  transition: border-color var(--transition-fast), color var(--transition-fast);
-  z-index: 2;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: auto;
+  padding-top: clamp(16px, 1.8vw, 24px);
+  border-top: 1px solid var(--line-soft);
 }
 
-.lightbox__close {
-  top: 24px;
-  right: 24px;
-  width: 44px;
-  height: 44px;
-  font-size: 26px;
+.lb__count {
+  font-family: var(--font-heading);
+  font-size: 15px;
+  letter-spacing: 0.1em;
+  color: var(--text-quiet);
 }
 
-.lightbox__nav {
-  top: 50%;
-  transform: translateY(-50%);
-  width: 48px;
-  height: 48px;
-  font-size: 26px;
-}
-
-.lightbox__nav--prev { left: 16px; }
-.lightbox__nav--next { right: 16px; }
-
-.lightbox__close:hover,
-.lightbox__nav:hover {
-  border-color: var(--color-amber);
+.lb__count span:first-child {
   color: var(--color-amber);
+}
+
+.lb__arrows {
+  display: flex;
+  gap: 8px;
+}
+
+.lb__arrow,
+.lb__close {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border: 1px solid rgba(245, 241, 232, 0.2);
+  border-radius: 2px;
+  background: rgba(27, 31, 39, 0.66);
+  color: var(--color-cream);
+  transition: border-color var(--transition-fast), color var(--transition-fast), background var(--transition-fast);
+}
+
+.lb__arrow svg,
+.lb__close svg {
+  width: 18px;
+  height: 18px;
+}
+
+.lb__arrow:hover,
+.lb__close:hover {
+  border-color: var(--color-amber);
+  background: rgba(232, 163, 61, 0.12);
+  color: var(--color-amber);
+}
+
+.lb__close {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 3;
+  backdrop-filter: blur(4px);
+}
+
+/* Desktop: the photograph keeps the stage, the text sits beside it */
+@media (min-width: 880px) {
+  .lb__frame {
+    grid-template-rows: none;
+    grid-template-columns: minmax(0, 1fr) clamp(280px, 25vw, 340px);
+  }
+
+  .lb__panel {
+    justify-content: center;
+    /* keeps the first line clear of the close control */
+    padding-top: 64px;
+    border-top: 0;
+    border-left: 1px solid rgba(245, 241, 232, 0.08);
+  }
+
+  .lb__image {
+    max-height: min(76vh, 760px);
+  }
+}
+
+/* Narrow screens: the frame itself scrolls, so a long note can never
+   push the controls off the bottom */
+@media (max-width: 879px) {
+  .lb__frame {
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .lb__image {
+    max-height: 48vh;
+  }
+
+  .lb__arrow,
+  .lb__close {
+    width: 44px;
+    height: 44px;
+  }
+}
+
+@media (max-width: 400px) {
+  .lb {
+    padding: 8px;
+  }
+
+  .lb__image {
+    max-height: 42vh;
+  }
 }
 
 /* =============================================================
@@ -3341,10 +3754,6 @@ section[id],
   line-height: 1.7;
   color: rgba(245, 241, 232, 0.85);
   margin-bottom: 28px;
-}
-
-  border-color: var(--color-amber);
-  color: var(--color-amber);
 }
 
 /* =============================================================
@@ -3453,12 +3862,28 @@ section[id],
     transform: none !important;
   }
 
-  .project-card img {
+  .pj-item img,
+  .pj-item__sheen::after,
+  .pj-item__info,
+  .pj-item__rule,
+  .pj-item__zoom,
+  .pj-item::after,
+  .pj-open__rule {
     transition: none;
   }
 
-  .lightbox {
+  .pj-item img {
+    transform: none;
+  }
+
+  .lb,
+  .lb__frame,
+  .lb__image {
     transition: none;
+  }
+
+  .lb__frame {
+    transform: none;
   }
 
   .popup-modal {
@@ -3511,31 +3936,6 @@ section[id],
    Responsive
    ============================================================= */
 @media (min-width: 768px) {
-  .projects__gallery {
-    grid-template-columns: 3fr 2fr;
-    align-items: stretch;
-  }
-
-  .project-card--featured {
-    aspect-ratio: auto;
-    height: clamp(360px, 40vw, 460px);
-  }
-
-  .projects__gallery-grid {
-    grid-template-rows: repeat(2, 1fr);
-    height: clamp(360px, 40vw, 460px);
-  }
-
-  .projects__gallery-grid .project-card {
-    aspect-ratio: auto;
-  }
-
-  .projects__cta-card {
-    flex-direction: row;
-    align-items: center;
-    justify-content: space-between;
-  }
-
   .identity__split {
     grid-template-columns: 1fr 1fr;
     align-items: stretch;
@@ -3613,48 +4013,11 @@ section[id],
     grid-template-columns: repeat(4, 1fr);
   }
 
-  .projects__top {
-    grid-template-columns: minmax(280px, 340px) 1fr;
-    align-items: stretch;
-    gap: 56px;
-  }
-
-  .projects__explore {
-    margin-top: auto;
-    padding-top: 40px;
-  }
-
-  .projects__gallery {
-    grid-template-columns: 3fr 2fr;
-    gap: 20px;
-  }
-
-  .project-card--featured {
-    aspect-ratio: auto;
-    height: clamp(420px, 32vw, 560px);
-  }
-
-  .projects__gallery-grid {
-    gap: 20px;
-    height: clamp(420px, 32vw, 560px);
-  }
 }
 
 @media (min-width: 900px) {
 }
 
 @media (max-width: 767px) {
-  .lightbox {
-    padding: 24px 16px;
-  }
-
-  .lightbox__nav {
-    width: 38px;
-    height: 38px;
-    font-size: 20px;
-  }
-
-  .lightbox__nav--prev { left: 6px; }
-  .lightbox__nav--next { right: 6px; }
 
 }
