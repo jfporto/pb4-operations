@@ -31,6 +31,11 @@
   --surface-raised: rgba(31, 58, 95, 0.16);
   --amber-wash: rgba(232, 163, 61, 0.1);
 
+  /* Validation. The one hue outside the core palette, reserved for
+     telling a visitor what needs correcting — desaturated enough to
+     belong to the dark ground. */
+  --color-alert: #E2705C;
+
   /* --- Typography --- */
   --font-heading: 'Urbanist', sans-serif;
   --font-body: 'IBM Plex Sans', sans-serif;
@@ -276,6 +281,7 @@ body.is-scroll-locked {
   --ground-how-projects: var(--color-charcoal);
   --ground-projects-identity: var(--color-charcoal);
   --ground-identity-contact: var(--color-charcoal);
+  --ground-contact-footer: #0F1219;
   --ground-hero-about: #10131A;
 }
 
@@ -1639,23 +1645,43 @@ body.is-scroll-locked {
 }
 
 /* =============================================================
-   Section eyebrow — the shared label above a section heading
+   Section eyebrow — the shared label above a section heading.
+
+   This label is how a visitor knows, immediately, which part of the
+   company they are reading. At 13px/500 it was being lost next to
+   the display type, so it is set one step up: 14.5–16px against the
+   previous flat 13px (+11% on the narrowest viewport, +23% on the
+   widest), semibold, with the tracking eased back as the size grows
+   so the words stay a single legible unit instead of a stretched
+   line. The leading rule grows with it. Still well clear of the
+   section titles, which are untouched.
+
+   One global rule, one token per axis: per-section overrides below
+   only ever adjust the space under the label, never its type.
    ============================================================= */
+:root {
+  --eyebrow-size: clamp(14.5px, 1vw, 16px);
+  --eyebrow-weight: var(--fw-semibold);
+  --eyebrow-tracking: 0.13em;
+  --eyebrow-rule: 38px;
+}
+
 .section-eyebrow {
   display: inline-flex;
   align-items: center;
-  gap: 12px;
+  gap: 13px;
   color: var(--color-amber);
-  font-size: 13px;
-  font-weight: 500;
-  letter-spacing: 0.12em;
+  font-size: var(--eyebrow-size);
+  font-weight: var(--eyebrow-weight);
+  line-height: 1.25;
+  letter-spacing: var(--eyebrow-tracking);
   text-transform: uppercase;
-  margin-bottom: 16px;
+  margin-bottom: 18px;
 }
 
 .section-eyebrow::before {
   content: '';
-  width: 32px;
+  width: var(--eyebrow-rule);
   height: 1px;
   background: var(--color-amber);
   flex-shrink: 0;
@@ -3519,42 +3545,87 @@ body.is-scroll-locked {
   }
 }
 
-/* --- CTA. A continuation of the gallery, held on the same rule
-   language as the head rather than boxed into a banner. --- */
+/* --- CTA. The gallery closes on a lit navy plate rather than a
+   hairline: after five photographs the invitation has to carry some
+   weight. It is not a saturated blue box dropped on the section —
+   the plate is built from the same navy ramp as the section's light
+   pool, the mounting grid continues across it on the gallery's own
+   132px module, and one amber filet marks the corner it is read
+   from. Height stays controlled so the join with Who We Are is
+   untouched. --- */
 .pj-cta {
   position: relative;
+  isolation: isolate;
+  overflow: hidden;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 24px;
-  margin-top: clamp(40px, 4.6vw, 70px);
-  padding-top: clamp(26px, 2.8vw, 38px);
-  border-top: 1px solid var(--line-soft);
+  gap: clamp(22px, 2.4vw, 30px);
+  margin-top: clamp(42px, 4.8vw, 72px);
+  padding: clamp(28px, 3vw, 44px) clamp(24px, 2.8vw, 48px);
+  border: 1px solid rgba(245, 241, 232, 0.12);
+  border-radius: 6px;
+  /* Charcoal plate first, navy used as light rather than as fill: the
+     same recipe as the Our Values cards, weighted up because this one
+     has to hold attention at the end of the gallery. The pool enters
+     from the upper right, the body settles into charcoal towards the
+     type, and one low amber warmth keeps it from reading as grey. */
+  background:
+    radial-gradient(74% 150% at 84% 16%, rgba(42, 74, 114, 0.54), transparent 70%),
+    radial-gradient(48% 130% at 4% 96%, rgba(232, 163, 61, 0.06), transparent 72%),
+    linear-gradient(142deg, #202A39 0%, #1B2330 46%, #161C26 100%);
+  box-shadow:
+    0 22px 44px -30px rgba(5, 8, 12, 0.9),
+    inset 0 1px 0 rgba(245, 241, 232, 0.05);
 }
 
+/* Industrial hatch on the lit side, on the seam system's own angle,
+   dissolved towards the type so nothing ends on a hard edge. */
+.pj-cta::after {
+  content: '';
+  position: absolute;
+  inset: -20%;
+  z-index: -1;
+  background: repeating-linear-gradient(102deg,
+      rgba(245, 241, 232, 0.055) 0 1px,
+      transparent 1px 58px);
+  mask-image: radial-gradient(62% 150% at 97% 10%, black, transparent 72%);
+  -webkit-mask-image: radial-gradient(62% 150% at 97% 10%, black, transparent 72%);
+  pointer-events: none;
+}
+
+/* The bracket: a machined corner mark, not a glow. Square inner
+   angle, drawn at full strength and cut cleanly at each arm's end. */
 .pj-cta::before {
   content: '';
   position: absolute;
-  top: -1px;
+  top: 0;
   left: 0;
   width: 104px;
-  height: 1px;
-  background: linear-gradient(90deg, var(--color-amber), rgba(232, 163, 61, 0));
+  height: 72px;
+  border-top: 2px solid var(--color-amber);
+  border-left: 2px solid var(--color-amber);
+  border-top-left-radius: 6px;
+  mask-image: linear-gradient(122deg, black 44%, transparent 90%);
+  -webkit-mask-image: linear-gradient(122deg, black 44%, transparent 90%);
+  pointer-events: none;
 }
 
 .pj-cta__title {
   font-family: var(--font-heading);
-  font-size: clamp(22px, 2.5vw, 31px);
+  font-size: clamp(24px, 2.7vw, 34px);
   font-weight: var(--fw-light);
-  line-height: 1.16;
+  line-height: 1.14;
+  letter-spacing: -0.01em;
   color: var(--color-cream);
 }
 
 .pj-cta__sub {
-  margin-top: 8px;
+  margin-top: 10px;
+  max-width: 46ch;
   font-size: 15px;
-  line-height: 1.6;
-  color: var(--text-tertiary);
+  line-height: 1.62;
+  color: rgba(245, 241, 232, 0.76);
 }
 
 .pj-cta__btn {
@@ -3562,6 +3633,7 @@ body.is-scroll-locked {
   align-items: center;
   gap: 8px;
   white-space: nowrap;
+  flex-shrink: 0;
 }
 
 @media (min-width: 760px) {
@@ -3569,7 +3641,7 @@ body.is-scroll-locked {
     flex-direction: row;
     align-items: center;
     justify-content: space-between;
-    gap: clamp(32px, 5vw, 80px);
+    gap: clamp(32px, 5vw, 72px);
   }
 }
 
@@ -3610,135 +3682,320 @@ body.is-scroll-locked {
 }
 
 /* =============================================================
-   Contact
+   Contact — the conversion section, built as one dark room.
+
+   Not two cards side by side: the section owns a continuous ground
+   and the form is the only thing in it lit in navy, so the eye goes
+   there without the composition breaking into panels. The left
+   column carries the invitation and the real institutional facts on
+   a single hairline rail; the right column is the inquiry itself.
+
+   Tones are shared with both neighbours (Our Values above, the
+   footer below) and every decorative layer is masked to nothing at
+   the edges with --edge-fade-all, so the joins carry colour only.
    ============================================================= */
-.contact__grid {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 48px;
+.contact {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(180deg,
+      var(--ground-identity-contact) 0%,
+      #1A2029 14%,
+      #181E28 46%,
+      #141922 76%,
+      var(--ground-contact-footer) 100%);
+  padding: clamp(60px, 6.4vw, 96px) 0 clamp(72px, 7.6vw, 112px);
 }
 
+/* Light from the upper left, where the invitation is, and a navy pool
+   seated behind the form so the panel sits inside the light rather
+   than on top of it. */
+.contact .fx--light {
+  background:
+    radial-gradient(44% 32% at 2% 6%, rgba(232, 163, 61, 0.13), transparent 72%),
+    radial-gradient(66% 52% at 78% 34%, rgba(31, 58, 95, 0.44), transparent 74%),
+    radial-gradient(40% 30% at 96% 92%, rgba(232, 163, 61, 0.06), transparent 72%);
+  mask-image: var(--edge-fade-all);
+  -webkit-mask-image: var(--edge-fade-all);
+}
+
+.contact__dust {
+  background-image: radial-gradient(rgba(245, 241, 232, 0.08) 1px, transparent 1px);
+  background-size: 22px 22px;
+  mask-image:
+    radial-gradient(38% 26% at 1% 24%, black, transparent 74%),
+    var(--edge-fade-all);
+  -webkit-mask-image:
+    radial-gradient(38% 26% at 1% 24%, black, transparent 74%),
+    var(--edge-fade-all);
+  mask-composite: intersect;
+  -webkit-mask-composite: source-in;
+}
+
+/* Our Values -> Contact. The mounting hatch of the values grid keeps
+   running through the join on the same module before it dissolves. */
+.contact > .seam--top {
+  --seam-h: clamp(140px, 16vw, 240px);
+  --seam-line: rgba(245, 241, 232, 0.05);
+  --seam-rake-angle: 96deg;
+  --seam-rake-gap: 112px;
+}
+
+.contact__inner {
+  position: relative;
+  z-index: 1;
+  max-width: var(--max-width);
+  margin: 0 auto;
+  padding: 0 var(--gutter);
+}
+
+.contact__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(40px, 4.4vw, 76px);
+}
+
+/* --- Left column: the invitation, then the facts --- */
 .contact__title {
-  font-size: clamp(38px, 5.5vw, 56px);
-  margin-bottom: 20px;
+  font-size: clamp(34px, 4.6vw, 54px);
+  font-weight: var(--fw-light);
+  line-height: 1.08;
+  letter-spacing: -0.015em;
+  margin-bottom: clamp(16px, 1.6vw, 22px);
 }
 
 .contact__lede {
-  max-width: none;
-  color: rgba(245, 241, 232, 0.8);
-  font-size: 18px;
-  line-height: 1.7;
-  margin-bottom: 36px;
+  max-width: 48ch;
+  color: var(--text-secondary);
+  font-size: var(--step-lead);
+  line-height: 1.72;
 }
 
-.contact__points {
+/* The institutional facts hang off one rail. Hairlines between the
+   rows, an amber-lit mark per row, no card around anything. */
+.contact__rail {
+  list-style: none;
+  margin-top: clamp(30px, 3.2vw, 44px);
+  border-top: 1px solid var(--line-soft);
+}
+
+.contact__rail-item {
+  border-bottom: 1px solid var(--line-soft);
+}
+
+.contact__fact {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 18px;
-  margin-bottom: 30px;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(14px, 1.4vw, 20px);
+  padding: clamp(15px, 1.5vw, 19px) 2px;
+  color: inherit;
 }
 
-.contact__point {
-  display: flex;
-  align-items: flex-start;
-  gap: 16px;
-}
-
-.contact__points .contact__point {
-  flex-direction: column;
-  gap: 10px;
-}
-
-.contact__point-icon {
-  width: 24px;
-  height: 24px;
+.contact__fact-mark {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
   flex-shrink: 0;
-  margin-top: 2px;
+  border: 1px solid var(--line-mid);
+  border-radius: 6px;
+  background: linear-gradient(150deg, rgba(31, 58, 95, 0.42), rgba(18, 21, 27, 0.5));
+  transition: border-color var(--transition-fast), background var(--transition-fast);
 }
 
-.contact__points .contact__point-icon { margin-top: 0; }
+/* Industrial notch: one corner of the mark is cut by an amber filet */
+.contact__fact-mark::after {
+  content: '';
+  position: absolute;
+  top: -1px;
+  left: -1px;
+  width: 11px;
+  height: 11px;
+  border-top: 1px solid var(--color-amber);
+  border-left: 1px solid var(--color-amber);
+  border-top-left-radius: 6px;
+  opacity: 0.85;
+}
 
-.contact__point-label {
+.contact__fact-mark svg {
+  width: 21px;
+  height: 21px;
+}
+
+.contact__fact-label {
   display: block;
   color: var(--color-amber);
-  font-size: 12px;
-  font-weight: 500;
-  letter-spacing: 0.08em;
+  font-size: 11.5px;
+  font-weight: var(--fw-medium);
+  letter-spacing: 0.1em;
   text-transform: uppercase;
-  margin-bottom: 4px;
+  margin-bottom: 3px;
 }
 
-.contact__point-value {
-  color: rgba(245, 241, 232, 0.85);
-  font-size: 14px;
-  line-height: 1.6;
+.contact__fact-value {
+  color: rgba(245, 241, 232, 0.9);
+  font-size: 15.5px;
+  line-height: 1.5;
 }
 
-.contact__social {
-  padding-top: 22px;
-  border-top: 1px solid rgba(245, 241, 232, 0.1);
-  transition: opacity var(--transition-fast);
+.contact__fact-value small {
+  display: block;
+  color: var(--text-tertiary);
+  font-size: 13px;
+  letter-spacing: 0.01em;
 }
 
-.contact__social:hover { opacity: 0.8; }
+/* Only the two actionable rows react to the pointer */
+a.contact__fact:hover .contact__fact-mark,
+a.contact__fact:focus-visible .contact__fact-mark {
+  border-color: var(--line-amber);
+  background: linear-gradient(150deg, rgba(31, 58, 95, 0.6), rgba(18, 21, 27, 0.5));
+}
 
-/* Form panel */
+a.contact__fact:hover .contact__fact-value,
+a.contact__fact:focus-visible .contact__fact-value {
+  color: var(--color-amber-bright);
+}
+
+/* --- Right column: the inquiry panel --------------------------
+   Navy with moderate depth, one amber filet at the corner it is
+   read from, and the mounting hatch continued underneath at a
+   fraction of its strength. No second border, no divider stack. --- */
 .contact__panel {
-  background: var(--color-navy-deep);
-  border: 1px solid var(--color-navy-light);
-  border-radius: 14px;
-  padding: 24px 36px;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border: 1px solid rgba(245, 241, 232, 0.11);
+  border-radius: 6px;
+  padding: clamp(26px, 2.7vw, 42px) clamp(22px, 2.4vw, 40px) clamp(26px, 2.7vw, 38px);
+  /* An instrument panel, not a blue card. Charcoal body, navy present
+     only as the light falling across it from the upper left — the
+     same direction the section itself is lit from, which is what
+     seats the panel in the composition instead of on top of it. */
+  background:
+    radial-gradient(90% 78% at 14% 36%, rgba(42, 74, 114, 0.44), transparent 70%),
+    linear-gradient(166deg, #1E2735 0%, #1B222F 44%, #171D27 100%);
+  box-shadow:
+    0 24px 50px -32px rgba(5, 8, 12, 0.9),
+    inset 0 1px 0 rgba(245, 241, 232, 0.05);
+}
+
+/* Technical hatch, kept to the unlit side and dissolved well before
+   the fields so it never sits behind type. */
+.contact__panel::before {
+  content: '';
+  position: absolute;
+  inset: -20%;
+  z-index: -1;
+  background: repeating-linear-gradient(102deg,
+      rgba(245, 241, 232, 0.05) 0 1px,
+      transparent 1px 58px);
+  mask-image: radial-gradient(58% 70% at 100% 2%, black, transparent 72%);
+  -webkit-mask-image: radial-gradient(58% 70% at 100% 2%, black, transparent 72%);
+  pointer-events: none;
+}
+
+.contact__panel::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 86px;
+  height: 64px;
+  border-top: 2px solid var(--color-amber);
+  border-left: 2px solid var(--color-amber);
+  border-top-left-radius: 6px;
+  mask-image: linear-gradient(124deg, black 42%, transparent 88%);
+  -webkit-mask-image: linear-gradient(124deg, black 42%, transparent 88%);
+  pointer-events: none;
+}
+
+.contact__panel-head {
+  position: relative;
+  margin-bottom: clamp(20px, 2vw, 26px);
+}
+
+.contact__panel-label {
+  display: block;
+  color: var(--color-cream);
+  font-family: var(--font-heading);
+  font-size: clamp(19px, 1.6vw, 23px);
+  font-weight: var(--fw-regular);
+  letter-spacing: 0.01em;
+}
+
+.contact__panel-note {
+  margin-top: 6px;
+  color: rgba(245, 241, 232, 0.6);
+  font-size: 13px;
 }
 
 .contact__form {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  margin-top: 10px;
+  display: grid;
+  gap: clamp(14px, 1.5vw, 18px);
 }
 
 .contact__form-row {
   display: grid;
-  grid-template-columns: 1fr;
-  gap: 0 16px;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(14px, 1.5vw, 18px);
 }
 
 .contact__field {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  gap: 7px;
   min-width: 0;
 }
 
 .contact__form label {
-  font-size: 13px;
-  font-weight: 500;
-  margin-top: 8px;
-  color: rgba(245, 241, 232, 0.7);
+  color: rgba(245, 241, 232, 0.86);
+  font-size: 13.5px;
+  font-weight: var(--fw-medium);
+  letter-spacing: 0.015em;
+}
+
+.contact__req {
+  color: var(--color-amber);
+  margin-left: 3px;
 }
 
 .contact__form input,
 .contact__form select,
 .contact__form textarea {
-  min-width: 0;
   width: 100%;
-  background: rgba(245, 241, 232, 0.06);
-  border: 1px solid rgba(245, 241, 232, 0.2);
-  border-radius: 4px;
-  padding: 12px 14px;
+  min-width: 0;
+  min-height: 50px;
+  background: rgba(7, 10, 16, 0.5);
+  border: 1px solid rgba(245, 241, 232, 0.19);
+  border-radius: var(--radius-sm);
+  padding: 13px 15px;
   color: var(--color-text);
   font-family: var(--font-body);
-  font-size: 15px;
+  font-size: 15.5px;
+  line-height: 1.5;
+  transition: border-color var(--transition-fast), background var(--transition-fast),
+    box-shadow var(--transition-fast);
+}
+
+.contact__form textarea {
+  min-height: 132px;
   resize: vertical;
-  transition: border-color var(--transition-fast);
+}
+
+.contact__form input::placeholder,
+.contact__form textarea::placeholder {
+  color: rgba(245, 241, 232, 0.38);
 }
 
 .contact__form select {
   appearance: none;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23F5F1E8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23E8A33D' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
   background-repeat: no-repeat;
-  background-position: right 14px center;
+  background-position: right 15px center;
   background-size: 16px;
-  padding-right: 40px;
+  padding-right: 44px;
+  cursor: pointer;
 }
 
 .contact__form select option {
@@ -3746,104 +4003,455 @@ body.is-scroll-locked {
   color: var(--color-text);
 }
 
+.contact__form input:hover,
+.contact__form select:hover,
+.contact__form textarea:hover {
+  border-color: rgba(245, 241, 232, 0.28);
+}
+
+/* Focus is unmistakable: the amber edge plus a soft ring. The global
+   keyboard outline stays on top of it for :focus-visible. */
 .contact__form input:focus,
 .contact__form select:focus,
 .contact__form textarea:focus {
-  outline: none;
   border-color: var(--color-amber);
+  background: rgba(7, 10, 16, 0.66);
+  box-shadow: 0 0 0 3px rgba(232, 163, 61, 0.16);
+}
+
+.contact__form [aria-invalid='true'] {
+  border-color: var(--color-alert);
+  box-shadow: 0 0 0 3px rgba(226, 112, 92, 0.14);
+}
+
+.contact__error {
+  display: none;
+  align-items: center;
+  gap: 7px;
+  color: var(--color-alert);
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+
+.contact__error.is-shown {
+  display: flex;
+}
+
+.contact__error::before {
+  content: '';
+  width: 5px;
+  height: 5px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--color-alert);
 }
 
 .contact__submit {
-  margin-top: 10px;
+  margin-top: clamp(4px, 0.6vw, 8px);
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
+  gap: 10px;
   width: 100%;
-  padding: 13px 24px;
-  font-size: 15px;
+  min-height: 54px;
+  padding: 15px 28px;
+  font-size: 14.5px;
+  font-weight: var(--fw-semibold);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.contact__submit:disabled,
+.contact__submit[aria-disabled='true'] {
+  opacity: 0.62;
+  cursor: progress;
+  transform: none;
+  box-shadow: none;
+}
+
+/* The arrow leans forward on hover; it is the only thing that moves */
+.contact__submit-arrow {
+  transition: transform var(--transition-fast);
+}
+
+.contact__submit:hover .contact__submit-arrow {
+  transform: translateX(3px);
+}
+
+.contact__submit.is-sending .contact__submit-arrow {
+  display: none;
+}
+
+.contact__spinner {
+  display: none;
+  width: 15px;
+  height: 15px;
+  border: 2px solid rgba(27, 31, 39, 0.3);
+  border-top-color: var(--color-charcoal);
+  border-radius: 50%;
+  animation: contact-spin 700ms linear infinite;
+}
+
+.contact__submit.is-sending .contact__spinner {
+  display: block;
+}
+
+@keyframes contact-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* The reduced-motion stand-in for the spinner: the button still says
+   it is working, without anything rotating. */
+@keyframes contact-pulse {
+  0%, 100% { opacity: 0.35; }
+  50% { opacity: 1; }
+}
+
+/* Submission feedback. One region, three registers, and it only ever
+   claims what actually happened on the server. */
+.contact__status {
+  display: none;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 13px 15px;
+  border: 1px solid var(--line-mid);
+  border-left: 2px solid var(--text-quiet);
+  border-radius: 6px;
+  background: rgba(9, 14, 22, 0.4);
+  color: rgba(245, 241, 232, 0.9);
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+.contact__status.is-shown {
+  display: flex;
+}
+
+.contact__status.is-pending {
+  border-left-color: var(--color-amber);
+}
+
+.contact__status.is-error {
+  border-left-color: var(--color-alert);
+  color: #F4C9BF;
+}
+
+.contact__status.is-success {
+  border-left-color: #6FBF8E;
+  color: #D6EEDF;
+}
+
+/* Privacy indicator: the only mark under the button, centred and
+   closed off by a short rule so the panel ends on purpose. */
+.contact__privacy {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 11px;
+  margin-top: clamp(6px, 0.8vw, 10px);
+  padding-top: clamp(16px, 1.8vw, 22px);
+  text-align: left;
+}
+
+.contact__privacy::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(240px, 70%);
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(245, 241, 232, 0.16) 30%,
+      rgba(245, 241, 232, 0.16) 70%, transparent);
+}
+
+.contact__privacy-mark {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+  border: 1px solid var(--line-amber);
+  border-radius: 50%;
+  background: rgba(232, 163, 61, 0.08);
+}
+
+.contact__privacy-mark svg {
+  width: 16px;
+  height: 16px;
+}
+
+.contact__privacy-title {
+  color: var(--color-text);
+  font-size: 13.5px;
+  font-weight: var(--fw-medium);
+}
+
+.contact__privacy-sub {
+  color: rgba(245, 241, 232, 0.6);
+  font-size: 12.5px;
 }
 
 .hp-field {
   position: absolute;
   left: -9999px;
   top: -9999px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
 }
 
-.contact__form-status {
-  font-size: 14px;
-  margin-top: 12px;
-  color: var(--color-amber);
-  text-align: center;
+@media (min-width: 560px) {
+  .contact__form-row {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
 }
 
-.contact__trust {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  margin-top: 12px;
-  padding-top: 10px;
-  border-top: 1px solid rgba(245, 241, 232, 0.1);
-  text-align: center;
-}
+@media (min-width: 1000px) {
+  .contact__grid {
+    /* The invitation holds slightly less width than the inquiry: the
+       form is what the section is for. */
+    grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+    align-items: start;
+    gap: clamp(48px, 5vw, 92px);
+  }
 
-.contact__trust svg { width: 20px; height: 20px; flex-shrink: 0; }
-
-.contact__trust-title {
-  font-size: 13px;
-  font-weight: 500;
-  color: var(--color-text);
-}
-
-.contact__trust-sub {
-  font-size: 12px;
-  color: rgba(245, 241, 232, 0.6);
+  .contact__intro {
+    padding-top: clamp(4px, 0.8vw, 12px);
+  }
 }
 
 /* =============================================================
-   Footer
+   Footer — the page's closing plate.
+
+   Solid and lower in tone than Contact, which it continues rather
+   than restarts: same ground colour at the join, the same hatch
+   running through the seam, and one oversized PB4 watermark set
+   into the ground instead of any new commercial appeal.
    ============================================================= */
 .footer {
-  padding: 48px 24px;
-  border-top: 1px solid rgba(245, 241, 232, 0.1);
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(180deg,
+      var(--ground-contact-footer) 0%,
+      #0C1016 56%,
+      #090C11 100%);
+  padding: clamp(54px, 5.6vw, 82px) 0 0;
+}
+
+.footer > .seam--top {
+  --seam-h: clamp(96px, 10vw, 160px);
+  --seam-line: rgba(245, 241, 232, 0.04);
+  --seam-rake-angle: 96deg;
+  --seam-rake-gap: 112px;
+}
+
+/* An amber filet at the start of the closing rule, the same device
+   that opens the section heads. */
+.footer::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: min(42%, 420px);
+  height: 1px;
+  background: linear-gradient(90deg, rgba(232, 163, 61, 0.55), rgba(232, 163, 61, 0));
+  z-index: 1;
+}
+
+.footer__mark {
+  position: absolute;
+  right: clamp(-14px, -1vw, 0px);
+  bottom: -0.16em;
+  z-index: 0;
+  font-family: var(--font-heading);
+  font-size: clamp(130px, 19vw, 260px);
+  font-weight: var(--fw-light);
+  letter-spacing: 0.02em;
+  line-height: 0.8;
+  color: rgba(245, 241, 232, 0.028);
+  pointer-events: none;
+  user-select: none;
+  mask-image: linear-gradient(to top, transparent 4%, black 70%);
+  -webkit-mask-image: linear-gradient(to top, transparent 4%, black 70%);
 }
 
 .footer__inner {
+  position: relative;
+  z-index: 1;
   max-width: var(--max-width);
   margin: 0 auto;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 16px 32px;
-  font-size: 14px;
-  color: rgba(245, 241, 232, 0.7);
+  padding: 0 var(--gutter);
 }
 
-.footer__logo {
-  font-family: var(--font-heading);
-  font-weight: 300;
-  font-size: 16px;
-  letter-spacing: 0.08em;
-  color: var(--color-text);
+.footer__cols {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(34px, 3.6vw, 56px);
+  padding-bottom: clamp(34px, 3.6vw, 52px);
+}
+
+.footer__logo-img {
+  height: 38px;
+  width: auto;
+}
+
+.footer__about {
+  max-width: 38ch;
+  margin-top: 18px;
+  color: var(--text-tertiary);
+  font-size: 14.5px;
+  line-height: 1.68;
+}
+
+.footer__license {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 20px;
+  padding: 8px 14px 8px 11px;
+  border: 1px solid var(--line-amber);
+  border-radius: 999px;
+  background: rgba(232, 163, 61, 0.06);
+  color: rgba(245, 241, 232, 0.9);
+  font-size: 12.5px;
+  font-weight: var(--fw-medium);
+  letter-spacing: 0.02em;
+}
+
+.footer__license svg {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+}
+
+.footer__title {
+  display: block;
+  margin-bottom: 18px;
+  color: var(--color-amber);
+  font-size: 12px;
+  font-weight: var(--fw-semibold);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
 }
 
 .footer__links {
-  display: flex;
-  gap: 20px;
+  list-style: none;
+  display: grid;
+  gap: 11px;
 }
 
-.footer__links a:hover {
+.footer__links a {
+  position: relative;
+  display: inline-block;
+  color: var(--text-secondary);
+  font-size: 14.5px;
+  transition: color var(--transition-fast), transform var(--transition-fast);
+}
+
+.footer__links a::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: -14px;
+  width: 7px;
+  height: 1px;
+  background: var(--color-amber);
+  opacity: 0;
+  transition: opacity var(--transition-fast);
+}
+
+.footer__links a:hover,
+.footer__links a:focus-visible {
+  color: var(--color-amber);
+  transform: translateX(5px);
+}
+
+.footer__links a:hover::before,
+.footer__links a:focus-visible::before {
+  opacity: 1;
+}
+
+.footer__contact {
+  list-style: none;
+  display: grid;
+  gap: 16px;
+}
+
+.footer__contact-label {
+  display: block;
+  color: var(--text-quiet);
+  font-size: 11.5px;
+  font-weight: var(--fw-medium);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  margin-bottom: 3px;
+}
+
+.footer__contact-value {
+  color: rgba(245, 241, 232, 0.88);
+  font-size: 14.5px;
+  line-height: 1.5;
+}
+
+a.footer__contact-value {
+  transition: color var(--transition-fast);
+}
+
+a.footer__contact-value:hover,
+a.footer__contact-value:focus-visible {
   color: var(--color-amber);
 }
 
-.footer__copy {
-  width: 100%;
-  font-size: 12px;
-  opacity: 0.6;
-  margin-top: 8px;
+/* --- Closing strip --- */
+.footer__base {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 28px;
+  padding: clamp(18px, 1.8vw, 22px) 0 clamp(20px, 2vw, 26px);
+  border-top: 1px solid var(--line-soft);
 }
 
+.footer__copy,
+.footer__base-note {
+  color: var(--text-quiet);
+  font-size: 12.5px;
+  letter-spacing: 0.01em;
+}
+
+/* On a narrow screen the floating Instagram button sits exactly where
+   the page ends; the closing strip keeps clear of it. */
+@media (max-width: 640px) {
+  .footer__base {
+    padding-bottom: 76px;
+  }
+}
+
+@media (min-width: 700px) {
+  .footer__cols {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: clamp(32px, 4vw, 72px);
+  }
+
+  .footer__col--identity {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (min-width: 1000px) {
+  .footer__cols {
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.8fr) minmax(0, 1fr);
+  }
+
+  .footer__col--identity {
+    grid-column: auto;
+  }
+}
 /* =============================================================
    Floating Instagram button
    ============================================================= */
@@ -4391,29 +4999,34 @@ body.is-scroll-locked {
   .floating-instagram:focus-visible {
     transform: none;
   }
+
+  .contact__form input,
+  .contact__form select,
+  .contact__form textarea,
+  .contact__fact-mark,
+  .contact__fact-value,
+  .contact__submit-arrow,
+  .footer__links a,
+  .footer__links a::before,
+  a.footer__contact-value {
+    transition: none;
+  }
+
+  .contact__submit:hover .contact__submit-arrow,
+  .footer__links a:hover,
+  .footer__links a:focus-visible {
+    transform: none;
+  }
+
+  /* Still a live indicator, just not a rotating one */
+  .contact__spinner {
+    border-top-color: var(--color-charcoal);
+    animation: contact-pulse 1.2s var(--ease-inout) infinite;
+  }
 }
 
 /* =============================================================
    Responsive
    ============================================================= */
-@media (min-width: 768px) {
-  .contact__grid {
-    /* minmax(0, …) keeps the form panel from pushing the grid wider than
-       the viewport between 768px and 899px */
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr);
-    align-items: center;
-  }
-}
-
-@media (min-width: 480px) {
-  .contact__form-row {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  }
-}
-
-@media (min-width: 900px) {
-}
-
-@media (max-width: 767px) {
-
-}
+/* Contact and the footer carry their own breakpoints inside their
+   own blocks, next to the composition they adapt. */

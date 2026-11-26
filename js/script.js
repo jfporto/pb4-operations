@@ -300,6 +300,14 @@
       var row = head.closest('.svc-row');
       if (!row) return;
 
+      /* Nothing is pre-selected and nothing is restored from an earlier
+         visit: with JavaScript on, every service starts collapsed and
+         only the visitor's own click opens one. The markup already ships
+         closed, so this never causes a flash — it only guarantees the
+         state if a browser ever restores one. */
+      row.classList.remove('is-open');
+      head.setAttribute('aria-expanded', 'false');
+
       head.addEventListener('click', function () {
         var willOpen = !row.classList.contains('is-open');
 
@@ -328,7 +336,13 @@
       /* Reserved slots carry no service name and must never reach the form */
       if (!service) return;
       link.addEventListener('click', function () {
+        /* Only select an option the form actually offers */
+        var exists = Array.prototype.some.call(serviceSelect.options, function (opt) {
+          return opt.value === service;
+        });
+        if (!exists) return;
         serviceSelect.value = service;
+        serviceSelect.dispatchEvent(new Event('change', { bubbles: true }));
       });
     });
   }
@@ -639,19 +653,139 @@
   }
 
   /* ---------------------------------------------------------
-     Contact form
-     NOTE: action points to contact-handler.php, to be built
-     once cPanel/PHP hosting is live (see briefing section 8).
-     This handles client-side UX only; server-side processing
-     is a separate, later step.
+     Contact form.
+
+     The browser's own validation is turned off (novalidate) so the
+     messages read in PB4's voice and sit next to the field they
+     belong to. This layer is a courtesy only: contact-handler.php
+     validates the same four fields again, independently, and is the
+     only thing that decides whether an inquiry was accepted.
+
+     What the visitor is told is kept strictly to what is known: the
+     success message confirms the server accepted the inquiry, not
+     that an e-mail was delivered. Nothing is cleared until that
+     confirmation arrives, so a failure never costs a retype.
   --------------------------------------------------------- */
   var form = document.getElementById('contactForm');
-  var formStatus = document.getElementById('formStatus');
 
   if (form) {
+    var formStatus = document.getElementById('formStatus');
+    var submitBtn = document.getElementById('contactSubmit');
+    var submitText = submitBtn && submitBtn.querySelector('.contact__submit-text');
+    var sending = false;
+
+    /* The one source of truth for the options the form offers. Mirrored
+       on the server, which refuses anything outside it. */
+    var allowedServices = Array.prototype.map.call(
+      form.querySelectorAll('#service option'),
+      function (opt) { return opt.value; }
+    ).filter(function (value) { return value !== ''; });
+
+    var rules = {
+      name: function (value) {
+        if (!value) return 'Please tell us your name.';
+        if (value.length < 2) return 'Please enter your full name.';
+        if (value.length > 80) return 'Please keep your name under 80 characters.';
+        return '';
+      },
+      email: function (value) {
+        if (!value) return 'Please enter an email address so we can reply.';
+        if (value.length > 254 || !/^[^\s@]+@[^\s@]+\.[A-Za-z]{2,}$/.test(value)) {
+          return 'Please check this email address — it looks incomplete.';
+        }
+        return '';
+      },
+      service: function (value) {
+        if (!value) return 'Please choose the service you need.';
+        if (allowedServices.indexOf(value) === -1) return 'Please choose one of the listed services.';
+        return '';
+      },
+      message: function (value) {
+        if (!value) return 'Please tell us a little about your project.';
+        if (value.length < 10) return 'A sentence or two about the work helps us answer properly.';
+        if (value.length > 2000) return 'Please keep your message under 2,000 characters.';
+        return '';
+      }
+    };
+
+    function fieldOf(name) { return form.elements[name]; }
+
+    function errorOf(name) { return form.querySelector('[data-error-for="' + name + '"]'); }
+
+    function setFieldError(name, message) {
+      var field = fieldOf(name);
+      var holder = errorOf(name);
+      if (!field || !holder) return;
+      holder.textContent = message;
+      holder.classList.toggle('is-shown', !!message);
+      if (message) {
+        field.setAttribute('aria-invalid', 'true');
+      } else {
+        field.removeAttribute('aria-invalid');
+      }
+    }
+
+    function validateField(name) {
+      var field = fieldOf(name);
+      if (!field || !rules[name]) return true;
+      var message = rules[name]((field.value || '').trim());
+      setFieldError(name, message);
+      return !message;
+    }
+
+    function setStatus(kind, message) {
+      if (!formStatus) return;
+      formStatus.classList.remove('is-pending', 'is-error', 'is-success');
+      formStatus.textContent = message || '';
+      formStatus.classList.toggle('is-shown', !!message);
+      if (message) formStatus.classList.add('is-' + kind);
+    }
+
+    function setSending(on) {
+      sending = on;
+      if (!submitBtn) return;
+      submitBtn.disabled = on;
+      submitBtn.classList.toggle('is-sending', on);
+      if (submitText) submitText.textContent = on ? 'Sending' : 'Send your inquiry';
+    }
+
+    /* A field that has already been corrected should stop shouting as
+       soon as it is valid; it is never marked invalid while typing. */
+    Object.keys(rules).forEach(function (name) {
+      var field = fieldOf(name);
+      if (!field) return;
+
+      field.addEventListener('blur', function () {
+        if (field.value.trim() || field.getAttribute('aria-invalid') === 'true') validateField(name);
+      });
+
+      field.addEventListener('input', function () {
+        if (field.getAttribute('aria-invalid') === 'true') validateField(name);
+      });
+
+      field.addEventListener('change', function () {
+        if (field.getAttribute('aria-invalid') === 'true') validateField(name);
+      });
+    });
+
     form.addEventListener('submit', function (e) {
       e.preventDefault();
-      formStatus.textContent = 'Sending…';
+      if (sending) return;
+
+      var names = Object.keys(rules);
+      var invalid = names.filter(function (name) { return !validateField(name); });
+
+      if (invalid.length) {
+        setStatus('error', invalid.length === 1
+          ? 'One field needs your attention before we can send this.'
+          : invalid.length + ' fields need your attention before we can send this.');
+        var firstField = fieldOf(invalid[0]);
+        if (firstField && typeof firstField.focus === 'function') firstField.focus();
+        return;
+      }
+
+      setSending(true);
+      setStatus('pending', 'Sending your inquiry…');
 
       fetch(form.action, {
         method: 'POST',
@@ -659,15 +793,40 @@
         headers: { 'Accept': 'application/json' }
       })
         .then(function (res) {
-          if (res.ok) {
-            formStatus.textContent = 'Thanks! Your message has been sent — we\'ll be in touch soon.';
+          return res.json().catch(function () { return null; }).then(function (data) {
+            return { res: res, data: data };
+          });
+        })
+        .then(function (result) {
+          var data = result.data;
+
+          if (result.res.ok && data && data.ok) {
+            setStatus('success',
+              'Thank you — your inquiry has been received. We will reply to the email address you gave us, usually within one business day.');
             form.reset();
-          } else {
-            throw new Error('Request failed');
+            Object.keys(rules).forEach(function (name) { setFieldError(name, ''); });
+            return;
           }
+
+          /* A field the server rejected is pointed at by name */
+          if (result.res.status === 422 && data && data.field && rules[data.field]) {
+            setFieldError(data.field, data.message || 'Please check this field.');
+            var field = fieldOf(data.field);
+            if (field && typeof field.focus === 'function') field.focus();
+            setStatus('error', 'One field needs your attention before we can send this.');
+            return;
+          }
+
+          setStatus('error', (data && data.message)
+            ? data.message
+            : 'We could not send your inquiry just now. Please try again, or call us at 713-255-2361.');
         })
         .catch(function () {
-          formStatus.textContent = 'Something went wrong. Please call us at 713-255-2361 or try again.';
+          setStatus('error',
+            'We could not reach our server. Please check your connection and try again, or call us at 713-255-2361.');
+        })
+        .then(function () {
+          setSending(false);
         });
     });
   }
