@@ -69,6 +69,12 @@
      the end of the return. */
   --how-hover-dur: 240ms;
   --how-hover-ease: cubic-bezier(0.33, 0, 0.2, 1);
+
+  /* Pointer feedback on the Our Values cards. Same contract: one
+     duration and one curve shared by the fill, the type, the mark
+     and the lift, so the card arrives and leaves as one piece. */
+  --value-hover-dur: 260ms;
+  --value-hover-ease: cubic-bezier(0.33, 0, 0.2, 1);
 }
 
 /* =============================================================
@@ -269,6 +275,7 @@ body.is-scroll-locked {
   --ground-trust-how: #12161E;
   --ground-how-projects: var(--color-charcoal);
   --ground-projects-identity: var(--color-charcoal);
+  --ground-identity-contact: var(--color-charcoal);
   --ground-hero-about: #10131A;
 }
 
@@ -1632,7 +1639,7 @@ body.is-scroll-locked {
 }
 
 /* =============================================================
-   Who We Are (We Are / Our Mission / Our Values)
+   Section eyebrow — the shared label above a section heading
    ============================================================= */
 .section-eyebrow {
   display: inline-flex;
@@ -1663,178 +1670,604 @@ body.is-scroll-locked {
   display: none;
 }
 
-.identity__block { padding: 80px 24px; }
+/* -------------------------------------------------------------
+   Who We Are + Our Mission + Our Values.
 
-.identity__block--bleed { padding-left: 0; padding-right: 0; }
+   One section, two compositions. The first is editorial and
+   photographic: the panoramic plate of the technicians, the
+   institutional text set against it, and the mission given the
+   scale of a statement on an amber filet. The second is
+   structural: four values hung on a mounting grid that carries
+   over from Projects.
 
-.identity__divider {
-  max-width: var(--max-width);
-  margin: 0 auto;
-  height: 1px;
-  background: rgba(232, 163, 61, 0.3);
+   Ground tones are shared with both neighbours, and every
+   decorative layer is masked to nothing at the section edges
+   (--edge-fade-all), so the joins carry colour and nothing else.
+   ------------------------------------------------------------- */
+.identity {
+  /* The inner gutter resolved as an absolute offset, so full-bleed
+     layers can align to the text column without a wrapper. */
+  --inner-pad: max(var(--gutter), calc((100vw - var(--max-width)) / 2 + var(--gutter)));
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(180deg,
+      var(--ground-projects-identity) 0%,
+      #1E242F 16%,
+      #20262F 34%,
+      #1A1F29 60%,
+      #15191F 84%,
+      var(--ground-identity-contact) 100%);
+  padding: clamp(58px, 6.4vw, 96px) 0 clamp(78px, 8.4vw, 126px);
 }
 
-/* Block 1: We Are */
-.identity__split {
+/* Dusk light, borrowed from the photograph and let out into the page:
+   warm at the upper left where the wall lamp sits, navy through the
+   middle, one quiet amber pool low down under the values. */
+.identity .fx--light {
+  background:
+    radial-gradient(46% 30% at 6% 10%, rgba(232, 163, 61, 0.14), transparent 72%),
+    radial-gradient(68% 44% at 76% 30%, rgba(31, 58, 95, 0.42), transparent 74%),
+    radial-gradient(52% 34% at 26% 78%, rgba(31, 58, 95, 0.3), transparent 74%),
+    radial-gradient(34% 24% at 94% 88%, rgba(232, 163, 61, 0.07), transparent 72%);
+  mask-image: var(--edge-fade-all);
+  -webkit-mask-image: var(--edge-fade-all);
+}
+
+/* Technical texture, kept to the editorial half and faded out well
+   before the values take over */
+.identity__dust {
+  background-image: radial-gradient(rgba(245, 241, 232, 0.09) 1px, transparent 1px);
+  background-size: 22px 22px;
+  mask-image:
+    radial-gradient(40% 26% at 2% 30%, black, transparent 74%),
+    var(--edge-fade-all);
+  -webkit-mask-image:
+    radial-gradient(40% 26% at 2% 30%, black, transparent 74%),
+    var(--edge-fade-all);
+  mask-composite: intersect;
+  -webkit-mask-composite: source-in;
+}
+
+/* Projects -> Who We Are. The mounting grid of the gallery keeps
+   running vertically through the join on the same 132px module,
+   dissolved at both ends of the band. */
+.identity > .seam--top {
+  --seam-h: clamp(140px, 16vw, 250px);
+  --seam-line: rgba(245, 241, 232, 0.045);
+  --seam-rake-angle: 90deg;
+  --seam-rake-gap: 132px;
+}
+
+.identity__inner {
+  position: relative;
+  z-index: 1;
+  max-width: var(--max-width);
+  margin: 0 auto;
+  padding: 0 var(--gutter);
+}
+
+.identity__editorial {
+  position: relative;
+  z-index: 1;
+}
+
+/* --- The photograph. Aligned left to the text column and running
+   off the right edge of the viewport, so it reads as a view onto a
+   larger scene rather than a banner laid over the section. The seat
+   gradients tie its top and bottom edges into the ground; neither
+   reaches the technicians or their uniforms. --- */
+.identity__figure {
+  --fig-left: 0px;
+  position: relative;
+  margin-top: clamp(20px, 2.4vw, 32px);
+  padding-left: var(--fig-left);
+}
+
+/* The photograph is feathered into the ground rather than cut out of
+   it. Two ramps intersected, the same technique Licensed & Trusted
+   uses but at a fraction of its depth: the centre stays fully
+   defined, and the technicians and their PB4 marks sit well inside
+   the opaque band. Where mask-composite is unsupported the image
+   simply keeps its rectangle. */
+.identity__frame {
+  --fig-fade-x: linear-gradient(90deg, #000, #000);
+  --fig-fade-y: linear-gradient(to bottom,
+      transparent 0%,
+      rgba(0, 0, 0, 0.5) 1.5%,
+      #000 5%,
+      #000 94%,
+      rgba(0, 0, 0, 0.5) 98.5%,
+      transparent 100%);
+  position: relative;
+  overflow: hidden;
+  -webkit-mask-image: var(--fig-fade-x), var(--fig-fade-y);
+  mask-image: var(--fig-fade-x), var(--fig-fade-y);
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
+}
+
+.identity__figure img {
+  width: 100%;
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+  object-position: 40% 40%;
+}
+
+/* Only enough scrim to settle the sky and carry the dusk light out of
+   the frame. The edges themselves are the mask's job now; stacking a
+   dark ramp on top of them is what dulls the subjects. */
+.identity__figure-seat {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(180deg, rgba(18, 21, 27, 0.3), rgba(18, 21, 27, 0) 12%),
+    linear-gradient(0deg, rgba(18, 21, 27, 0.28), rgba(18, 21, 27, 0) 10%),
+    radial-gradient(58% 72% at 6% 72%, rgba(232, 163, 61, 0.1), transparent 72%);
+}
+
+.identity__figure-note {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 14px;
+  padding-left: max(0px, calc(var(--gutter) - var(--fig-left)));
+  font-size: 12.5px;
+  line-height: 1.5;
+  letter-spacing: 0.015em;
+  color: var(--text-quiet);
+}
+
+.identity__figure-note::before {
+  content: '';
+  width: 26px;
+  height: 1px;
+  flex: none;
+  background: var(--line-amber);
+}
+
+/* --- Institutional text: the statement holds the left column, the
+   body is set against it behind a hairline. --- */
+.identity__copy {
+  margin-top: clamp(38px, 4.4vw, 62px);
   display: grid;
-  grid-template-columns: 1fr;
+  gap: clamp(20px, 2.6vw, 34px);
 }
 
 .identity__title {
-  font-family: var(--font-heading);
-  font-weight: 300;
-  line-height: 1.1;
-  margin-bottom: 20px;
+  font-size: clamp(34px, 4.6vw, 54px);
+  font-weight: var(--fw-light);
+  line-height: 1.08;
+  letter-spacing: -0.015em;
+  color: var(--color-cream);
 }
 
-.identity__title span { display: block; }
-
-.identity__title > span:first-child {
-  font-size: clamp(36px, 5.5vw, 50px);
-  color: var(--color-text);
-}
-
-.identity__title-strong {
-  font-size: clamp(48px, 7.5vw, 68px);
-}
-
-.identity__text {
-  padding: 48px 24px;
-  max-width: 560px;
-}
-
-.identity__text p {
-  color: rgba(245, 241, 232, 0.85);
-  font-size: 18px;
-  line-height: 1.7;
-}
-
-.identity__image {
-  aspect-ratio: 4 / 3;
-  overflow: hidden;
-}
-
-.identity__image img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
+.identity__title-line {
   display: block;
 }
 
-/* Block 2: Our Mission */
-.mission-panel {
-  position: relative;
-  overflow: hidden;
-  background: var(--color-navy-deep);
-  border: 1px solid var(--color-navy-light);
-  border-radius: 14px;
-  padding: 48px 28px;
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 36px;
+.identity__title-line--accent {
+  color: var(--color-amber);
+  font-weight: var(--fw-semibold);
 }
 
-.mission-panel__texture {
+.identity__body p {
+  font-size: clamp(15.5px, 1.2vw, 17px);
+  line-height: 1.76;
+  color: var(--text-secondary);
+  max-width: 62ch;
+}
+
+.identity__body p + p {
+  margin-top: 16px;
+}
+
+/* --- Mission. Not a card: a passage of the same composition given
+   its own light, its own filet and a larger setting. --- */
+.mission {
+  position: relative;
+  isolation: isolate;
+  margin-top: clamp(50px, 5.8vw, 88px);
+  padding-left: clamp(22px, 2.6vw, 42px);
+}
+
+/* A pool, not a panel — radial on every side, so nothing in it has
+   an edge to show. */
+.mission::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  left: -6%;
+  right: -8%;
+  top: -24%;
+  bottom: -28%;
+  pointer-events: none;
+  /* Both pools die well inside the box they are painted in. A radial
+     is clipped by its own element, and a radial still carrying colour
+     at that edge leaves exactly the vertical line this section must
+     not have. */
+  background:
+    radial-gradient(40% 44% at 44% 50%, rgba(31, 58, 95, 0.52), transparent 72%),
+    radial-gradient(24% 32% at 26% 42%, rgba(232, 163, 61, 0.13), transparent 70%);
+}
+
+.mission__filet {
+  position: absolute;
+  left: 0;
+  top: 6px;
+  bottom: 10px;
+  width: 3px;
+  border-radius: 2px;
+  background: linear-gradient(180deg,
+      var(--color-amber-bright),
+      var(--color-amber) 42%,
+      rgba(232, 163, 61, 0));
+}
+
+.mission__title {
+  font-size: clamp(27px, 3.5vw, 43px);
+  font-weight: var(--fw-light);
+  line-height: 1.14;
+  letter-spacing: -0.012em;
+  color: var(--color-cream);
+  margin-bottom: clamp(16px, 1.8vw, 24px);
+}
+
+.mission__title-accent {
+  display: block;
+  color: var(--color-amber);
+  font-weight: var(--fw-semibold);
+}
+
+.mission__text {
+  font-size: clamp(16px, 1.4vw, 19.5px);
+  font-weight: var(--fw-light);
+  line-height: 1.74;
+  color: var(--text-secondary);
+  max-width: 58ch;
+}
+
+/* --- Our Values. The register changes: measured, orthogonal, built
+   on the same 132px module the gallery was hung on. --- */
+.identity__block--values {
+  position: relative;
+  margin-top: clamp(70px, 7.8vw, 118px);
+  padding-top: clamp(54px, 5.8vw, 84px);
+}
+
+/* The one division between the two compositions: a rule that starts
+   amber at the text column and is gone before the right edge. */
+.identity__block--values::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: var(--inner-pad);
+  right: var(--inner-pad);
+  height: 1px;
+  background: linear-gradient(90deg,
+      rgba(232, 163, 61, 0.45),
+      rgba(245, 241, 232, 0.1) 38%,
+      transparent 84%);
+}
+
+.values__plate {
   position: absolute;
   inset: 0;
-  background-image: radial-gradient(rgba(245, 241, 232, 0.09) 1px, transparent 1px);
-  background-size: 18px 18px;
-  mask-image: linear-gradient(to right, black 0%, transparent 60%);
-  -webkit-mask-image: linear-gradient(to right, black 0%, transparent 60%);
+  z-index: 0;
   pointer-events: none;
+  background:
+    repeating-linear-gradient(90deg, rgba(245, 241, 232, 0.045) 0 1px, transparent 1px 132px),
+    repeating-linear-gradient(0deg, rgba(245, 241, 232, 0.022) 0 1px, transparent 1px 132px);
+  mask-image:
+    radial-gradient(76% 68% at 50% 48%, black, transparent 80%),
+    var(--edge-fade-all);
+  -webkit-mask-image:
+    radial-gradient(76% 68% at 50% 48%, black, transparent 80%),
+    var(--edge-fade-all);
+  mask-composite: intersect;
+  -webkit-mask-composite: source-in;
 }
 
-.mission-panel__icon {
-  position: relative;
-  z-index: 1;
+.values__head {
+  max-width: 620px;
+  margin-bottom: clamp(34px, 4.2vw, 58px);
 }
 
-.mission-panel__icon-square {
-  width: 96px;
-  height: 96px;
-  border: 1px solid rgba(232, 163, 61, 0.25);
-  display: flex;
-  align-items: center;
-  justify-content: center;
+.values__title {
+  font-size: clamp(28px, 3.4vw, 42px);
+  font-weight: var(--fw-light);
+  line-height: 1.12;
+  letter-spacing: -0.015em;
+  color: var(--color-cream);
 }
 
-.mission-panel__icon-circle {
-  width: 68px;
-  height: 68px;
-  border-radius: 50%;
-  border: 1px solid rgba(232, 163, 61, 0.5);
-  display: flex;
-  align-items: center;
-  justify-content: center;
+.values__title-strong {
+  font-weight: var(--fw-semibold);
+  color: var(--color-amber);
 }
 
-.mission-panel__icon-circle svg { width: 36px; height: 36px; }
-
-.mission-panel__content {
-  position: relative;
-  z-index: 1;
-}
-
-.mission-panel__mark {
-  display: block;
-  width: 40px;
-  height: 3px;
-  border-radius: 2px;
-  background: var(--color-amber);
-  margin-bottom: 18px;
-}
-
-.mission-panel__title {
-  font-family: var(--font-heading);
-  font-weight: 300;
-  font-size: clamp(26px, 4vw, 36px);
-  line-height: 1.25;
-  color: var(--color-text);
-  margin-bottom: 18px;
-}
-
-.mission-panel__content p {
-  font-size: 15px;
+.values__intro {
+  margin-top: 16px;
+  font-size: 15.5px;
   line-height: 1.7;
-  color: rgba(245, 241, 232, 0.85);
-  max-width: 640px;
+  color: var(--text-tertiary);
+  max-width: 50ch;
 }
 
-/* Block 3: Our Values */
 .values__grid {
+  list-style: none;
   display: grid;
   grid-template-columns: 1fr;
-  gap: 24px;
+  gap: clamp(16px, 1.6vw, 22px);
+  align-items: stretch;
 }
 
+/* --- The card. Nothing here is a control: no link, no cursor
+   change, no focus target. The pointer only lights it up. --- */
 .value-card {
   position: relative;
-  background: var(--color-navy-deep);
-  border: 1px solid rgba(62, 102, 144, 0.35);
+  isolation: isolate;
+  overflow: hidden;
+  border: 1px solid rgba(245, 241, 232, 0.1);
+  border-radius: var(--radius-md);
+  background: linear-gradient(165deg, rgba(31, 58, 95, 0.38), rgba(24, 28, 36, 0.76) 74%);
+  transition:
+    transform var(--value-hover-dur) var(--value-hover-ease),
+    border-color var(--value-hover-dur) var(--value-hover-ease),
+    box-shadow var(--value-hover-dur) var(--value-hover-ease);
+}
+
+/* The entrance transition carries a long per-card delay. It must not
+   leak into the pointer feedback, so the settled card restates every
+   duration it owns. Opacity keeps the entrance timing; nothing else
+   does. (Three classes: this wins over the generic reveal rule.) */
+.js .value-card.is-visible {
+  transition:
+    opacity var(--dur-slow) var(--ease-out-soft) var(--reveal-delay, 0ms),
+    transform var(--value-hover-dur) var(--value-hover-ease),
+    border-color var(--value-hover-dur) var(--value-hover-ease),
+    box-shadow var(--value-hover-dur) var(--value-hover-ease);
+  will-change: auto;
+}
+
+/* The amber state, painted behind the content and faded in. Opacity
+   on a layer that is always there: the card never changes size, and
+   no glyph is re-rasterised. */
+.value-card__glow {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  opacity: 0;
+  background: linear-gradient(158deg,
+      var(--color-amber-bright) 0%,
+      var(--color-amber) 52%,
+      #D18F2A 100%);
+  transition: opacity var(--value-hover-dur) var(--value-hover-ease);
+}
+
+/* Drafting mark, repeated on all four and aligned to the radius */
+.value-card__corner {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 32px;
+  height: 32px;
   border-top: 2px solid var(--color-amber);
-  border-radius: 10px;
-  padding: 32px 24px;
-  transition: transform var(--transition-fast), border-color var(--transition-fast), box-shadow var(--transition-fast);
+  border-left: 2px solid var(--color-amber);
+  border-top-left-radius: var(--radius-md);
+  opacity: 0.7;
+  transition:
+    border-color var(--value-hover-dur) var(--value-hover-ease),
+    opacity var(--value-hover-dur) var(--value-hover-ease);
 }
 
-.value-card:hover {
-  transform: translateY(-4px);
-  border-color: var(--color-amber);
-  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.25);
+.value-card__body {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: clamp(26px, 2.3vw, 34px) clamp(20px, 1.8vw, 26px) clamp(26px, 2.3vw, 32px);
 }
 
-.value-card__icon { width: 44px; height: 44px; margin-bottom: 18px; }
+.value-card__icon {
+  display: block;
+  width: 40px;
+  height: 40px;
+  margin-bottom: clamp(18px, 1.8vw, 24px);
+  color: var(--color-amber);
+  transition: color var(--value-hover-dur) var(--value-hover-ease);
+}
 
-.value-card h3 {
-  font-size: 19px;
-  margin-bottom: 10px;
-  color: var(--color-text);
+.value-card__icon svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.value-card__name {
+  font-family: var(--font-heading);
+  font-size: clamp(18px, 1.4vw, 20px);
+  font-weight: var(--fw-medium);
+  line-height: 1.25;
+  color: var(--color-cream);
+  transition: color var(--value-hover-dur) var(--value-hover-ease);
+}
+
+.value-card__rule {
+  display: block;
+  width: 30px;
+  height: 1px;
+  margin: 13px 0 15px;
+  background-color: rgba(232, 163, 61, 0.5);
+  transition: background-color var(--value-hover-dur) var(--value-hover-ease);
 }
 
 .value-card p {
-  font-size: 14px;
-  line-height: 1.6;
-  color: rgba(245, 241, 232, 0.75);
+  font-size: 14.5px;
+  line-height: 1.65;
+  color: var(--text-tertiary);
+  transition: color var(--value-hover-dur) var(--value-hover-ease);
+}
+
+/* Pointer devices only: a touch screen must never be left holding
+   the amber state after a tap. */
+@media (hover: hover) and (pointer: fine) {
+  .value-card:hover {
+    transform: translateY(-3px);
+    border-color: rgba(232, 163, 61, 0.9);
+    box-shadow: 0 16px 34px rgba(0, 0, 0, 0.34);
+  }
+
+  /* The reveal rule resets the transform once the card is in, and it
+     is declared later in the file. The lift has to out-rank it. */
+  .js .value-card.is-visible:hover {
+    transform: translateY(-3px);
+  }
+
+  .value-card:hover .value-card__glow {
+    opacity: 1;
+  }
+
+  .value-card:hover .value-card__corner {
+    border-color: rgba(23, 26, 33, 0.32);
+    opacity: 0.9;
+  }
+
+  .value-card:hover .value-card__icon {
+    color: #1F242C;
+  }
+
+  .value-card:hover .value-card__name {
+    color: #15181F;
+  }
+
+  .value-card:hover .value-card__rule {
+    background-color: rgba(21, 24, 31, 0.45);
+  }
+
+  .value-card:hover p {
+    color: rgba(21, 24, 31, 0.84);
+  }
+}
+
+/* The highlight stays, the movement goes */
+@media (prefers-reduced-motion: reduce) {
+  .value-card,
+  .js .value-card.is-visible,
+  .value-card__glow,
+  .value-card__corner,
+  .value-card__icon,
+  .value-card__name,
+  .value-card__rule,
+  .value-card p {
+    transition: none;
+  }
+
+  .value-card:hover,
+  .js .value-card.is-visible:hover {
+    transform: none;
+  }
+}
+
+/* --- Breakpoints --- */
+@media (min-width: 620px) {
+  .values__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 900px) {
+  .identity__copy {
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    column-gap: clamp(42px, 4.8vw, 84px);
+    align-items: start;
+  }
+
+  .identity__body {
+    position: relative;
+    padding-left: clamp(26px, 2.8vw, 50px);
+  }
+
+  .identity__body::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0.42em;
+    bottom: 0.3em;
+    width: 1px;
+    background: linear-gradient(180deg,
+        rgba(232, 163, 61, 0.5),
+        rgba(245, 241, 232, 0.12) 58%,
+        transparent);
+  }
+}
+
+@media (min-width: 1024px) {
+  /* Left edge on the text column, right edge off the viewport */
+  .identity__figure {
+    --fig-left: var(--inner-pad);
+  }
+
+  .identity__figure img {
+    /* A panoramic band, held to a height the page can carry: the cap
+       widens the effective crop rather than the layout. */
+    aspect-ratio: 2.25 / 1;
+    max-height: clamp(320px, 30vw, 520px);
+    object-position: 46% 26%;
+  }
+
+  /* The left edge meets the text column, so it dissolves; the right
+     one runs off the viewport and needs nothing. */
+  .identity__frame {
+    --fig-fade-x: linear-gradient(90deg,
+        transparent 0%,
+        rgba(0, 0, 0, 0.5) 1.4%,
+        #000 5.5%,
+        #000 100%);
+    --fig-fade-y: linear-gradient(to bottom,
+        transparent 0%,
+        rgba(0, 0, 0, 0.5) 1.5%,
+        #000 6%,
+        #000 91%,
+        rgba(0, 0, 0, 0.45) 97%,
+        transparent 100%);
+  }
+
+  .identity__figure-seat {
+    background:
+      linear-gradient(180deg, rgba(18, 21, 27, 0.28), rgba(18, 21, 27, 0) 13%),
+      linear-gradient(0deg, rgba(18, 21, 27, 0.26), rgba(18, 21, 27, 0) 11%),
+      radial-gradient(52% 76% at 4% 70%, rgba(232, 163, 61, 0.1), transparent 72%);
+  }
+
+  /* The mission is set in from the column the page has been reading
+     down, which is what marks it as the pause rather than a box. */
+  .mission {
+    margin-left: clamp(0px, 7vw, 132px);
+    padding-left: clamp(34px, 3.4vw, 54px);
+  }
+
+  .mission__filet {
+    width: 4px;
+  }
+
+  .mission__text {
+    font-size: clamp(17px, 1.5vw, 21px);
+    max-width: 60ch;
+  }
+}
+
+@media (min-width: 1080px) {
+  .values__grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 479px) {
+  .identity__figure img {
+    aspect-ratio: 4 / 3;
+    object-position: 38% 42%;
+  }
 }
 
 /* =============================================================
@@ -3141,10 +3574,38 @@ body.is-scroll-locked {
 }
 
 @media (min-width: 900px) {
+  /* Two columns, two rows. The eyebrow keeps a row of its own so the
+     supporting column can begin level with the title instead of
+     floating above the whole head, and its extra depth then runs
+     down towards the gallery rather than up out of the section. */
   .pj-head {
     grid-template-columns: minmax(0, 1.04fr) minmax(0, 0.96fr);
-    align-items: end;
+    grid-template-rows: auto auto;
+    align-items: start;
     column-gap: clamp(40px, 5vw, 92px);
+    row-gap: 0;
+  }
+
+  .pj-head__main {
+    display: contents;
+  }
+
+  .pj-head__main .section-eyebrow {
+    grid-column: 1;
+    grid-row: 1;
+    justify-self: start;
+  }
+
+  .pj-title {
+    grid-column: 1;
+    grid-row: 2;
+  }
+
+  /* Sits the rule on the title's cap height, not on its em box */
+  .pj-head__aside {
+    grid-column: 2;
+    grid-row: 2;
+    margin-top: clamp(8px, 0.9vw, 15px);
   }
 }
 
@@ -3936,64 +4397,6 @@ body.is-scroll-locked {
    Responsive
    ============================================================= */
 @media (min-width: 768px) {
-  .identity__split {
-    grid-template-columns: 1fr 1fr;
-    align-items: stretch;
-  }
-
-  .identity__image {
-    aspect-ratio: auto;
-    min-height: 480px;
-    order: 2;
-  }
-
-  .identity__text {
-    order: 1;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    max-width: none;
-    padding: 48px var(--bleed-gutter) 48px max(24px, calc((100vw - var(--max-width)) / 2 + 24px));
-  }
-
-  .identity__text > * {
-    max-width: 560px;
-  }
-
-  .mission-panel {
-    grid-template-columns: auto 1fr;
-    align-items: center;
-    gap: 56px;
-    padding: 56px;
-  }
-
-  .mission-panel__icon-square {
-    width: 120px;
-    height: 120px;
-  }
-
-  .mission-panel__icon-circle {
-    width: 86px;
-    height: 86px;
-  }
-
-  .mission-panel__icon-circle svg {
-    width: 46px;
-    height: 46px;
-  }
-
-  .values__grid {
-    grid-template-columns: repeat(2, 1fr);
-  }
-
-  /* Image dissolves into the section background on the edge facing the text column */
-  .identity__image img {
-    mask-image: linear-gradient(to left, black 55%, transparent 100%);
-    -webkit-mask-image: linear-gradient(to left, black 55%, transparent 100%);
-    mask-repeat: no-repeat;
-    -webkit-mask-repeat: no-repeat;
-  }
-
   .contact__grid {
     /* minmax(0, …) keeps the form panel from pushing the grid wider than
        the viewport between 768px and 899px */
@@ -4006,13 +4409,6 @@ body.is-scroll-locked {
   .contact__form-row {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   }
-}
-
-@media (min-width: 1024px) {
-  .values__grid {
-    grid-template-columns: repeat(4, 1fr);
-  }
-
 }
 
 @media (min-width: 900px) {

@@ -713,107 +713,154 @@
     <div class="seam seam--bottom" aria-hidden="true"></div>
   </section>
 
-  <!-- ================= WHO WE ARE ================= -->
+  <!-- ================= WHO WE ARE + MISSION ================= -->
   <section class="identity" id="who-we-are">
+    <div class="seam seam--top seam--rake" aria-hidden="true"></div>
+    <div class="fx fx--light" aria-hidden="true"></div>
+    <div class="fx fx--texture identity__dust" aria-hidden="true"></div>
 
-    <!-- Block 1: We Are -->
-    <div class="identity__block identity__block--bleed">
-      <div class="identity__split">
-        <div class="identity__text reveal">
-          <span class="section-eyebrow">We Are</span>
-          <h2 class="identity__title">
-            <span>Built on</span>
-            <span class="identity__title-strong text-amber">Integrity.</span>
-          </h2>
-          <p>PB4 Operations is a trusted, cross-functional team of electrical, construction, and energy professionals serving Plano, Texas, and surrounding communities. We bring hands-on experience and technical know-how to every job, completing each one safely, efficiently, and to a high standard.</p>
+    <!-- Block 1: the institutional composition — photograph, who we are, mission -->
+    <div class="identity__editorial">
+      <div class="identity__inner">
+        <span class="section-eyebrow" data-reveal="fade">Who We Are</span>
+      </div>
+
+      <figure class="identity__figure" data-reveal="scale" style="--reveal-delay: 60ms">
+        <div class="identity__frame">
+          <img src="images/we-are/we-are-photo.png"
+            alt="Two technicians in PB4 Operations uniforms working on an exterior electrical installation at dusk"
+            loading="lazy" decoding="async">
+          <span class="identity__figure-seat" aria-hidden="true"></span>
         </div>
-        <div class="identity__image reveal">
-          <img src="images/we-are/we-are-photo.png" alt="The PB4 Operations team at work" loading="lazy">
+        <figcaption class="identity__figure-note">Illustrative image of the work PB4 Operations carries out.</figcaption>
+      </figure>
+
+      <div class="identity__inner identity__copy">
+        <h2 class="identity__title">
+          <span class="line-mask">
+            <span class="identity__title-line" data-reveal="rise" style="--reveal-delay: 110ms">Where the</span>
+          </span>
+          <span class="line-mask">
+            <span class="identity__title-line identity__title-line--accent" data-reveal="rise"
+              style="--reveal-delay: 220ms">trades meet.</span>
+          </span>
+        </h2>
+        <div class="identity__body">
+          <p data-reveal="up-sm" style="--reveal-delay: 180ms">PB4 Operations is a trusted, cross-functional team of
+            electrical, construction, and energy professionals serving Plano, Texas, and surrounding communities.</p>
+          <p data-reveal="up-sm" style="--reveal-delay: 280ms">We bring hands-on experience and technical know-how to
+            every job, completing each one safely, efficiently, and to a high standard.</p>
+        </div>
+      </div>
+
+      <div class="identity__inner">
+        <div class="mission">
+          <span class="mission__filet" aria-hidden="true"></span>
+          <div class="mission__content">
+            <span class="section-eyebrow" data-reveal="fade">Our Mission</span>
+            <h2 class="mission__title" data-reveal="up-sm" style="--reveal-delay: 100ms">Reliable work.
+              <span class="mission__title-accent">Lasting impact.</span>
+            </h2>
+            <p class="mission__text" data-reveal="up-sm" style="--reveal-delay: 200ms">Our mission is to transform
+              project challenges into reliable, sustainable solutions, placing our clients&rsquo; needs at the center of
+              every decision. We approach every project with accountability, attention to detail, and a commitment to
+              excellence.</p>
+          </div>
         </div>
       </div>
     </div>
 
-    <div class="identity__divider"></div>
+    <!-- Block 2: Our Values -->
+    <div class="identity__block identity__block--values" id="our-values">
+      <div class="values__plate" aria-hidden="true"></div>
+      <div class="identity__inner">
+        <div class="values__head">
+          <span class="section-eyebrow" data-reveal="fade">Our Values</span>
+          <h2 class="values__title" data-reveal="up-sm" style="--reveal-delay: 110ms">What we won&rsquo;t
+            <span class="values__title-strong">compromise.</span>
+          </h2>
+          <p class="values__intro" data-reveal="up-sm" style="--reveal-delay: 200ms">Four commitments that shape the way
+            we work, on every job.</p>
+        </div>
 
-    <!-- Block 2: Our Mission -->
-    <div class="identity__block">
-      <div class="section__inner">
-        <div class="mission-panel reveal">
-          <div class="mission-panel__texture" aria-hidden="true"></div>
-          <div class="mission-panel__icon" aria-hidden="true">
-            <span class="mission-panel__icon-square">
-              <span class="mission-panel__icon-circle">
+        <ul class="values__grid">
+          <li class="value-card" data-reveal="up-sm" style="--reveal-delay: 60ms">
+            <span class="value-card__glow" aria-hidden="true"></span>
+            <span class="value-card__corner" aria-hidden="true"></span>
+            <div class="value-card__body">
+              <span class="value-card__icon" aria-hidden="true">
                 <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
-                  <path d="M24 4 8 10v12c0 12 8 18 16 22 8-4 16-10 16-22V10L24 4Z" stroke="#E8A33D" stroke-width="2" stroke-linejoin="round"/>
-                  <path d="M26 13l-7 11h5l-2 9 8-12h-5l3-8z" stroke="#E8A33D" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+                  <path d="M24 4 8 10v12c0 12 8 18 16 22 8-4 16-10 16-22V10L24 4Z" stroke="currentColor"
+                    stroke-width="2" stroke-linejoin="round" />
+                  <path d="M17 24l5 5 10-11" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                    stroke-linejoin="round" />
                 </svg>
               </span>
-            </span>
-          </div>
-          <div class="mission-panel__content">
-            <span class="section-eyebrow">Our Mission</span>
-            <span class="mission-panel__mark" aria-hidden="true"></span>
-            <h2 class="mission-panel__title">Reliable work.<br>Lasting impact.</h2>
-            <p>Our mission is to transform project challenges into reliable, sustainable solutions, placing our clients' needs at the center of every decision. We approach every project with accountability, attention to detail, and a commitment to excellence.</p>
-          </div>
-        </div>
-      </div>
-    </div>
+              <h3 class="value-card__name">Safety First</h3>
+              <span class="value-card__rule" aria-hidden="true"></span>
+              <p>We prioritize the safety of our people, clients, and communities in everything we do.</p>
+            </div>
+          </li>
 
-    <div class="identity__divider"></div>
+          <li class="value-card" data-reveal="up-sm" style="--reveal-delay: 130ms">
+            <span class="value-card__glow" aria-hidden="true"></span>
+            <span class="value-card__corner" aria-hidden="true"></span>
+            <div class="value-card__body">
+              <span class="value-card__icon" aria-hidden="true">
+                <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M24 8v32" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+                  <path d="M10 14h28" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+                  <path d="M10 14l-6 12M10 14l6 12" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                    stroke-linejoin="round" />
+                  <path d="M38 14l-6 12M38 14l6 12" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                    stroke-linejoin="round" />
+                  <path d="M4 26a6 3 0 0 0 12 0" stroke="currentColor" stroke-width="2" />
+                  <path d="M32 26a6 3 0 0 0 12 0" stroke="currentColor" stroke-width="2" />
+                  <path d="M17 40h14" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+                </svg>
+              </span>
+              <h3 class="value-card__name">Integrity</h3>
+              <span class="value-card__rule" aria-hidden="true"></span>
+              <p>We do what&rsquo;s right, every time. Honesty and transparency guide our work.</p>
+            </div>
+          </li>
 
-    <!-- Block 3: Our Values -->
-    <div class="identity__block" id="our-values">
-      <div class="section__inner identity__values">
-        <span class="section-eyebrow reveal">Our Values</span>
-        <div class="values__grid">
-          <div class="value-card reveal">
-            <div class="value-card__icon" aria-hidden="true">
-              <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <path d="M24 4 8 10v12c0 12 8 18 16 22 8-4 16-10 16-22V10L24 4Z" stroke="#E8A33D" stroke-width="2" stroke-linejoin="round"/>
-                <path d="M17 24l5 5 10-11" stroke="#E8A33D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-              </svg>
+          <li class="value-card" data-reveal="up-sm" style="--reveal-delay: 200ms">
+            <span class="value-card__glow" aria-hidden="true"></span>
+            <span class="value-card__corner" aria-hidden="true"></span>
+            <div class="value-card__body">
+              <span class="value-card__icon" aria-hidden="true">
+                <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M32 8a8 8 0 0 0-10.6 10.6L6 34l4 4 15.4-15.4A8 8 0 0 0 36 12l-5 5-4-4 5-5Z"
+                    stroke="currentColor" stroke-width="2" stroke-linejoin="round" />
+                </svg>
+              </span>
+              <h3 class="value-card__name">Quality Workmanship</h3>
+              <span class="value-card__rule" aria-hidden="true"></span>
+              <p>We take pride in delivering high-quality work that meets the highest standards.</p>
             </div>
-            <h3>Safety First</h3>
-            <p>We prioritize the safety of our people, clients, and communities in everything we do.</p>
-          </div>
-          <div class="value-card reveal">
-            <div class="value-card__icon" aria-hidden="true">
-              <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <path d="M24 8v32" stroke="#E8A33D" stroke-width="2" stroke-linecap="round"/>
-                <path d="M10 14h28" stroke="#E8A33D" stroke-width="2" stroke-linecap="round"/>
-                <path d="M10 14l-6 12M10 14l6 12" stroke="#E8A33D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-                <path d="M38 14l-6 12M38 14l6 12" stroke="#E8A33D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-                <path d="M4 26a6 3 0 0 0 12 0" stroke="#E8A33D" stroke-width="2"/>
-                <path d="M32 26a6 3 0 0 0 12 0" stroke="#E8A33D" stroke-width="2"/>
-                <path d="M17 40h14" stroke="#E8A33D" stroke-width="2" stroke-linecap="round"/>
-              </svg>
+          </li>
+
+          <li class="value-card" data-reveal="up-sm" style="--reveal-delay: 270ms">
+            <span class="value-card__glow" aria-hidden="true"></span>
+            <span class="value-card__corner" aria-hidden="true"></span>
+            <div class="value-card__body">
+              <span class="value-card__icon" aria-hidden="true">
+                <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <circle cx="16" cy="16" r="5" stroke="currentColor" stroke-width="2" />
+                  <path d="M6 40v-4c0-5 4-9 10-9s10 4 10 9v4" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" />
+                  <circle cx="34" cy="14" r="4" stroke="currentColor" stroke-width="2" />
+                  <path d="M28 40v-3c0-4 3-7 8-7 3 0 6 1.3 7.5 4" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" />
+                </svg>
+              </span>
+              <h3 class="value-card__name">Customer Focused</h3>
+              <span class="value-card__rule" aria-hidden="true"></span>
+              <p>Our clients are at the center of every decision we make. We listen, communicate, and deliver.</p>
             </div>
-            <h3>Integrity</h3>
-            <p>We do what's right, every time. Honesty and transparency guide our work.</p>
-          </div>
-          <div class="value-card reveal">
-            <div class="value-card__icon" aria-hidden="true">
-              <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <path d="M32 8a8 8 0 0 0-10.6 10.6L6 34l4 4 15.4-15.4A8 8 0 0 0 36 12l-5 5-4-4 5-5Z" stroke="#E8A33D" stroke-width="2" stroke-linejoin="round"/>
-              </svg>
-            </div>
-            <h3>Quality Workmanship</h3>
-            <p>We take pride in delivering high-quality work that meets the highest standards.</p>
-          </div>
-          <div class="value-card reveal">
-            <div class="value-card__icon" aria-hidden="true">
-              <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <circle cx="16" cy="16" r="5" stroke="#E8A33D" stroke-width="2"/>
-                <path d="M6 40v-4c0-5 4-9 10-9s10 4 10 9v4" stroke="#E8A33D" stroke-width="2" stroke-linecap="round"/>
-                <circle cx="34" cy="14" r="4" stroke="#E8A33D" stroke-width="2"/>
-                <path d="M28 40v-3c0-4 3-7 8-7 3 0 6 1.3 7.5 4" stroke="#E8A33D" stroke-width="2" stroke-linecap="round"/>
-              </svg>
-            </div>
-            <h3>Customer Focused</h3>
-            <p>Our clients are at the center of every decision we make. We listen, communicate, and deliver.</p>
-          </div>
-        </div>
+          </li>
+        </ul>
       </div>
     </div>
   </section>
