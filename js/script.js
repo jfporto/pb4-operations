@@ -18,11 +18,18 @@
         savedY = window.pageYOffset || document.documentElement.scrollTop || 0;
         document.body.style.top = -savedY + 'px';
         document.body.classList.add('is-scroll-locked');
+        /* One flag for every overlay: floating page furniture hides
+           and leaves the tab order instead of relying on z-index. */
+        document.body.classList.add('has-overlay');
+      },
+      isActive: function () {
+        return depth > 0;
       },
       off: function () {
         if (depth === 0) return;
         if (--depth > 0) return;
         document.body.classList.remove('is-scroll-locked');
+        document.body.classList.remove('has-overlay');
         document.body.style.top = '';
         /* The page scrolls smoothly by default; restoring a position
            must not be animated. */
@@ -318,31 +325,82 @@
           if (!otherRow || otherRow === row) return;
           otherRow.classList.remove('is-open');
           other.setAttribute('aria-expanded', 'false');
+          closeLearn(otherRow);
         });
 
         row.classList.toggle('is-open', willOpen);
         head.setAttribute('aria-expanded', String(willOpen));
+
+        /* The explanation is an aside, not a setting: closing the
+           service — or opening another — puts it back to closed, so a
+           service always reopens showing its own description first. */
+        if (!willOpen) closeLearn(row);
       });
     });
   }
 
   /* ---------------------------------------------------------
-     Service CTA -> Contact form service select
+     Optional explanation inside a service panel. A plain
+     disclosure: the button owns the state, CSS owns the height,
+     and the reference below it only enters the tab order once the
+     explanation is open.
   --------------------------------------------------------- */
-  var serviceSelect = document.getElementById('service');
-  if (serviceSelect) {
-    document.querySelectorAll('.svc-cta').forEach(function (link) {
-      var service = link.getAttribute('data-service');
-      /* Reserved slots carry no service name and must never reach the form */
-      if (!service) return;
+  function closeLearn(scope) {
+    if (!scope) return;
+    Array.prototype.forEach.call(
+      scope.querySelectorAll('.svc-learn__toggle[aria-expanded="true"]'),
+      function (toggle) { toggle.setAttribute('aria-expanded', 'false'); }
+    );
+  }
+
+  Array.prototype.forEach.call(
+    document.querySelectorAll('.svc-learn__toggle'),
+    function (toggle) {
+      toggle.setAttribute('aria-expanded', 'false');
+      toggle.addEventListener('click', function (e) {
+        /* Never let the aside reach the service header above it */
+        e.stopPropagation();
+        var open = toggle.getAttribute('aria-expanded') === 'true';
+        toggle.setAttribute('aria-expanded', open ? 'false' : 'true');
+      });
+    }
+  );
+
+  /* ---------------------------------------------------------
+     Service CTA -> the inquiry's subject of interest.
+
+     The form asks the visitor who they are, not what they want
+     installed, so a service CTA no longer fills a field in front of
+     them. It records which CTA was used in a hidden field, and the
+     e-mail PB4 receives carries that one extra line.
+
+     Every link to Contact is wired, not only the service ones: a
+     generic CTA clears the field, so an interest picked up earlier
+     in the visit cannot ride along with an unrelated inquiry. The
+     visitor's own answers are never touched.
+
+     The identifiers are stable internal names, mirrored in
+     contact-handler.php, which refuses anything outside its own
+     list. Nothing here is trusted on the server.
+  --------------------------------------------------------- */
+  var interestField = document.getElementById('interest');
+
+  if (interestField) {
+    var ALLOWED_INTERESTS = [
+      'solar_maintenance',
+      'electrical',
+      'battery_storage',
+      'construction',
+      'partner_programs'
+    ];
+
+    document.querySelectorAll('a[href="#contact"]').forEach(function (link) {
+      var interest = link.getAttribute('data-interest') || '';
+      /* An unrecognised identifier is treated as no interest at all */
+      if (ALLOWED_INTERESTS.indexOf(interest) === -1) interest = '';
+
       link.addEventListener('click', function () {
-        /* Only select an option the form actually offers */
-        var exists = Array.prototype.some.call(serviceSelect.options, function (opt) {
-          return opt.value === service;
-        });
-        if (!exists) return;
-        serviceSelect.value = service;
-        serviceSelect.dispatchEvent(new Event('change', { bubbles: true }));
+        interestField.value = interest;
       });
     });
   }
@@ -600,55 +658,197 @@
   }
 
   /* ---------------------------------------------------------
-     Welcome popup — shows 1.5s after every page load (fresh
-     visit, reload, or reopening the site), not persisted.
+     Welcome modal.
+
+     Opens a couple of seconds into a visit and only once per
+     browsing session: a reload, a second anchor or a return to the
+     tab does not bring it back. The timer is a suggestion, not a
+     claim on the visitor — if they are already busy when it fires
+     (a photograph open, the menu open, the contact form started)
+     the welcome is dropped for that visit rather than interrupting.
+
+     Scroll locking is the shared counted lock, so the modal and
+     the lightbox can never unlock the page from under each other.
   --------------------------------------------------------- */
-  var popupModal = document.getElementById('popupModal');
+  var welcome = document.getElementById('popupModal');
 
-  if (popupModal) {
-    var popupClose = document.getElementById('popupModalClose');
-    var popupCta = document.getElementById('popupModalCta');
-    var popupLastFocused = null;
+  if (welcome) {
+    var welFrame = welcome.querySelector('.wel__frame');
+    var welClose = document.getElementById('popupModalClose');
+    var welCta = document.getElementById('popupModalCta');
+    var welLastFocused = null;
+    var welHideTimer = null;
+    var WELCOME_DELAY = 2500;
+    var WELCOME_KEY = 'pb4:welcome-shown';
 
-    function openPopup() {
-      popupLastFocused = document.activeElement;
-      popupModal.classList.add('is-open');
-      popupModal.setAttribute('aria-hidden', 'false');
+    function welSeen() {
+      try {
+        return window.sessionStorage.getItem(WELCOME_KEY) === '1';
+      } catch (err) {
+        /* Private modes can refuse storage. The modal then behaves as
+           it always has: once per page load, never in a loop. */
+        return false;
+      }
+    }
+
+    function welMarkSeen() {
+      try {
+        window.sessionStorage.setItem(WELCOME_KEY, '1');
+      } catch (err) { /* nothing to do */ }
+    }
+
+    /* Anything that means the visitor is in the middle of something */
+    function welVisitorIsBusy() {
+      if (scrollLock.isActive()) return true;
+      if (navMenu && navMenu.classList.contains('is-open')) return true;
+
+      var contactForm = document.getElementById('contactForm');
+      if (contactForm) {
+        if (contactForm.contains(document.activeElement)) return true;
+        /* Only what the visitor can actually see and fill counts. The
+           honeypot and the hidden interest field are not them typing. */
+        var started = Array.prototype.some.call(
+          contactForm.querySelectorAll('input, select, textarea'),
+          function (field) {
+            if (field.type === 'hidden' || field.name === 'company') return false;
+            return String(field.value || '').trim() !== '';
+          }
+        );
+        if (started) return true;
+      }
+      return false;
+    }
+
+    function welFocusable() {
+      return Array.prototype.filter.call(
+        welcome.querySelectorAll('a[href], button:not([disabled])'),
+        function (el) { return el.offsetParent !== null; }
+      );
+    }
+
+    function welOpen() {
+      if (welcome.classList.contains('is-open')) return;
+      welMarkSeen();
+      welLastFocused = document.activeElement;
+
+      window.clearTimeout(welHideTimer);
+      welcome.hidden = false;
+      /* Lets the browser register the hidden state before the
+         transition starts, so the entrance actually plays */
+      void welcome.offsetWidth;
+      welcome.classList.add('is-open');
       scrollLock.on();
-      if (popupClose) popupClose.focus();
+
+      if (welFrame) welFrame.focus({ preventScroll: true });
     }
 
-    function closePopup() {
-      popupModal.classList.remove('is-open');
-      popupModal.setAttribute('aria-hidden', 'true');
+    function welHide() {
+      if (!welcome.classList.contains('is-open')) return;
+      welcome.classList.remove('is-open');
       scrollLock.off();
-      if (popupLastFocused) popupLastFocused.focus();
+      welHideTimer = window.setTimeout(function () {
+        if (!welcome.classList.contains('is-open')) welcome.hidden = true;
+      }, 280);
     }
 
-    window.setTimeout(function () {
-      /* If the visitor is already looking at a project, the welcome
-         message waits rather than interrupting. */
-      if (lightbox && lightbox.classList.contains('is-open')) return;
-      openPopup();
-    }, 1500);
+    /* Closing by the visitor's own choice: the page gets its focus
+       back exactly where it was, without moving the viewport. */
+    function welDismiss() {
+      if (!welcome.classList.contains('is-open')) return;
+      welHide();
+      if (welLastFocused && typeof welLastFocused.focus === 'function') {
+        welLastFocused.focus({ preventScroll: true });
+      }
+      welLastFocused = null;
+    }
 
-    if (popupClose) popupClose.addEventListener('click', closePopup);
+    if (welClose) welClose.addEventListener('click', welDismiss);
 
-    popupModal.addEventListener('click', function (e) {
-      if (e.target === popupModal) closePopup();
+    welcome.addEventListener('click', function (e) {
+      /* Only the backdrop dismisses; a click inside the composition
+         can never reach it. */
+      if (e.target.hasAttribute('data-wel-dismiss')) welDismiss();
     });
 
     document.addEventListener('keydown', function (e) {
-      if (e.key !== 'Escape' || !popupModal.classList.contains('is-open')) return;
-      closePopup();
+      if (!welcome.classList.contains('is-open')) return;
+
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        welDismiss();
+        return;
+      }
+
+      if (e.key !== 'Tab') return;
+
+      var items = welFocusable();
+      if (!items.length) {
+        e.preventDefault();
+        if (welFrame) welFrame.focus({ preventScroll: true });
+        return;
+      }
+
+      var first = items[0];
+      var last = items[items.length - 1];
+
+      if (e.shiftKey && (document.activeElement === first || document.activeElement === welFrame)) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      } else if (!welcome.contains(document.activeElement)) {
+        e.preventDefault();
+        first.focus();
+      }
     });
 
-    if (popupCta) {
-      popupCta.addEventListener('click', function () {
-        closePopup();
-        var aboutSection = document.getElementById('about');
-        if (aboutSection) aboutSection.scrollIntoView({ behavior: prefersReducedMotion ? 'auto' : 'smooth' });
+    if (welCta) {
+      welCta.addEventListener('click', function (e) {
+        var about = document.getElementById('about');
+        if (!about) return;
+        e.preventDefault();
+
+        welHide();
+        welLastFocused = null;
+
+        /* The scroll lock has just restored the saved position; the
+           anchor is reached from there, clearing the fixed bar
+           through the section's own scroll-margin. */
+        about.scrollIntoView({ behavior: prefersReducedMotion ? 'auto' : 'smooth' });
+
+        /* Keyboard and screen-reader users continue from the section
+           they were sent to, not from the top of the document. */
+        if (!about.hasAttribute('tabindex')) about.setAttribute('tabindex', '-1');
+        about.focus({ preventScroll: true });
       });
+    }
+
+    function welTryOpen() {
+      if (welSeen()) return;
+      if (welVisitorIsBusy()) {
+        /* Their visit, their attention: it is not shown later in the
+           same session either. */
+        welMarkSeen();
+        return;
+      }
+      welOpen();
+    }
+
+    if (!welSeen()) {
+      window.setTimeout(function () {
+        if (document.hidden) {
+          /* The wait should be time spent on the visit, not time spent
+             as a tab sitting in the background. */
+          document.addEventListener('visibilitychange', function onVisible() {
+            if (document.hidden) return;
+            document.removeEventListener('visibilitychange', onVisible);
+            window.setTimeout(welTryOpen, 600);
+          });
+          return;
+        }
+        welTryOpen();
+      }, WELCOME_DELAY);
     }
   }
 
@@ -674,10 +874,12 @@
     var submitText = submitBtn && submitBtn.querySelector('.contact__submit-text');
     var sending = false;
 
-    /* The one source of truth for the options the form offers. Mirrored
-       on the server, which refuses anything outside it. */
-    var allowedServices = Array.prototype.map.call(
-      form.querySelectorAll('#service option'),
+    /* The one source of truth for the profiles the form offers. The
+       values are stable internal identifiers, not the labels on screen,
+       and they are mirrored on the server, which refuses anything
+       outside its own list. */
+    var allowedProfiles = Array.prototype.map.call(
+      form.querySelectorAll('#profile option'),
       function (opt) { return opt.value; }
     ).filter(function (value) { return value !== ''; });
 
@@ -695,9 +897,9 @@
         }
         return '';
       },
-      service: function (value) {
-        if (!value) return 'Please choose the service you need.';
-        if (allowedServices.indexOf(value) === -1) return 'Please choose one of the listed services.';
+      profile: function (value) {
+        if (!value) return 'Please tell us how you are reaching out.';
+        if (allowedProfiles.indexOf(value) === -1) return 'Please choose one of the listed profiles.';
         return '';
       },
       message: function (value) {
@@ -804,6 +1006,10 @@
             setStatus('success',
               'Thank you — your inquiry has been received. We will reply to the email address you gave us, usually within one business day.');
             form.reset();
+            /* reset() restores the hidden field's markup value; this makes
+               the intent explicit — the interest belonged to the inquiry
+               that has just been sent, and to nothing after it. */
+            if (interestField) interestField.value = '';
             Object.keys(rules).forEach(function (name) { setFieldError(name, ''); });
             return;
           }
@@ -829,5 +1035,142 @@
           setSending(false);
         });
     });
+  }
+
+  /* ---------------------------------------------------------
+     Floating Instagram button.
+
+     Overlays hide it through body.has-overlay. Beyond that the
+     button retracts while certain regions are on screen, and there
+     are two kinds of region.
+
+     Contact and the footer retract it always: the same profile is
+     already linked twice inside them, so the button has nothing to
+     add there.
+
+     Services and Projects retract it only where the two would
+     actually collide. Both sections carry a small mark hard against
+     the right edge of the text column — the accordions' open/close
+     marker, and the zoom mark on each gallery tile. The page gutter
+     is clamp(20px, 5vw, 80px), so on a narrow viewport it is
+     thinner than the button's own footprint and the button comes to
+     rest on top of those marks rather than beside them. Rather than
+     guess a breakpoint, the collision is measured: the button's
+     resting column is compared with the mark's, and the section
+     counts as a retracting zone only while they overlap. On a wide
+     screen nothing overlaps, nothing is observed differently, and
+     the behaviour is exactly what it was.
+
+     What is deliberately NOT treated as a collision: wrapped body
+     text. At 320px a paragraph fills the column to within 20px of
+     the edge, so some line of text sits under the button in every
+     section of the page. That is what a floating control does, and
+     hiding it everywhere would be removing the feature rather than
+     fixing it. The rule here protects controls and marks — things a
+     visitor reaches for — not the last word of a wrapped line.
+  --------------------------------------------------------- */
+  var igFloat = document.querySelector('.ig-float');
+
+  if (igFloat && 'IntersectionObserver' in window) {
+    var igAlways = Array.prototype.filter.call(
+      [document.getElementById('contact'), document.querySelector('.footer')],
+      function (el) { return !!el; }
+    );
+
+    /* zone element -> selector of the right-most mark it must not lose */
+    var igConditional = [
+      { zone: document.getElementById('services'), mark: '.svc-row__marker' },
+      { zone: document.getElementById('projects'), mark: '.pj-item__zoom' }
+    ].filter(function (entry) { return !!entry.zone; });
+
+    var igZones = igAlways.concat(igConditional.map(function (e) { return e.zone; }));
+
+    if (igZones.length) {
+      /* Visibility per zone, by the same index as igZones */
+      var igSeen = [];
+
+      /* Where the button sits when it is not retracted. Read from the
+         computed style, not from the box: while it is retracted the
+         box carries a transform and would measure the wrong place. */
+      function igRestingLeft() {
+        var cs = window.getComputedStyle(igFloat);
+        var right = parseFloat(cs.right);
+        var width = parseFloat(cs.width);
+        if (isNaN(right) || isNaN(width)) return Infinity;
+
+        return document.documentElement.clientWidth - right - width;
+      }
+
+      function igMeasureCollisions() {
+        var resting = igRestingLeft();
+
+        igConditional.forEach(function (entry) {
+          /* The right-most of them, not the first: the gallery is a
+             single column on a phone but a grid further up, where the
+             mark that matters belongs to a tile on the right. */
+          var furthest = 0;
+
+          Array.prototype.forEach.call(
+            entry.zone.querySelectorAll(entry.mark),
+            function (mark) {
+              var box = mark.getBoundingClientRect();
+              if (box.width && box.right > furthest) furthest = box.right;
+            }
+          );
+
+          entry.collides = furthest > resting;
+        });
+      }
+
+      function igApply() {
+        var tuck = false;
+
+        for (var i = 0; i < igZones.length; i++) {
+          if (!igSeen[i]) continue;
+
+          var conditional = null;
+          for (var j = 0; j < igConditional.length; j++) {
+            if (igConditional[j].zone === igZones[i]) { conditional = igConditional[j]; break; }
+          }
+          if (conditional && !conditional.collides) continue;
+
+          tuck = true;
+          break;
+        }
+
+        igFloat.classList.toggle('is-tucked', tuck);
+      }
+
+      var igObserver = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          var i = igZones.indexOf(entry.target);
+          if (i === -1) return;
+          igSeen[i] = entry.isIntersecting;
+        });
+        igApply();
+      }, { rootMargin: '0px 0px -8% 0px' });
+
+      igZones.forEach(function (zone) { igObserver.observe(zone); });
+
+      igMeasureCollisions();
+
+      /* Only a change of width can change the answer, and the answer
+         is only re-read when the resize has settled: nothing here runs
+         during a scroll, so the button cannot flicker. */
+      var igResizeTimer = null;
+      var igLastWidth = document.documentElement.clientWidth;
+
+      window.addEventListener('resize', function () {
+        var width = document.documentElement.clientWidth;
+        if (width === igLastWidth) return;
+        igLastWidth = width;
+
+        window.clearTimeout(igResizeTimer);
+        igResizeTimer = window.setTimeout(function () {
+          igMeasureCollisions();
+          igApply();
+        }, 150);
+      });
+    }
   }
 })();

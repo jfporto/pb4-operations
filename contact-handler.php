@@ -5,8 +5,9 @@ declare(strict_types=1);
  * PB4 Operations — contact form handler.
  *
  * Receives the four fields of the website inquiry form (name, email,
- * service, message), validates every one of them again on the server,
- * and hands the result to the site's mailbox.
+ * profile, message) plus an optional subject of interest recorded by
+ * the page, validates every one of them again on the server, and hands
+ * the result to the site's mailbox.
  *
  * Contract with the front end (js/script.js):
  *   - POST only; anything else answers 405.
@@ -29,16 +30,31 @@ $to = 'info@pb4operations.com';
 $fromAddress = 'website@pb4operations.com';
 
 /**
- * The services the form actually offers. Mirrors the <option> values in
- * index.html; the two reserved Advanced Solutions slots are not here
- * because they are not selectable services yet.
+ * Who the visitor says they are. The keys are the stable identifiers the
+ * form posts — they mirror the <option> values in index.html — and the
+ * labels are what goes into the e-mail. Nothing outside this list is
+ * accepted, whatever the browser sent.
  */
-const ALLOWED_SERVICES = [
-    'Construction',
-    'Electrical',
-    'Battery Storage',
-    'Virtual Power Plants',
-    'Other',
+const ALLOWED_PROFILES = [
+    'homeowner' => 'Homeowner',
+    'commercial_property_owner' => 'Commercial Property Owner',
+    'installation_partner' => 'Company / Partner',
+];
+
+/**
+ * Which CTA brought the visitor to the form. Optional, set by
+ * js/script.js in a hidden field, and never typed by anyone — which is
+ * exactly why it is checked here against its own list rather than
+ * trusted. An unknown or missing value means no interest was recorded;
+ * that is nothing the visitor can correct, so it is dropped silently
+ * instead of failing the submission.
+ */
+const ALLOWED_INTERESTS = [
+    'solar_maintenance' => 'Solar System Maintenance',
+    'electrical' => 'Electrical',
+    'battery_storage' => 'Battery Storage Installation',
+    'construction' => 'Construction',
+    'partner_programs' => 'Partner Programs',
 ];
 
 const LIMITS = [
@@ -148,7 +164,8 @@ if (single_line(posted('company')) !== '') {
    front end's rules are a courtesy; these are the ones that count. */
 $name = single_line(posted('name'));
 $email = single_line(posted('email'));
-$service = single_line(posted('service'));
+$profile = single_line(posted('profile'));
+$interest = single_line(posted('interest'));
 $message = multi_line(posted('message'));
 
 if ($name === '') {
@@ -168,12 +185,18 @@ if (text_length($email) > LIMITS['email'] || filter_var($email, FILTER_VALIDATE_
     fail_field('email', 'Please check this email address — it looks incomplete.');
 }
 
-if ($service === '') {
-    fail_field('service', 'Please choose the service you need.');
+if ($profile === '') {
+    fail_field('profile', 'Please tell us how you are reaching out.');
 }
-if (!in_array($service, ALLOWED_SERVICES, true)) {
-    fail_field('service', 'Please choose one of the listed services.');
+if (!array_key_exists($profile, ALLOWED_PROFILES)) {
+    fail_field('profile', 'Please choose one of the listed profiles.');
 }
+
+$profileLabel = ALLOWED_PROFILES[$profile];
+
+/* Not a field the visitor controls, so it is never a reason to reject
+   an inquiry: anything unrecognised is simply forgotten. */
+$interestLabel = ALLOWED_INTERESTS[$interest] ?? '';
 
 if ($message === '') {
     fail_field('message', 'Please tell us a little about your project.');
@@ -186,19 +209,26 @@ if (text_length($message) > LIMITS['message']) {
 }
 
 /* --- Compose ------------------------------------------------------
-   The selected service is the first thing the inquiry says, in the
-   subject and again in the body, so the request is identifiable
-   before it is opened. The visitor's address is only ever used as a
-   Reply-To, and only after filter_var accepted it; the envelope
-   sender stays the site's own address. */
-$subject = sprintf('Website inquiry — %s — %s', $service, $name);
+   Who is writing is the first thing the inquiry says, in the subject
+   and again in the body, so the request is identifiable before it is
+   opened. Where a service CTA was used, that is named on its own
+   line; where it was not, the line says so rather than quietly
+   disappearing. Both values are looked up in the two lists above and
+   never taken from the request, so neither can carry anything into
+   the message.
+
+   The visitor's address is only ever used as a Reply-To, and only
+   after filter_var accepted it; the envelope sender stays the site's
+   own address. */
+$subject = sprintf('Website inquiry — %s — %s', $profileLabel, $name);
 
 $body = implode("\n", [
     'New inquiry from the PB4 Operations website.',
     '',
-    'Service:  ' . $service,
     'Name:     ' . $name,
     'Email:    ' . $email,
+    'Profile:  ' . $profileLabel,
+    'Interest: ' . ($interestLabel !== '' ? $interestLabel : 'Not specified'),
     'Received: ' . gmdate('Y-m-d H:i:s') . ' UTC',
     '',
     'Message:',
