@@ -757,13 +757,18 @@ body.is-scroll-locked {
   will-change: transform;
 }
 
-/* Directional gradient: protects the copy, leaves the equipment readable */
+/* Directional gradient: protects the copy, leaves the equipment
+   readable. The copy sits bottom-left and the roof array runs
+   top-right, so the veil follows that diagonal instead of flattening
+   the whole frame — it keeps the eyebrow legible against sunlit brick
+   without closing the roof down. */
 .hero__scrim {
   position: absolute;
   inset: 0;
   background:
-    linear-gradient(178deg, rgba(18, 21, 27, 0.5) 0%, rgba(18, 21, 27, 0) 32%),
-    linear-gradient(0deg, var(--ground-hero-about) 0%, rgba(16, 19, 26, 0.92) 16%, rgba(16, 19, 26, 0.45) 52%, rgba(16, 19, 26, 0.3) 100%);
+    linear-gradient(39deg, rgba(16, 19, 26, 0.95) 0%, rgba(16, 19, 26, 0.9) 40%, rgba(16, 19, 26, 0.8) 54%, rgba(18, 21, 27, 0.46) 66%, rgba(18, 21, 27, 0.16) 82%, rgba(18, 21, 27, 0.04) 100%),
+    linear-gradient(0deg, var(--ground-hero-about) 0%, rgba(16, 19, 26, 0.86) 14%, rgba(16, 19, 26, 0.14) 48%, rgba(16, 19, 26, 0) 72%),
+    linear-gradient(178deg, rgba(18, 21, 27, 0.34) 0%, rgba(18, 21, 27, 0) 30%);
 }
 
 .hero .fx {
@@ -844,14 +849,31 @@ body.is-scroll-locked {
     background-position: 76% center;
   }
 
+  /* The photograph is daylit, so the scrim no longer has to carry the
+     whole mood. It holds full strength across the copy column and
+     releases early, which is what lets the array and the batteries
+     read as equipment instead of silhouettes. */
   .hero__scrim {
     background:
-      linear-gradient(100deg, rgba(18, 21, 27, 0.97) 0%, rgba(18, 21, 27, 0.9) 30%, rgba(27, 31, 39, 0.58) 56%, rgba(27, 31, 39, 0.16) 100%),
-      linear-gradient(0deg, rgba(16, 19, 26, 0.78) 0%, rgba(16, 19, 26, 0) 44%);
+      linear-gradient(100deg, rgba(18, 21, 27, 0.94) 0%, rgba(18, 21, 27, 0.87) 29%, rgba(27, 31, 39, 0.45) 55%, rgba(27, 31, 39, 0.05) 100%),
+      linear-gradient(0deg, rgba(16, 19, 26, 0.74) 0%, rgba(16, 19, 26, 0) 46%);
   }
 
   .hero__inner {
     padding-bottom: clamp(96px, 14vh, 164px);
+  }
+}
+
+/* Up to about 1366 the copy column takes a much larger share of the
+   width, so the batteries sit directly behind "Our Execution."
+   rather than clear of it. The veil holds longer across the frame
+   here; on wider layouts the two separate on their own and the
+   photograph is left more open. */
+@media (min-width: 900px) and (max-width: 1365px) {
+  .hero__scrim {
+    background:
+      linear-gradient(100deg, rgba(18, 21, 27, 0.95) 0%, rgba(18, 21, 27, 0.91) 34%, rgba(27, 31, 39, 0.62) 62%, rgba(27, 31, 39, 0.12) 100%),
+      linear-gradient(0deg, rgba(16, 19, 26, 0.74) 0%, rgba(16, 19, 26, 0) 46%);
   }
 }
 
@@ -861,8 +883,13 @@ body.is-scroll-locked {
     min-height: 620px;
   }
 
+  /* Only ~23% of a 16:9 frame survives a portrait window, so the
+     window is placed on the roof array, which is the one subject
+     that reads at this size. Vertical position is inert here: below
+     600px the layer can never be wider than 1.78x its own height,
+     so the photograph always fits the height exactly. */
   .hero__bg {
-    background-position: 58% 28%;
+    background-position: 64% center;
   }
 
   .hero__scrim {
@@ -879,6 +906,18 @@ body.is-scroll-locked {
     padding: 14px 20px;
     text-align: center;
     white-space: nowrap;
+  }
+}
+
+/* On a short phone the copy wraps to roughly three quarters of the
+   hero and its first line climbs into the sky, which is the
+   brightest part of the frame. The clear window closes earlier here
+   so the eyebrow keeps its contrast; taller phones are unaffected
+   and keep the larger photographic band. */
+@media (max-width: 599px) and (max-height: 780px) {
+  .hero__scrim {
+    background:
+      linear-gradient(180deg, rgba(18, 21, 27, 0.46) 0%, rgba(18, 21, 27, 0.3) 8%, rgba(18, 21, 27, 0.72) 17%, rgba(18, 21, 27, 0.9) 30%, rgba(18, 21, 27, 0.96) 48%, var(--color-charcoal-deep) 100%);
   }
 }
 
@@ -1515,57 +1554,12 @@ body.is-scroll-locked {
   object-fit: cover;
 }
 
-/* Reserved photographic slot — deliberately unmistakable */
-.svc-figure--pending {
-  display: grid;
-  align-content: center;
-  justify-items: center;
-  height: auto;
-  min-height: var(--svc-fig-h);
-  padding: 18px;
-  text-align: center;
-  border: 1px dashed rgba(232, 163, 61, 0.38);
-  background:
-    repeating-linear-gradient(135deg,
-      rgba(31, 58, 95, 0.2) 0 10px,
-      rgba(18, 21, 27, 0.28) 10px 20px);
-  box-shadow: none;
-  clip-path: none;
-}
-
-.svc-figure__pending {
-  display: grid;
-  justify-items: center;
-  gap: 10px;
-  color: rgba(232, 163, 61, 0.72);
-}
-
-.svc-figure__pending svg {
-  width: clamp(32px, 4vw, 40px);
-  height: auto;
-}
-
-.svc-figure__pending span {
-  font-size: 11.5px;
-  font-weight: var(--fw-semibold);
-  letter-spacing: 0.15em;
-  text-transform: uppercase;
-}
-
-.svc-figure__note {
-  margin-top: 10px;
-  max-width: 30ch;
-  font-size: 12px;
-  line-height: 1.5;
-  color: var(--text-tertiary);
-}
-
 /* Below 860px the panel collapses to a single column and the figure
    takes the whole width of it. Held to a fixed height it became a
    3.28:1 letterbox at 768px — a crop too severe for a photograph of a
    crew or an installation to survive. Here the height follows the
-   width instead, at the 16:9 the desktop panel already sits closest
-   to, so one photograph can serve every breakpoint.
+   width instead, at the 16:9 the photographs are authored in, so one
+   file can serve every breakpoint.
 
    This has to come after the rules above, not before: while anything
    still gives the box a definite height, the ratio reads that height
@@ -1575,33 +1569,6 @@ body.is-scroll-locked {
   .svc-figure {
     height: auto;
     aspect-ratio: 16 / 9;
-  }
-
-  /* Once the width is definite the ratio owns the height, so the
-     placeholder can no longer grow to fit its own label — it has to be
-     made to fit instead. Its padding, mark and caption each give up a
-     few pixels, which is enough down to 320px, and the zero inline
-     minimum keeps the ratio from transferring any of it back into a
-     width the column cannot hold. Nothing here outlives the Entrega C
-     photographs. */
-  .svc-figure--pending {
-    min-width: 0;
-    min-height: auto;
-    padding: 12px;
-  }
-
-  .svc-figure__pending {
-    gap: 8px;
-  }
-
-  .svc-figure__pending svg {
-    width: clamp(24px, 4vw, 32px);
-  }
-
-  .svc-figure__note {
-    margin-top: 6px;
-    font-size: 11px;
-    line-height: 1.45;
   }
 }
 

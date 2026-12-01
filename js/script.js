@@ -340,6 +340,46 @@
   }
 
   /* ---------------------------------------------------------
+     Service photographs ship with loading="lazy", but a closed
+     panel clips them to no height, so the browser never sees
+     them approach the viewport and holds the fetch until the
+     panel opens — the one moment the visitor is waiting on the
+     image. Warming them as the section comes near keeps what the
+     attribute saves for visitors who never reach Services, and
+     removes the empty frame for those who do. Without the
+     observer they simply load, which is the old behaviour.
+  --------------------------------------------------------- */
+  var svcSection = document.getElementById('services');
+
+  if (svcSection) {
+    var svcFigures = Array.prototype.slice.call(
+      svcSection.querySelectorAll('.svc-figure img[loading="lazy"]')
+    );
+
+    if (svcFigures.length) {
+      var warmServiceFigures = function () {
+        svcFigures.forEach(function (img) { img.loading = 'eager'; });
+        svcFigures.length = 0;
+      };
+
+      if ('IntersectionObserver' in window) {
+        var svcFigureObserver = new IntersectionObserver(function (entries) {
+          for (var i = 0; i < entries.length; i++) {
+            if (!entries[i].isIntersecting) continue;
+            warmServiceFigures();
+            svcFigureObserver.disconnect();
+            return;
+          }
+        }, { rootMargin: '600px 0px' });
+
+        svcFigureObserver.observe(svcSection);
+      } else {
+        warmServiceFigures();
+      }
+    }
+  }
+
+  /* ---------------------------------------------------------
      Optional explanation inside a service panel. A plain
      disclosure: the button owns the state, CSS owns the height,
      and the reference below it only enters the tab order once the
