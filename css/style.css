@@ -4526,6 +4526,13 @@ a.footer__contact-value:focus-visible {
   letter-spacing: 0.01em;
 }
 
+/* Three states and the working hours no longer fit one line on the
+   narrowest screens. Each half stays whole so the strip breaks at the
+   separator instead of splitting a time range. */
+.footer__base-note span {
+  white-space: nowrap;
+}
+
 /* Without JavaScript the floating Instagram button cannot retract over
    the footer, so the closing strip keeps clear of it on a narrow
    screen. With JavaScript the button is already gone by then and the
