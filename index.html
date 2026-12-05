@@ -41,7 +41,13 @@
     href="https://fonts.googleapis.com/css2?family=Urbanist:wght@300;400;500;600&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap"
     rel="stylesheet">
 
-  <link rel="stylesheet" href="css/style.css">
+  <!-- The version token is what makes a CSS change reach visitors at once.
+       .htaccess caches css for a week, so a returning browser would keep
+       serving the old sheet from disk without ever asking the server.
+       index.html is sent with max-age=0, must-revalidate, so the new HTML
+       arrives immediately and points at a URL the cache has never seen.
+       Bump this token on every CSS change that must not wait. -->
+  <link rel="stylesheet" href="css/style.css?v=20261205">
 
   <!-- Hero photograph is the LCP element -->
   <link rel="preload" as="image" href="images/hero/hero-photo.webp" fetchpriority="high">

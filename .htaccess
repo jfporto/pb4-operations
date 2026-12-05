@@ -3,17 +3,21 @@
 # Every directive here is wrapped in <IfModule>, so a module the host does
 # not load makes the block inert rather than returning a 500.
 #
-# Two things are deliberately NOT in this file, and belong to the hosting
-# step rather than to the site:
+# PRODUCTION VERSION — 2026-12-05.
 #
-#   1. No HTTP-to-HTTPS redirect. AutoSSL validates the domain over plain
-#      HTTP; a redirect added before the certificate is issued can keep
-#      that validation from completing. Add the redirect after AutoSSL
-#      has issued and HTTPS is confirmed working — see the hosting
-#      checklist for the exact lines.
-#   2. No Strict-Transport-Security. HSTS is a promise the browser
+# Differences from the audited file, and nothing else:
+#   + Canonical host and scheme redirects (see "Canonical host and scheme"),
+#     added now that AutoSSL has issued for pb4operations.com and
+#     www.pb4operations.com and HTTPS is confirmed on the server.
+#   − No temporary preview protection. The X-Robots-Tag noindex header
+#     used while the site was reachable only at the temporary hostname is
+#     NOT in this file. The site is meant to be indexed.
+#
+# Still deliberately NOT in this file:
+#
+#   1. No Strict-Transport-Security. HSTS is a promise the browser
 #      remembers and cannot be withdrawn early. It should only be added
-#      once HTTPS is confirmed on the final hostnames, and then without
+#      once HTTPS has run without incident for a while, and then without
 #      includeSubDomains or preload while other subdomains — mail and
 #      anything Google Workspace serves — are outside this server's
 #      control.
@@ -55,6 +59,77 @@ Options -Indexes
     Deny from all
   </IfModule>
 </FilesMatch>
+
+# ----------------------------------------------------------------------
+# Canonical host and scheme
+#
+# One canonical address, written out in full in every target:
+#
+#     https://pb4operations.com
+#
+# The destination is a fixed literal. Nothing here builds a redirect target
+# out of %{HTTP_HOST}, because %{HTTP_HOST} is whatever the client put in
+# the Host header: a request carrying a forged Host would otherwise be
+# answered with a 301 pointing at the attacker's hostname, and the browser
+# would cache that 301.
+#
+# Both rules are also fenced to the two hostnames this site answers for.
+# Any other hostname that resolves here — the temporary hosting address,
+# the bare IP, a parked name — is served as-is and never redirected.
+#
+# Each rule reaches the canonical address in ONE hop: the www rule names
+# https:// in its own target, so http://www.pb4operations.com/x does not
+# detour through https://www.
+#
+# No loop is possible. After either redirect the host is pb4operations.com
+# and the scheme is https, so the first rule's condition fails on the host
+# and the second fails on the scheme.
+#
+# Paths and query strings survive. %{REQUEST_URI} carries the path exactly
+# as it arrived, already URL-encoded; mod_rewrite appends the original
+# query string on its own, because neither target contains a "?".
+#
+# The optional (:[0-9]+)? covers a Host header that carries an explicit
+# port, which some clients send.
+#
+# 301 is permanent and browsers cache it hard. That is correct here — the
+# canonical address is settled — but it also means a mistake in these six
+# lines is expensive to undo. They were reviewed with that in mind.
+# ----------------------------------------------------------------------
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+
+  # Certificate validation must never be redirected or rewritten.
+  #
+  # AutoSSL renews by fetching a token over plain HTTP from one of these
+  # two paths. Letting a redirect touch them is the classic way to make a
+  # renewal fail months later, silently, with an expired certificate as
+  # the first symptom. [L] stops rewriting; these requests are served as
+  # they arrive.
+  #
+  # (The "files that must never be served" rules above do not reach these
+  # files either: FilesMatch tests the file name, not the directory, and a
+  # challenge token is a name like "x9K2...", not a dotfile. Verified
+  # against the live server: both paths answer 404, not 403.)
+  RewriteRule ^\.well-known/acme-challenge/ - [L]
+  RewriteRule ^\.well-known/pki-validation/ - [L]
+
+  # www → apex, in a single hop, whatever the incoming scheme.
+  RewriteCond %{HTTP_HOST} ^www\.pb4operations\.com(:[0-9]+)?$ [NC]
+  RewriteRule ^ https://pb4operations.com%{REQUEST_URI} [R=301,L]
+
+  # http → https, on the official domain only.
+  #
+  # %{HTTPS} is the condition, and the only one. An X-Forwarded-Proto test
+  # is deliberately absent: no proxy terminates TLS in front of this
+  # server, so that header would be supplied by the client and by nobody
+  # else — and any client could then send "X-Forwarded-Proto: https" over
+  # plain HTTP to skip the redirect entirely. A header is only worth
+  # trusting once a known proxy is proven to overwrite it.
+  RewriteCond %{HTTP_HOST} ^pb4operations\.com(:[0-9]+)?$ [NC]
+  RewriteCond %{HTTPS} !=on
+  RewriteRule ^ https://pb4operations.com%{REQUEST_URI} [R=301,L]
+</IfModule>
 
 # ----------------------------------------------------------------------
 # Error handling

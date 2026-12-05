@@ -2120,11 +2120,27 @@ body.is-scroll-locked {
   mask-composite: intersect;
 }
 
+/* height:auto is load-bearing, not tidiness. The <img> carries
+   width="1672" height="941" so the browser can reserve the space before
+   the file arrives; that height attribute becomes a presentational hint,
+   and a hint still applies wherever author CSS leaves `height` alone.
+   With both width and height definite, `aspect-ratio` is ignored
+   entirely — the photograph was rendering 941px tall at every viewport,
+   taller than a phone screen. Desktop hid it, because the max-height in
+   the min-width:1024px block capped the result. `height: auto` gives the
+   ratio a dimension to resolve, and the composition below is the one the
+   design always described. */
 .identity__figure img {
   width: 100%;
+  height: auto;
   aspect-ratio: 3 / 2;
   object-fit: cover;
   object-position: 40% 40%;
+  /* Portrait is governed by the ratio alone — at 430px wide the figure is
+     322px tall, well under this cap, so this line changes nothing there.
+     It exists for landscape phones, where a 3/2 band off a 844px-wide
+     viewport would otherwise stand 563px tall on a 390px-tall screen. */
+  max-height: 68vh;
 }
 
 /* Only enough scrim to settle the sky and carry the dusk light out of
