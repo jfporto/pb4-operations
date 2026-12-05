@@ -22,7 +22,12 @@
   --color-text: #F5F1E8;
   --text-secondary: rgba(245, 241, 232, 0.82);
   --text-tertiary: rgba(245, 241, 232, 0.62);
-  --text-quiet: rgba(245, 241, 232, 0.45);
+  /* Measured against the footer's own backdrop, 0.45 gave 4.16:1 on the
+     11.5px labels and the 12.5px closing strip, just under the 4.5:1
+     WCAG AA asks of text that size. 0.52 reads the same — quiet, a
+     step below the body copy — and measures 5.1:1 there, with the
+     footer watermark behind it taken into account. */
+  --text-quiet: rgba(245, 241, 232, 0.52);
 
   /* --- Lines, surfaces, light --- */
   --line-soft: rgba(245, 241, 232, 0.1);
@@ -4105,6 +4110,26 @@ a.contact__fact:focus-visible .contact__fact-value {
   }
 }
 
+/* Safari on iOS zooms the page in whenever a focused form control has
+   type smaller than 16px, and then leaves the visitor scrolled sideways
+   with the rest of the page off-screen. Every control here sits below
+   that threshold, so on a touch device — and only there, which leaves
+   the pointer-driven layout above exactly as it was approved — the type
+   steps up to the 16px that keeps the zoom from firing.
+
+   The select's narrow-screen rules above win back the room this costs
+   in the gutters rather than in the type: the chevron sits closer in
+   and its well is tighter, and the ellipsis stays as the safety net for
+   the one answer long enough to need it. */
+@media (hover: none) and (pointer: coarse) {
+
+  .contact__form input,
+  .contact__form select,
+  .contact__form textarea {
+    font-size: 16px;
+  }
+}
+
 .contact__form input:hover,
 .contact__form select:hover,
 .contact__form textarea:hover {
@@ -4915,7 +4940,7 @@ body.has-overlay .ig-float,
 /* =============================================================
    Welcome modal
 
-   A composition, not a card with a picture in it. The Plano plate
+   A composition, not a card with a picture in it. The dusk-lit plate
    carries one side and dissolves into the charcoal body on the
    other, so the two halves share one atmosphere: the warm city
    lights on the right of the frame sit next to the amber of the

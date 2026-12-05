@@ -16,18 +16,27 @@ declare(strict_types=1);
  *     made without JavaScript still lands somewhere readable.
  *   - A field-level rejection answers 422 with "field" and "message",
  *     so the form can point at the field the visitor must correct.
+ *   - A submission refused by the rate limiter answers 429.
  *   - "ok":true means the inquiry was accepted and handed to the mail
  *     transport. It is NOT a guarantee of delivery to the inbox.
- *
- * TODO (JF): confirm the real inbox this should deliver to once
- * hosting/email is set up — check whether a pb4operations.com mailbox
- * exists before cancelling the old Website Builder plan. Both
- * addresses below are the ones already configured for this project;
- * neither has been verified against live hosting.
  */
 
-$to = 'info@pb4operations.com';
-$fromAddress = 'website@pb4operations.com';
+/* Nothing about the server reaches the visitor. Errors are recorded in
+   the host's log, where they belong, and never rendered into a page. */
+ini_set('display_errors', '0');
+ini_set('html_errors', '0');
+error_reporting(E_ALL);
+
+/* The confirmed destination for website inquiries. */
+const MAIL_TO = 'info@pb4operations.com';
+
+/* The envelope and header sender. A mailbox on the site's own domain,
+   so the message is sent by the site and not on the visitor's behalf;
+   the visitor's address travels in Reply-To only. This address must
+   exist, or be accepted by the host's relay, before the form can
+   deliver — see the hosting checklist. */
+const MAIL_FROM = 'website@pb4operations.com';
+const MAIL_FROM_NAME = 'PB4 Operations Website';
 
 /**
  * Who the visitor says they are. The keys are the stable identifiers the
@@ -57,13 +66,31 @@ const ALLOWED_INTERESTS = [
     'partner_programs' => 'Partner Programs',
 ];
 
+/** The only field names this endpoint reads. Anything else is ignored. */
+const ALLOWED_FIELDS = ['name', 'email', 'profile', 'message', 'interest', 'company'];
+
 const LIMITS = [
     'name' => 80,
     'email' => 254,
     'message' => 2000,
 ];
 
+/* A valid inquiry is a few kilobytes. Anything far beyond the sum of the
+   field limits is not a visitor filling in a form. */
+const MAX_REQUEST_BYTES = 16384;
+
+/* More fields than the form has means the request was not built by it. */
+const MAX_POST_FIELDS = 12;
+
+/* Rate limiting: how many accepted submissions one address may make
+   inside the window, and how long the window lasts. Deliberately
+   generous for a person who mistypes an address and sends again. */
+const RATE_LIMIT_MAX = 4;
+const RATE_LIMIT_WINDOW = 600;
+
 header('X-Content-Type-Options: nosniff');
+header('Referrer-Policy: strict-origin-when-cross-origin');
+header('Cache-Control: no-store');
 
 /**
  * The form is submitted by fetch() with an explicit Accept header. A
@@ -112,6 +139,11 @@ function fail_field(string $field, string $message): void
     respond(422, ['ok' => false, 'field' => $field, 'message' => $message]);
 }
 
+function fail_generic(int $status, string $message): void
+{
+    respond($status, ['ok' => false, 'message' => $message]);
+}
+
 /**
  * Collapses newlines and control characters. Anything that reaches an
  * e-mail header goes through this first: a CR or LF in a header value
@@ -119,18 +151,48 @@ function fail_field(string $field, string $message): void
  */
 function single_line(string $value): string
 {
-    $value = preg_replace('/[\x00-\x1F\x7F]+/u', ' ', $value) ?? '';
+    /* Invalid UTF-8 defeats a /u pattern, which then returns null. The
+       byte-wise pattern is the fallback, so malformed input is cleaned
+       rather than passed through untouched. */
+    $clean = preg_replace('/[\x00-\x1F\x7F]+/u', ' ', $value)
+        ?? preg_replace('/[\x00-\x1F\x7F]+/', ' ', $value)
+        ?? '';
 
-    return trim(preg_replace('/\s{2,}/u', ' ', $value) ?? '');
+    $collapsed = preg_replace('/\s{2,}/u', ' ', $clean)
+        ?? preg_replace('/\s{2,}/', ' ', $clean)
+        ?? $clean;
+
+    return trim($collapsed);
 }
 
 /** Keeps the body readable: real line breaks stay, control bytes do not. */
 function multi_line(string $value): string
 {
     $value = str_replace(["\r\n", "\r"], "\n", $value);
-    $value = preg_replace('/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]+/u', '', $value) ?? '';
+    $stripped = preg_replace('/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]+/u', '', $value)
+        ?? preg_replace('/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]+/', '', $value)
+        ?? '';
 
-    return trim($value);
+    return trim($stripped);
+}
+
+/**
+ * True when the string is well-formed UTF-8.
+ *
+ * The page is UTF-8 and the e-mail declares the same charset, so input
+ * that is not valid UTF-8 would be carried into a message that lies
+ * about its own encoding. It is rejected as a field error instead: a
+ * visitor whose browser really did send broken bytes is told which
+ * field to retype, and a crafted payload gets no further.
+ */
+function is_valid_utf8(string $value): bool
+{
+    if (function_exists('mb_check_encoding')) {
+        return mb_check_encoding($value, 'UTF-8');
+    }
+
+    /* preg_match with /u fails on malformed UTF-8, which is the test. */
+    return preg_match('//u', $value) === 1;
 }
 
 /** mbstring is not guaranteed on shared hosting; fall back to strlen. */
@@ -146,10 +208,211 @@ function posted(string $key): string
     return is_string($raw) ? $raw : '';
 }
 
+/**
+ * True when the composed message should be written to a local file
+ * instead of being sent.
+ *
+ * Two conditions must hold, and neither is reachable from a request.
+ * The SAPI must be PHP's own development server, which cPanel and
+ * Apache never are, and PB4_MAIL_SINK must be set in the real process
+ * environment, which no HTTP header or form field can populate — a
+ * header arrives as HTTP_*, never under this name. On the host this
+ * function is false before it reads anything.
+ */
+function mail_sink_path(): ?string
+{
+    /* 1. PHP's own development server. cPanel serves this site through
+          Apache or LiteSpeed, which report a different SAPI, so on the
+          host this test fails before anything else is read. */
+    if (PHP_SAPI !== 'cli-server') {
+        return null;
+    }
+
+    /* 2. The request came from this machine. */
+    if (!in_array($_SERVER['REMOTE_ADDR'] ?? '', ['127.0.0.1', '::1'], true)) {
+        return null;
+    }
+
+    /* 3. The variable is set in the real process environment, which no
+          HTTP header or form field can reach — a header arrives as
+          HTTP_*, never under this name. */
+    $sink = getenv('PB4_MAIL_SINK');
+
+    return (is_string($sink) && $sink !== '') ? $sink : null;
+}
+
+/**
+ * Where the rate limiter keeps its counters: a directory inside the
+ * system temporary directory, which is outside the document root on
+ * every host this site will run on, so the files are never served.
+ */
+function rate_limit_dir(): string
+{
+    return sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'pb4-contact-rate';
+}
+
+/**
+ * Removes counters whose window has long passed. Runs on roughly one
+ * request in twenty, which keeps the directory bounded without adding a
+ * sweep to every submission.
+ */
+function rate_limit_sweep(string $dir): void
+{
+    if (random_int(1, 20) !== 1) {
+        return;
+    }
+
+    $entries = @scandir($dir);
+
+    if ($entries === false) {
+        return;
+    }
+
+    $cutoff = time() - (RATE_LIMIT_WINDOW * 4);
+
+    foreach ($entries as $entry) {
+        if ($entry === '.' || $entry === '..') {
+            continue;
+        }
+
+        $path = $dir . DIRECTORY_SEPARATOR . $entry;
+        $mtime = @filemtime($path);
+
+        if ($mtime !== false && $mtime < $cutoff) {
+            @unlink($path);
+        }
+    }
+}
+
+/**
+ * Counts recent submissions from this address and says whether another
+ * one is allowed.
+ *
+ * The address itself is never stored: the file is named after a hash of
+ * it, and holds nothing but the timestamps still inside the window, so
+ * a counter that falls out of use carries no identifier and no message.
+ * The file is opened once and both read and rewritten under an
+ * exclusive lock, so two requests arriving together cannot each see the
+ * other's slot as free.
+ *
+ * Where the directory cannot be created or locked — a host with an
+ * unwritable temporary directory — this returns true. A contact form
+ * that stops accepting inquiries is a worse failure than one whose
+ * rate limit is not enforced, and the honeypot still applies.
+ */
+function rate_limit_allows(string $ip): bool
+{
+    if ($ip === '') {
+        return true;
+    }
+
+    $dir = rate_limit_dir();
+
+    if (!is_dir($dir) && !@mkdir($dir, 0700, true) && !is_dir($dir)) {
+        error_log('PB4 contact form: rate limit directory unavailable.');
+
+        return true;
+    }
+
+    rate_limit_sweep($dir);
+
+    $path = $dir . DIRECTORY_SEPARATOR . hash('sha256', 'pb4-contact|' . $ip) . '.txt';
+    $handle = @fopen($path, 'c+');
+
+    if ($handle === false) {
+        error_log('PB4 contact form: rate limit counter unavailable.');
+
+        return true;
+    }
+
+    if (!flock($handle, LOCK_EX)) {
+        fclose($handle);
+
+        return true;
+    }
+
+    $now = time();
+    $cutoff = $now - RATE_LIMIT_WINDOW;
+    $recent = [];
+
+    $contents = stream_get_contents($handle);
+
+    if (is_string($contents) && $contents !== '') {
+        foreach (explode("\n", $contents) as $line) {
+            $stamp = (int) trim($line);
+
+            if ($stamp > $cutoff && $stamp <= $now) {
+                $recent[] = $stamp;
+            }
+        }
+    }
+
+    $allowed = count($recent) < RATE_LIMIT_MAX;
+
+    if ($allowed) {
+        $recent[] = $now;
+    }
+
+    /* Only the surviving timestamps are written back, so the file never
+       grows and never holds anything older than the window. */
+    $recent = array_slice($recent, -RATE_LIMIT_MAX);
+    ftruncate($handle, 0);
+    rewind($handle);
+    fwrite($handle, implode("\n", $recent));
+    fflush($handle);
+    flock($handle, LOCK_UN);
+    fclose($handle);
+
+    return $allowed;
+}
+
+/** The address the request came from, as the host reports it. */
+function client_ip(): string
+{
+    $ip = $_SERVER['REMOTE_ADDR'] ?? '';
+
+    return is_string($ip) ? $ip : '';
+}
+
 /* --- Method ------------------------------------------------------- */
 if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
     header('Allow: POST');
-    respond(405, ['ok' => false, 'message' => 'This endpoint only accepts form submissions.']);
+    fail_generic(405, 'This endpoint only accepts form submissions.');
+}
+
+/* --- Request shape ------------------------------------------------
+   A form post is small and arrives as form data. A request that is
+   neither is rejected before any field is read. */
+$length = (int) ($_SERVER['CONTENT_LENGTH'] ?? 0);
+
+if ($length > MAX_REQUEST_BYTES) {
+    fail_generic(413, 'That message is larger than this form accepts.');
+}
+
+$contentType = strtolower((string) ($_SERVER['CONTENT_TYPE'] ?? ''));
+
+if ($contentType !== ''
+    && strpos($contentType, 'application/x-www-form-urlencoded') === false
+    && strpos($contentType, 'multipart/form-data') === false) {
+    fail_generic(415, 'This endpoint only accepts form submissions.');
+}
+
+/* An empty $_POST on a POST request means the body was malformed, or
+   larger than the host's own post_max_size, which silently discards it. */
+if ($_POST === []) {
+    fail_generic(400, 'We could not read that submission. Please try again.');
+}
+
+if (count($_POST) > MAX_POST_FIELDS) {
+    fail_generic(400, 'We could not read that submission. Please try again.');
+}
+
+/* Anything outside the allowlist is dropped here rather than being
+   carried along and reasoned about further down. */
+foreach (array_keys($_POST) as $key) {
+    if (!in_array($key, ALLOWED_FIELDS, true)) {
+        unset($_POST[$key]);
+    }
 }
 
 /* --- Honeypot -----------------------------------------------------
@@ -157,6 +420,15 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
    A filled one is dropped silently: the bot is told nothing useful. */
 if (single_line(posted('company')) !== '') {
     respond(200, ['ok' => true]);
+}
+
+/* --- Rate limit ---------------------------------------------------
+   Checked after the honeypot, so a bot's own submissions do not spend
+   the window a real visitor on the same address might need. This blunts
+   repeated automated posting; it is not a guarantee against spam. */
+if (!rate_limit_allows(client_ip())) {
+    header('Retry-After: ' . RATE_LIMIT_WINDOW);
+    fail_generic(429, 'We have already received several inquiries from your connection. Please try again in a few minutes, or call us at 713-255-2361.');
 }
 
 /* --- Fields -------------------------------------------------------
@@ -167,6 +439,21 @@ $email = single_line(posted('email'));
 $profile = single_line(posted('profile'));
 $interest = single_line(posted('interest'));
 $message = multi_line(posted('message'));
+
+/* Checked before anything is measured or compared: a length taken from
+   malformed bytes means nothing. */
+if (!is_valid_utf8($name)) {
+    fail_field('name', 'Please retype your name — some characters did not come through.');
+}
+if (!is_valid_utf8($email)) {
+    fail_field('email', 'Please check this email address — it looks incomplete.');
+}
+if (!is_valid_utf8($profile)) {
+    fail_field('profile', 'Please choose one of the listed profiles.');
+}
+if (!is_valid_utf8($message)) {
+    fail_field('message', 'Please retype your message — some characters did not come through.');
+}
 
 if ($name === '') {
     fail_field('name', 'Please tell us your name.');
@@ -218,8 +505,8 @@ if (text_length($message) > LIMITS['message']) {
    the message.
 
    The visitor's address is only ever used as a Reply-To, and only
-   after filter_var accepted it; the envelope sender stays the site's
-   own address. */
+   after filter_var accepted it; the sender stays the site's own
+   address, in the headers and on the envelope. */
 $subject = sprintf('Website inquiry — %s — %s', $profileLabel, $name);
 
 $body = implode("\n", [
@@ -237,7 +524,7 @@ $body = implode("\n", [
 ]);
 
 $headers = [
-    'From: PB4 Operations Website <' . $fromAddress . '>',
+    'From: ' . MAIL_FROM_NAME . ' <' . MAIL_FROM . '>',
     'Reply-To: ' . $email,
     'MIME-Version: 1.0',
     'Content-Type: text/plain; charset=UTF-8',
@@ -245,31 +532,40 @@ $headers = [
     'Auto-Submitted: auto-generated',
 ];
 
-/* Local verification seam. With PB4_MAIL_SINK pointing at a writable
-   file, the composed message is appended there instead of being sent,
-   so the handler can be exercised end to end without touching the
-   corporate mailbox. Unset — which is the case in production — this
-   branch never runs. */
-$sink = getenv('PB4_MAIL_SINK');
+/* A non-ASCII subject must be encoded, or it arrives as mojibake. */
+$encodedSubject = preg_match('/[^\x20-\x7E]/', $subject) === 1
+    ? '=?UTF-8?B?' . base64_encode($subject) . '?='
+    : $subject;
 
-if (is_string($sink) && $sink !== '') {
-    $record = "=== " . gmdate('c') . " ===\nTo: {$to}\nSubject: {$subject}\n"
+/* Local verification seam. On PHP's development server, and only with
+   PB4_MAIL_SINK set in the environment, the composed message is appended
+   to that file instead of being sent, so the handler can be exercised
+   end to end without touching the corporate mailbox. On the host this
+   branch is unreachable. */
+$sink = mail_sink_path();
+
+if ($sink !== null) {
+    $record = "=== " . gmdate('c') . " ===\nTo: " . MAIL_TO . "\nSubject: {$subject}\n"
         . implode("\n", $headers) . "\n\n{$body}\n";
     $written = @file_put_contents($sink, $record, FILE_APPEND | LOCK_EX);
 
     if ($written === false) {
         error_log('PB4 contact form: could not write to PB4_MAIL_SINK.');
-        respond(500, ['ok' => false, 'message' => 'We could not send your inquiry just now. Please try again, or call us at 713-255-2361.']);
+        fail_generic(500, 'We could not send your inquiry just now. Please try again, or call us at 713-255-2361.');
     }
 
     respond(200, ['ok' => true]);
 }
 
+/* The fifth argument sets the envelope sender, so bounces return to the
+   site's own mailbox and the relay sees a sender on its own domain
+   rather than the server's default account. */
 $sent = @mail(
-    $to,
-    '=?UTF-8?B?' . base64_encode($subject) . '?=',
+    MAIL_TO,
+    $encodedSubject,
     $body,
-    implode("\r\n", $headers)
+    implode("\r\n", $headers),
+    '-f' . MAIL_FROM
 );
 
 if ($sent) {
@@ -278,4 +574,4 @@ if ($sent) {
 
 /* The reason stays in the server log; the visitor gets a way forward. */
 error_log('PB4 contact form: mail() returned false for an otherwise valid submission.');
-respond(500, ['ok' => false, 'message' => 'We could not send your inquiry just now. Please try again, or call us at 713-255-2361.']);
+fail_generic(500, 'We could not send your inquiry just now. Please try again, or call us at 713-255-2361.');

@@ -1,0 +1,188 @@
+# PB4 Operations — Apache configuration for GoDaddy Web Hosting (cPanel).
+#
+# Every directive here is wrapped in <IfModule>, so a module the host does
+# not load makes the block inert rather than returning a 500.
+#
+# Two things are deliberately NOT in this file, and belong to the hosting
+# step rather than to the site:
+#
+#   1. No HTTP-to-HTTPS redirect. AutoSSL validates the domain over plain
+#      HTTP; a redirect added before the certificate is issued can keep
+#      that validation from completing. Add the redirect after AutoSSL
+#      has issued and HTTPS is confirmed working — see the hosting
+#      checklist for the exact lines.
+#   2. No Strict-Transport-Security. HSTS is a promise the browser
+#      remembers and cannot be withdrawn early. It should only be added
+#      once HTTPS is confirmed on the final hostnames, and then without
+#      includeSubDomains or preload while other subdomains — mail and
+#      anything Google Workspace serves — are outside this server's
+#      control.
+
+# ----------------------------------------------------------------------
+# Default document
+# ----------------------------------------------------------------------
+DirectoryIndex index.html
+
+# ----------------------------------------------------------------------
+# Directory listings
+# ----------------------------------------------------------------------
+Options -Indexes
+
+# ----------------------------------------------------------------------
+# Files that must never be served
+#
+# Nothing in this list is part of the production upload, so these rules
+# are a safety net for an accidental drag-and-drop rather than the only
+# thing standing between a visitor and an internal file.
+# ----------------------------------------------------------------------
+<FilesMatch "(^\.|~$|\.(bak|log|ini|md|json|yml|yaml|sh|ps1|sql|zip|tar|gz|dist|example|orig|save|swp)$)">
+  <IfModule mod_authz_core.c>
+    Require all denied
+  </IfModule>
+  <IfModule !mod_authz_core.c>
+    Order allow,deny
+    Deny from all
+  </IfModule>
+</FilesMatch>
+
+# .htaccess itself, and any variant of it
+<FilesMatch "^\.ht">
+  <IfModule mod_authz_core.c>
+    Require all denied
+  </IfModule>
+  <IfModule !mod_authz_core.c>
+    Order allow,deny
+    Deny from all
+  </IfModule>
+</FilesMatch>
+
+# ----------------------------------------------------------------------
+# Error handling
+#
+# The site is a single page, so a wrong path is answered by the page
+# itself rather than by a server default that looks nothing like it.
+# 404 is served with its own status; it is not a redirect, so a mistyped
+# URL is not silently rewritten into a 200.
+# ----------------------------------------------------------------------
+ErrorDocument 404 /index.html
+ErrorDocument 403 /index.html
+
+# ----------------------------------------------------------------------
+# PHP: never render a diagnostic into a page
+#
+# cPanel exposes the same settings in MultiPHP INI Editor. These lines
+# are here so the correct behaviour travels with the site; if the host
+# disallows php_flag in .htaccess the block is skipped, and the values
+# must be set in MultiPHP INI Editor instead.
+# ----------------------------------------------------------------------
+<IfModule mod_php.c>
+  php_flag display_errors off
+  php_flag display_startup_errors off
+  php_flag log_errors on
+  php_flag expose_php off
+</IfModule>
+
+# ----------------------------------------------------------------------
+# Security headers
+# ----------------------------------------------------------------------
+<IfModule mod_headers.c>
+  # Content type is what the server says it is, not what a sniffer guesses.
+  Header always set X-Content-Type-Options "nosniff"
+
+  # Referrers: full URL within the site, origin only when leaving it.
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+
+  # Framing. frame-ancestors in the CSP below is the modern control;
+  # X-Frame-Options is kept for older browsers that ignore it.
+  Header always set X-Frame-Options "SAMEORIGIN"
+
+  # The site asks for none of these.
+  Header always set Permissions-Policy "geolocation=(), microphone=(), camera=(), payment=(), usb=()"
+
+  # Content Security Policy.
+  #
+  # Everything the page loads is its own, except the two Google Fonts
+  # origins the stylesheet and the font files come from. The single
+  # inline script — the one line that marks JavaScript as available —
+  # is allowed by its hash rather than by 'unsafe-inline', so an
+  # injected script would not run.
+  #
+  # 'unsafe-inline' remains in style-src because the page carries about
+  # sixty style attributes that drive the entrance animations' delays,
+  # and a hash cannot cover a style attribute.
+  #
+  # form-action 'self' keeps the inquiry form posting to this site and
+  # nowhere else. frame-ancestors 'self' is the framing control.
+  Header always set Content-Security-Policy "default-src 'self'; script-src 'self' 'sha256-/x7W7R75k8Roq0WaVRQX9blP4OufE5xbAdzklGxsgpw='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; form-action 'self'; frame-ancestors 'self'; base-uri 'self'; object-src 'none'; manifest-src 'self'"
+
+  # The handler's answers are specific to one submission.
+  <FilesMatch "\.php$">
+    Header always set Cache-Control "no-store"
+  </FilesMatch>
+</IfModule>
+
+# ----------------------------------------------------------------------
+# Compression
+#
+# The photographs are WebP, PNG and JPEG and are already compressed;
+# only text is worth deflating.
+# ----------------------------------------------------------------------
+<IfModule mod_deflate.c>
+  <IfModule mod_filter.c>
+    AddOutputFilterByType DEFLATE text/html text/plain text/css text/xml
+    AddOutputFilterByType DEFLATE application/javascript application/json
+    AddOutputFilterByType DEFLATE application/manifest+json
+    AddOutputFilterByType DEFLATE image/svg+xml
+  </IfModule>
+</IfModule>
+
+# ----------------------------------------------------------------------
+# Caching
+#
+# The photographs, the logo and the icons are stable, so they are cached
+# for a year. The stylesheet and the script carry no version in their
+# filenames, so a week keeps a correction from being invisible to a
+# returning visitor for months. index.html is always revalidated, which
+# is what makes a content change appear immediately.
+# ----------------------------------------------------------------------
+<IfModule mod_expires.c>
+  ExpiresActive On
+  ExpiresDefault                              "access plus 1 week"
+
+  ExpiresByType image/webp                    "access plus 1 year"
+  ExpiresByType image/png                     "access plus 1 year"
+  ExpiresByType image/jpeg                    "access plus 1 year"
+  ExpiresByType image/svg+xml                 "access plus 1 year"
+  ExpiresByType image/x-icon                  "access plus 1 year"
+  ExpiresByType image/vnd.microsoft.icon      "access plus 1 year"
+
+  ExpiresByType text/css                      "access plus 1 week"
+  ExpiresByType application/javascript        "access plus 1 week"
+  ExpiresByType application/manifest+json     "access plus 1 week"
+
+  ExpiresByType text/html                     "access plus 0 seconds"
+</IfModule>
+
+<IfModule mod_headers.c>
+  <FilesMatch "\.(webp|png|jpe?g|svg|ico)$">
+    Header set Cache-Control "public, max-age=31536000, immutable"
+  </FilesMatch>
+  <FilesMatch "\.(css|js)$">
+    Header set Cache-Control "public, max-age=604800"
+  </FilesMatch>
+  <FilesMatch "^index\.html$">
+    Header set Cache-Control "public, max-age=0, must-revalidate"
+  </FilesMatch>
+</IfModule>
+
+# ----------------------------------------------------------------------
+# Character set and media types
+# ----------------------------------------------------------------------
+AddDefaultCharset UTF-8
+
+<IfModule mod_mime.c>
+  AddType image/webp                  .webp
+  AddType image/svg+xml               .svg
+  AddType application/manifest+json   .webmanifest
+  AddType image/x-icon                .ico
+</IfModule>

@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+
+# The handler answers submissions; there is nothing there to index.
+Disallow: /contact-handler.php
+
+Sitemap: https://pb4operations.com/sitemap.xml
