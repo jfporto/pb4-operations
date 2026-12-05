@@ -4,10 +4,11 @@ declare(strict_types=1);
 /**
  * PB4 Operations — contact form handler.
  *
- * Receives the four fields of the website inquiry form (name, email,
- * profile, message) plus an optional subject of interest recorded by
- * the page, validates every one of them again on the server, and hands
- * the result to the site's mailbox.
+ * Receives the fields of the website inquiry form (name, email,
+ * purpose, message, and the position of interest when the purpose is
+ * joining PB4) plus an optional subject of interest recorded by the
+ * page, validates every one of them again on the server, and hands the
+ * result to the site's mailbox.
  *
  * Contract with the front end (js/script.js):
  *   - POST only; anything else answers 405.
@@ -39,16 +40,34 @@ const MAIL_FROM = 'website@pb4operations.com';
 const MAIL_FROM_NAME = 'PB4 Operations Website';
 
 /**
- * Who the visitor says they are. The keys are the stable identifiers the
- * form posts — they mirror the <option> values in index.html — and the
- * labels are what goes into the e-mail. Nothing outside this list is
+ * What the visitor is looking to do. The keys are the stable identifiers
+ * the form posts — they mirror the <option> values in index.html — and
+ * the labels are what goes into the e-mail. Nothing outside this list is
  * accepted, whatever the browser sent.
  */
-const ALLOWED_PROFILES = [
-    'homeowner' => 'Homeowner',
-    'commercial_property_owner' => 'Commercial Property Owner',
-    'installation_partner' => 'Company / Partner',
+const ALLOWED_PURPOSES = [
+    'join' => 'Join PB4',
+    'project' => 'Execute a Project',
+    'partnership' => 'Discuss a Partnership',
 ];
+
+/**
+ * The position a candidate is interested in. Asked for, and required,
+ * only when the purpose is 'join'; for every other purpose the field is
+ * neither shown by the page nor read here, so a value arriving with an
+ * inquiry that is not about joining PB4 is discarded rather than
+ * reported — it is not something the visitor can correct.
+ */
+const ALLOWED_POSITIONS = [
+    'field_technician' => 'Field Technician',
+    'operations_supervisor' => 'Operations Supervisor',
+    'project_manager' => 'Project Manager',
+    'designer' => 'Designer',
+    'other' => 'Other',
+];
+
+/** The purpose that brings the position question with it. */
+const PURPOSE_JOIN = 'join';
 
 /**
  * Which CTA brought the visitor to the form. Optional, set by
@@ -59,15 +78,16 @@ const ALLOWED_PROFILES = [
  * instead of failing the submission.
  */
 const ALLOWED_INTERESTS = [
+    'solar_installation' => 'Solar System Installation',
     'solar_maintenance' => 'Solar System Maintenance',
+    'energy_storage' => 'Energy Storage System Installation',
     'electrical' => 'Electrical',
-    'battery_storage' => 'Battery Storage Installation',
     'construction' => 'Construction',
     'partner_programs' => 'Partner Programs',
 ];
 
 /** The only field names this endpoint reads. Anything else is ignored. */
-const ALLOWED_FIELDS = ['name', 'email', 'profile', 'message', 'interest', 'company'];
+const ALLOWED_FIELDS = ['name', 'email', 'purpose', 'position', 'message', 'interest', 'company'];
 
 const LIMITS = [
     'name' => 80,
@@ -436,7 +456,8 @@ if (!rate_limit_allows(client_ip())) {
    front end's rules are a courtesy; these are the ones that count. */
 $name = single_line(posted('name'));
 $email = single_line(posted('email'));
-$profile = single_line(posted('profile'));
+$purpose = single_line(posted('purpose'));
+$position = single_line(posted('position'));
 $interest = single_line(posted('interest'));
 $message = multi_line(posted('message'));
 
@@ -448,8 +469,11 @@ if (!is_valid_utf8($name)) {
 if (!is_valid_utf8($email)) {
     fail_field('email', 'Please check this email address — it looks incomplete.');
 }
-if (!is_valid_utf8($profile)) {
-    fail_field('profile', 'Please choose one of the listed profiles.');
+if (!is_valid_utf8($purpose)) {
+    fail_field('purpose', 'Please choose one of the listed options.');
+}
+if (!is_valid_utf8($position)) {
+    fail_field('position', 'Please choose one of the listed positions.');
 }
 if (!is_valid_utf8($message)) {
     fail_field('message', 'Please retype your message — some characters did not come through.');
@@ -472,56 +496,87 @@ if (text_length($email) > LIMITS['email'] || filter_var($email, FILTER_VALIDATE_
     fail_field('email', 'Please check this email address — it looks incomplete.');
 }
 
-if ($profile === '') {
-    fail_field('profile', 'Please tell us how you are reaching out.');
+if ($purpose === '') {
+    fail_field('purpose', 'Please tell us what you are looking to do.');
 }
-if (!array_key_exists($profile, ALLOWED_PROFILES)) {
-    fail_field('profile', 'Please choose one of the listed profiles.');
+if (!array_key_exists($purpose, ALLOWED_PURPOSES)) {
+    fail_field('purpose', 'Please choose one of the listed options.');
 }
 
-$profileLabel = ALLOWED_PROFILES[$profile];
+$purposeLabel = ALLOWED_PURPOSES[$purpose];
+
+/* The position is part of the inquiry only when the visitor is looking
+   to join PB4. Then it is required, and checked against its own list;
+   otherwise it is dropped, whatever the browser sent. */
+$positionLabel = '';
+
+if ($purpose === PURPOSE_JOIN) {
+    if ($position === '') {
+        fail_field('position', 'Please choose the position you are interested in.');
+    }
+    if (!array_key_exists($position, ALLOWED_POSITIONS)) {
+        fail_field('position', 'Please choose one of the listed positions.');
+    }
+
+    $positionLabel = ALLOWED_POSITIONS[$position];
+}
 
 /* Not a field the visitor controls, so it is never a reason to reject
    an inquiry: anything unrecognised is simply forgotten. */
 $interestLabel = ALLOWED_INTERESTS[$interest] ?? '';
 
 if ($message === '') {
-    fail_field('message', 'Please tell us a little about your project.');
+    fail_field('message', $purpose === PURPOSE_JOIN
+        ? 'Please tell us a little about yourself.'
+        : 'Please tell us a little about your project.');
 }
 if (text_length($message) < 10) {
-    fail_field('message', 'A sentence or two about the work helps us answer properly.');
+    fail_field('message', $purpose === PURPOSE_JOIN
+        ? 'A sentence or two about your experience helps us answer properly.'
+        : 'A sentence or two about the work helps us answer properly.');
 }
 if (text_length($message) > LIMITS['message']) {
     fail_field('message', 'Please keep your message under 2,000 characters.');
 }
 
 /* --- Compose ------------------------------------------------------
-   Who is writing is the first thing the inquiry says, in the subject
-   and again in the body, so the request is identifiable before it is
-   opened. Where a service CTA was used, that is named on its own
-   line; where it was not, the line says so rather than quietly
-   disappearing. Both values are looked up in the two lists above and
-   never taken from the request, so neither can carry anything into
-   the message.
+   What the visitor is looking to do is the first thing the inquiry
+   says, in the subject and again in the body, so the request is
+   identifiable before it is opened — an application is never mistaken
+   for a project. A candidate's position rides in the subject with it,
+   which is what makes the inbox sortable, and in the body on its own
+   line. Where a service CTA was used, that is named on its own line;
+   where it was not, the line says so rather than quietly disappearing.
+   Every label is looked up in the lists above and never taken from the
+   request, so none of them can carry anything into the message.
 
    The visitor's address is only ever used as a Reply-To, and only
    after filter_var accepted it; the sender stays the site's own
    address, in the headers and on the envelope. */
-$subject = sprintf('Website inquiry — %s — %s', $profileLabel, $name);
+$subject = $positionLabel !== ''
+    ? sprintf('Website inquiry — %s — %s — %s', $purposeLabel, $positionLabel, $name)
+    : sprintf('Website inquiry — %s — %s', $purposeLabel, $name);
 
-$body = implode("\n", [
+$lines = [
     'New inquiry from the PB4 Operations website.',
     '',
-    'Name:     ' . $name,
-    'Email:    ' . $email,
-    'Profile:  ' . $profileLabel,
-    'Interest: ' . ($interestLabel !== '' ? $interestLabel : 'Not specified'),
-    'Received: ' . gmdate('Y-m-d H:i:s') . ' UTC',
+    'Name:        ' . $name,
+    'Email:       ' . $email,
+    'Looking to:  ' . $purposeLabel,
+];
+
+if ($positionLabel !== '') {
+    $lines[] = 'Position:    ' . $positionLabel;
+}
+
+$body = implode("\n", array_merge($lines, [
+    'Interest:    ' . ($interestLabel !== '' ? $interestLabel : 'Not specified'),
+    'Received:    ' . gmdate('Y-m-d H:i:s') . ' UTC',
     '',
     'Message:',
     $message,
     '',
-]);
+]));
 
 $headers = [
     'From: ' . MAIL_FROM_NAME . ' <' . MAIL_FROM . '>',

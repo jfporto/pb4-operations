@@ -1,7 +1,8 @@
 # PB4 Operations
 
-A website built and delivered for a client, PB4 Operations LLC, an electrical,
-battery storage and construction installation contractor. It is live at
+A website built and delivered for a client, PB4 Operations LLC, a solar system
+installation, electrical and energy storage installation contractor. It is live
+at
 **https://pb4operations.com/**
 
 This repository holds exactly the files that are deployed, and nothing else.
