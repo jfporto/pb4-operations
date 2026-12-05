@@ -1,7 +1,7 @@
 {
   "name": "PB4 Operations",
   "short_name": "PB4",
-  "description": "Installation and operations partner for electrical, battery storage, and construction projects.",
+  "description": "Installation and operations partner for solar system installation, electrical, energy storage and construction projects.",
   "start_url": "/",
   "scope": "/",
   "display": "browser",

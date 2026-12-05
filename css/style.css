@@ -1121,6 +1121,78 @@ body.is-scroll-locked {
   background: linear-gradient(90deg, var(--color-amber) 0 44px, var(--line-soft) 44px, var(--line-soft) 72%, transparent);
 }
 
+/* --- Joining PB4.
+
+   An aside inside the About panel, held deliberately below the two
+   paragraphs above it: the hairline the panel already uses marks the
+   break, the title takes the section pattern one step down (h3, the
+   accent on the second half), and the CTA is the site's own primary
+   button, set in caps because it is an invitation rather than a step in
+   a flow. Nothing here introduces a new colour, face or spacing unit. */
+.about__join {
+  margin-top: clamp(22px, 2.6vw, 30px);
+}
+
+.about__join-rule {
+  display: block;
+  height: 1px;
+  margin-bottom: clamp(20px, 2.2vw, 26px);
+  background: linear-gradient(90deg, var(--color-amber) 0 44px, var(--line-soft) 44px, var(--line-soft) 72%, transparent);
+}
+
+.about__join-title {
+  font-family: var(--font-heading);
+  font-size: clamp(21px, 2.2vw, 26px);
+  font-weight: var(--fw-light);
+  line-height: 1.22;
+  letter-spacing: -0.01em;
+  color: var(--color-cream);
+}
+
+.about__join-accent {
+  font-weight: var(--fw-semibold);
+  color: var(--color-amber);
+}
+
+.about__join-text {
+  margin-top: 10px;
+  font-size: 15px;
+  line-height: 1.7;
+  color: var(--text-secondary);
+  max-width: 50ch;
+}
+
+.about__join-cta {
+  margin-top: clamp(16px, 1.8vw, 20px);
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.about__join-cta svg {
+  width: 17px;
+  height: 17px;
+  flex-shrink: 0;
+  transition: transform var(--transition-fast);
+}
+
+.about__join-cta:hover svg {
+  transform: translateX(3px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .about__join-cta svg {
+    transition: none;
+  }
+
+  .about__join-cta:hover svg {
+    transform: none;
+  }
+}
+
 .about__body {
   font-size: 15px;
   line-height: 1.75;
@@ -1337,12 +1409,25 @@ body.is-scroll-locked {
   gap: 10px;
 }
 
+/* The row is opaque by its own gradient, not by a blur of what is
+   behind it. It used to carry backdrop-filter: blur(6px), and that one
+   declaration was what made the panels stutter on a phone: a
+   backdrop-filtered box has to re-sample everything beneath it
+   whenever its own geometry changes, and a row whose height is being
+   animated changes geometry on every single frame — taking the rows
+   below it, which move with it, along for the ride. The compositor
+   answered by re-layerizing and re-rastering the section sixty times a
+   second, photographs included.
+
+   What the blur actually contributed was a softening of the section's
+   dot texture behind a nearly opaque panel: imperceptible once the
+   gradient's own opacity makes it up, which is what the two values
+   below do. The look is the approved one; the per-frame cost is gone.
+   See the Services accordion note in js/script.js. */
 .svc-row {
   position: relative;
   border: 1px solid var(--line-soft);
-  background: linear-gradient(100deg, rgba(27, 34, 47, 0.86), rgba(22, 27, 37, 0.78));
-  -webkit-backdrop-filter: blur(6px);
-  backdrop-filter: blur(6px);
+  background: linear-gradient(100deg, rgba(27, 34, 47, 0.9), rgba(22, 27, 37, 0.84));
   transition: border-color var(--transition-base), background var(--transition-base),
     box-shadow var(--transition-base);
 }
@@ -1524,6 +1609,18 @@ body.is-scroll-locked {
   transition: visibility 0s linear var(--dur-base);
 }
 
+/* There is deliberately no will-change here. The panel's contents
+   were promoted for the length of the movement, on the reasoning that
+   they would then be rasterised once and merely revealed. They are
+   not: the open animation resizes a grid track, so the row and
+   everything below it are laid out again on every frame and the
+   contents are rastered again with them. A compositor layer cannot
+   skip that, and the texture it allocates is the full size of the
+   panel — with fast taps, on several panels at once. The cost of the
+   movement is the paint, and that is addressed where it is actually
+   spent: the photographs now carry srcset, so a phone decodes a file
+   the size of the box instead of a 1672 px one. */
+
 .svc-row__panel-inner {
   --svc-fig-h: clamp(158px, 44vw, 196px);
   display: grid;
@@ -1592,7 +1689,7 @@ body.is-scroll-locked {
 
 /* --- Optional explanation.
 
-   Some visitors will not know what Battery Storage or a Virtual
+   Some visitors will not know what an Energy Storage System or a Virtual
    Power Plant is, and the commercial description is not the place
    to teach them. So each service carries a small amber prompt that
    opens one plain paragraph and one external reference, inline, in
@@ -3550,6 +3647,44 @@ body.is-scroll-locked {
   }
 }
 
+/* A project photographed more than once says so, and does nothing
+   else: the card holds its cover still. The plate borrows the zoom
+   affordance's language and sits opposite the caption, so the mark
+   reads as part of the frame rather than a badge dropped on the
+   photograph. No blur here — it would cost a sampled layer on a card
+   that is already carrying one. */
+.pj-item__count {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 8px;
+  border: 1px solid rgba(245, 241, 232, calc(0.13 + 0.17 * var(--pj-on)));
+  background: rgba(12, 15, 20, 0.52);
+  color: var(--color-cream);
+  font-family: var(--font-heading);
+  font-size: 11.5px;
+  font-weight: var(--fw-medium);
+  line-height: 1;
+  letter-spacing: 0.06em;
+  opacity: calc(0.66 + 0.34 * var(--pj-on));
+  transition: opacity var(--transition-base), border-color var(--transition-base);
+}
+
+.pj-item__count svg {
+  width: 13px;
+  height: 13px;
+  opacity: 0.85;
+}
+
+/* Keeps a two-line title clear of the mark */
+.pj-item--series .pj-item__info {
+  padding-right: 74px;
+}
+
 /* The essentials are on the photograph at rest, not on hover */
 .pj-item__info {
   position: absolute;
@@ -4051,6 +4186,20 @@ a.contact__fact:focus-visible .contact__fact-value {
   margin-left: 3px;
 }
 
+/* The position is required only when the visitor is looking to join
+   PB4. With scripting on, the field is only ever on screen in that
+   case, so the mark is always true. Without it the field cannot
+   appear and disappear, so it is always there — and the mark would be
+   promising something the handler does not ask for. It is shown with
+   the field's one state that makes it true. */
+.contact__req--conditional {
+  display: none;
+}
+
+.js .contact__req--conditional {
+  display: inline;
+}
+
 .contact__form input,
 .contact__form select,
 .contact__form textarea {
@@ -4187,6 +4336,265 @@ a.contact__fact:focus-visible .contact__fact-value {
   flex-shrink: 0;
   border-radius: 50%;
   background: var(--color-alert);
+}
+
+/* =============================================================
+   "Join PB4" brings one more question with it.
+
+   Two resting states and one movement between them. At rest, hidden,
+   the field is out of the form's grid altogether — a row collapsed to
+   zero height would still take its gap with it, and the purpose and
+   the message would sit twice as far apart as every other pair of
+   fields. In movement it is back in the grid, its row growing from 0fr
+   to 1fr, so the question arrives with the form rather than snapping
+   it open. js/script.js is what sequences the two, and it is also what
+   puts the field back out of the grid once it has finished leaving.
+
+   With JavaScript off none of this applies: the field is simply always
+   there, and contact-handler.php asks for it only when it does.
+   ============================================================= */
+.contact__conditional {
+  display: grid;
+  grid-template-rows: 1fr;
+}
+
+.contact__conditional-clip {
+  overflow: hidden;
+  min-height: 0;
+}
+
+.js .contact__conditional {
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition: grid-template-rows 300ms var(--ease-out-soft), opacity 190ms var(--ease-inout);
+}
+
+.js .contact__conditional.is-shown {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
+/* Out of the grid entirely once it has finished leaving, so it takes
+   its gap with it */
+.js .contact__conditional.is-collapsed {
+  display: none;
+}
+
+/* Keeps the hidden question out of the tab order */
+.js .contact__conditional:not(.is-shown) .contact__conditional-clip {
+  visibility: hidden;
+  transition: visibility 0s linear 300ms;
+}
+
+/* The clip is only needed while the field is on its way in or out.
+   Once it has settled, it has to stop clipping: an overflow box cuts
+   the open position list off at the field's own edge, and — less
+   obviously — the browser is free to scroll it, which it does when
+   the control inside takes focus, carrying the label out of sight.
+   js/script.js sets this class when the movement is over and removes
+   it before the next one begins. */
+.js .contact__conditional.is-settled .contact__conditional-clip {
+  overflow: visible;
+}
+
+/* --- The position list.
+
+   A list of five short answers, which the browser's own select draws
+   in a control the page has no say over. Here it is drawn by the page
+   instead: closed, it is the same control as the one above it to the
+   pixel — same height, border, type and amber chevron; open, it is the
+   same dark panel, hairline and amber mark the rest of the site uses.
+
+   The native select stays in the form. It is what is submitted and
+   what is validated; js/script.js only draws over it and keeps the two
+   in step, which is why the field still works where scripting does
+   not. --- */
+.contact__select {
+  position: relative;
+  min-width: 0;
+}
+
+.contact__select.is-enhanced > select {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  border: 0;
+  min-height: 0;
+  opacity: 0;
+  pointer-events: none;
+  clip-path: inset(50%);
+}
+
+.contact__select-btn {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-width: 0;
+  min-height: 50px;
+  background: rgba(7, 10, 16, 0.5);
+  border: 1px solid rgba(245, 241, 232, 0.19);
+  border-radius: var(--radius-sm);
+  padding: 13px 15px;
+  color: var(--color-text);
+  font-family: var(--font-body);
+  font-size: 15.5px;
+  line-height: 1.5;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color var(--transition-fast), background var(--transition-fast),
+    box-shadow var(--transition-fast);
+}
+
+.contact__select-value {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.contact__select-btn[data-empty='true'] .contact__select-value {
+  color: rgba(245, 241, 232, 0.5);
+}
+
+.contact__select-chev {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  color: var(--color-amber);
+  transition: transform var(--dur-base) var(--ease-out-soft);
+}
+
+.contact__select-btn:hover {
+  border-color: rgba(245, 241, 232, 0.28);
+}
+
+.contact__select-btn[aria-expanded='true'] {
+  border-color: var(--color-amber);
+  background: rgba(7, 10, 16, 0.66);
+  box-shadow: 0 0 0 3px rgba(232, 163, 61, 0.16);
+}
+
+.contact__select-btn[aria-expanded='true'] .contact__select-chev {
+  transform: rotate(180deg);
+}
+
+.contact__select-btn[aria-invalid='true'] {
+  border-color: var(--color-alert);
+  box-shadow: 0 0 0 3px rgba(226, 112, 92, 0.14);
+}
+
+.contact__select-list {
+  position: absolute;
+  z-index: 6;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  max-height: 272px;
+  overflow-y: auto;
+  padding: 6px;
+  background: rgba(13, 17, 24, 0.97);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(245, 241, 232, 0.16);
+  border-radius: var(--radius-sm);
+  box-shadow: 0 26px 56px rgba(0, 0, 0, 0.56);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-4px);
+  transition: opacity 160ms var(--ease-inout), transform 200ms var(--ease-out-soft),
+    visibility 0s linear 160ms;
+}
+
+.contact__select.is-open .contact__select-list {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition-delay: 0s;
+}
+
+.contact__select-option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 10px 12px;
+  background: none;
+  border: 0;
+  border-radius: 3px;
+  color: rgba(245, 241, 232, 0.86);
+  font-family: var(--font-body);
+  font-size: 14.5px;
+  line-height: 1.4;
+  text-align: left;
+  cursor: pointer;
+  transition: background var(--transition-fast), color var(--transition-fast);
+}
+
+.contact__select-option::before {
+  content: '';
+  width: 5px;
+  height: 5px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--color-amber);
+  opacity: 0;
+  transition: opacity var(--transition-fast);
+}
+
+.contact__select-option:hover,
+.contact__select-option.is-active {
+  background: rgba(245, 241, 232, 0.06);
+  color: var(--color-cream);
+}
+
+.contact__select-option[aria-selected='true'] {
+  color: var(--color-amber);
+}
+
+.contact__select-option[aria-selected='true']::before {
+  opacity: 1;
+}
+
+/* The same width concessions the native control makes on a narrow
+   screen, so the two stay identical at every breakpoint. */
+@media (max-width: 560px) {
+  .contact__select-btn {
+    font-size: 14.5px;
+    padding-right: 12px;
+  }
+}
+
+@media (max-width: 400px) {
+  .contact__select-btn {
+    font-size: 13.5px;
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+}
+
+@media (hover: none) and (pointer: coarse) {
+  .contact__select-btn {
+    font-size: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  .js .contact__conditional,
+  .contact__select-chev,
+  .contact__select-list,
+  .contact__select-option,
+  .contact__select-option::before {
+    transition: none;
+  }
+
+  .contact__select-list {
+    transform: none;
+  }
 }
 
 .contact__submit {
@@ -4842,6 +5250,18 @@ body.has-overlay .ig-float,
   font-size: 14.5px;
   line-height: 1.68;
   color: var(--text-tertiary);
+}
+
+/* Only shown while a project with more than one photograph is open:
+   where the visitor is inside that job, as opposed to the counter
+   below, which is their place in the gallery as a whole. */
+.lb__seq {
+  margin-top: 12px;
+  font-size: 11.5px;
+  font-weight: var(--fw-medium);
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  color: var(--color-amber);
 }
 
 .lb__controls {

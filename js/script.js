@@ -299,6 +299,31 @@
      The panel height is handled entirely in CSS (0fr -> 1fr),
      so nothing here measures or caps a height and the content
      can never be clipped.
+
+     The movement itself was the one part of this section that did
+     not hold up on a phone, and it took two passes to understand
+     why. The row's backdrop-filter went first: it had to re-sample
+     everything behind a box whose geometry was changing. That was
+     a real cost, but it was not the whole of it, and the panel
+     contents were then promoted with will-change for the length of
+     the animation to make up the difference.
+
+     The promotion was the wrong instrument. This animation changes
+     layout on every frame, so the contents have to be rasterised
+     again each time whether they sit on their own compositor layer
+     or not; all the layer added was a full-size texture per moving
+     panel. Measured on a 375 px viewport, a burst of fast taps had
+     all five panels promoted at once. It is gone, with the timers
+     and the class that drove it: there is no longer any animation
+     state to leave behind.
+
+     What the frames were really spending went to the photograph.
+     Each figure is drawn at 271-722 CSS px wide on a phone, and
+     each was decoding a 1672x941 file to fill it — 30 MB of
+     bitmap across the five figures, resampled into a window that
+     was growing a few pixels at a time. The images now carry
+     srcset and sizes, so a phone fetches and decodes a file that
+     matches the box.
   --------------------------------------------------------- */
   var svcHeads = Array.prototype.slice.call(document.querySelectorAll('.svc-row__head[aria-controls]'));
 
@@ -319,10 +344,18 @@
         var willOpen = !row.classList.contains('is-open');
 
         /* Collapse whatever else is open, so the active service always
-           keeps the visual weight of the section. */
+           keeps the visual weight of the section.
+
+           Only a row that is actually open is written to. The earlier
+           version put all five rows through the same state change on
+           every click, including the four that were not moving; under
+           fast repeated taps that left the whole section marked as
+           animating at once. A click now touches the row the visitor
+           pressed and, at most, the one that was open. */
         svcHeads.forEach(function (other) {
           var otherRow = other.closest('.svc-row');
           if (!otherRow || otherRow === row) return;
+          if (!otherRow.classList.contains('is-open')) return;
           otherRow.classList.remove('is-open');
           other.setAttribute('aria-expanded', 'false');
           closeLearn(otherRow);
@@ -427,9 +460,10 @@
 
   if (interestField) {
     var ALLOWED_INTERESTS = [
+      'solar_installation',
       'solar_maintenance',
+      'energy_storage',
       'electrical',
-      'battery_storage',
       'construction',
       'partner_programs'
     ];
@@ -469,15 +503,48 @@
     var lbNext = document.getElementById('lbNext');
     var lbStage = lightbox.querySelector('.lb__stage');
 
-    var lbItems = projectLinks.map(function (link) {
+    var lbSeq = document.getElementById('lbSeq');
+
+    /* A project may have been photographed more than once. The card
+       still shows one cover; the viewer is what holds the series. Each
+       extra photograph is declared on the card as a [data-frame] and
+       lands here directly after its cover, so prev/next walks the job
+       in the order it was approved and then carries on to the next
+       project. lbStart remembers where each card begins, which is
+       where a click on it opens. */
+    var lbItems = [];
+    var lbStart = [];
+
+    projectLinks.forEach(function (link) {
       var img = link.querySelector('img');
-      return {
+      var category = link.getAttribute('data-category') || '';
+      var title = link.getAttribute('data-title') || '';
+      var frames = Array.prototype.slice.call(link.querySelectorAll('[data-frame]'));
+      var total = frames.length + 1;
+
+      lbStart.push(lbItems.length);
+
+      lbItems.push({
         src: link.getAttribute('href') || (img && img.src),
         alt: (img && img.getAttribute('alt')) || '',
-        category: link.getAttribute('data-category') || '',
-        title: link.getAttribute('data-title') || '',
-        note: link.getAttribute('data-note') || ''
-      };
+        category: category,
+        title: title,
+        note: link.getAttribute('data-note') || '',
+        seq: total > 1 ? 1 : 0,
+        seqTotal: total
+      });
+
+      frames.forEach(function (frame, i) {
+        lbItems.push({
+          src: frame.getAttribute('data-src') || '',
+          alt: frame.getAttribute('data-alt') || '',
+          category: category,
+          title: title,
+          note: frame.getAttribute('data-note') || '',
+          seq: i + 2,
+          seqTotal: total
+        });
+      });
     });
 
     var lbIndex = 0;
@@ -509,8 +576,16 @@
         lbNote.textContent = item.note;
         lbNote.hidden = !item.note;
       }
+      if (lbSeq) {
+        lbSeq.textContent = item.seq ? 'Photo ' + item.seq + ' of ' + item.seqTotal + ' in this project' : '';
+        lbSeq.hidden = !item.seq;
+      }
       if (lbIndexEl) lbIndexEl.textContent = String(index + 1);
-      if (lbLive) lbLive.textContent = item.title + ', ' + (index + 1) + ' of ' + lbItems.length;
+      if (lbLive) {
+        lbLive.textContent = item.title
+          + (item.seq ? ', photo ' + item.seq + ' of ' + item.seqTotal : '')
+          + ', ' + (index + 1) + ' of ' + lbItems.length;
+      }
       lightbox.classList.remove('is-swapping');
     }
 
@@ -594,7 +669,7 @@
         /* Let modified clicks keep opening the photograph directly */
         if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
         e.preventDefault();
-        lbOpen(index, link);
+        lbOpen(lbStart[index], link);
       });
     });
 
@@ -898,8 +973,8 @@
      The browser's own validation is turned off (novalidate) so the
      messages read in PB4's voice and sit next to the field they
      belong to. This layer is a courtesy only: contact-handler.php
-     validates the same four fields again, independently, and is the
-     only thing that decides whether an inquiry was accepted.
+     validates every one of the same fields again, independently, and
+     is the only thing that decides whether an inquiry was accepted.
 
      What the visitor is told is kept strictly to what is known: the
      success message confirms the server accepted the inquiry, not
@@ -914,14 +989,53 @@
     var submitText = submitBtn && submitBtn.querySelector('.contact__submit-text');
     var sending = false;
 
-    /* The one source of truth for the profiles the form offers. The
-       values are stable internal identifiers, not the labels on screen,
-       and they are mirrored on the server, which refuses anything
-       outside its own list. */
-    var allowedProfiles = Array.prototype.map.call(
-      form.querySelectorAll('#profile option'),
-      function (opt) { return opt.value; }
-    ).filter(function (value) { return value !== ''; });
+    /* The one source of truth for the answers the form offers, read
+       from the markup itself. The values are stable internal
+       identifiers, not the labels on screen, and they are mirrored on
+       the server, which refuses anything outside its own list. */
+    function optionValues(selector) {
+      return Array.prototype.map.call(
+        form.querySelectorAll(selector + ' option'),
+        function (opt) { return opt.value; }
+      ).filter(function (value) { return value !== ''; });
+    }
+
+    var allowedPurposes = optionValues('#purpose');
+    var allowedPositions = optionValues('#position');
+
+    var purposeField = form.elements.purpose;
+    var positionField = form.elements.position;
+    var positionWrap = document.getElementById('positionField');
+    var messageLabel = document.getElementById('messageLabel');
+
+    function currentPurpose() {
+      return (purposeField && purposeField.value) || '';
+    }
+
+    /* The position question belongs to one answer only */
+    function joinSelected() {
+      return currentPurpose() === 'join';
+    }
+
+    /* The form asks the same four things of everyone; what changes with
+       the purpose is what the message field is asking for. A candidate
+       is never asked to describe a project, and nobody describing a
+       project is asked about a position. */
+    var MESSAGE_LABEL = {
+      join: 'Tell us about yourself',
+      project: 'Tell us about your project',
+      partnership: 'Tell us about the partnership'
+    };
+
+    var MESSAGE_EMPTY = {
+      join: 'Please tell us a little about yourself.',
+      project: 'Please tell us a little about your project.',
+      partnership: 'Please tell us a little about the partnership you have in mind.'
+    };
+
+    var MESSAGE_SHORT = {
+      join: 'A sentence or two about your experience helps us answer properly.'
+    };
 
     var rules = {
       name: function (value) {
@@ -937,18 +1051,36 @@
         }
         return '';
       },
-      profile: function (value) {
-        if (!value) return 'Please tell us how you are reaching out.';
-        if (allowedProfiles.indexOf(value) === -1) return 'Please choose one of the listed profiles.';
+      purpose: function (value) {
+        if (!value) return 'Please tell us what you are looking to do.';
+        if (allowedPurposes.indexOf(value) === -1) return 'Please choose one of the listed options.';
+        return '';
+      },
+      position: function (value) {
+        /* Not asked for, and never a reason to stop a submission, unless
+           the visitor is looking to join PB4 */
+        if (!joinSelected()) return '';
+        if (!value) return 'Please choose the position you are interested in.';
+        if (allowedPositions.indexOf(value) === -1) return 'Please choose one of the listed positions.';
         return '';
       },
       message: function (value) {
-        if (!value) return 'Please tell us a little about your project.';
-        if (value.length < 10) return 'A sentence or two about the work helps us answer properly.';
+        var purpose = currentPurpose();
+        if (!value) return MESSAGE_EMPTY[purpose] || 'Please tell us a little about your project.';
+        if (value.length < 10) {
+          return MESSAGE_SHORT[purpose] || 'A sentence or two about the work helps us answer properly.';
+        }
         if (value.length > 2000) return 'Please keep your message under 2,000 characters.';
         return '';
       }
     };
+
+    /* The fields the form is asking for right now */
+    function activeNames() {
+      return Object.keys(rules).filter(function (name) {
+        return name !== 'position' || joinSelected();
+      });
+    }
 
     function fieldOf(name) { return form.elements[name]; }
 
@@ -964,6 +1096,19 @@
         field.setAttribute('aria-invalid', 'true');
       } else {
         field.removeAttribute('aria-invalid');
+      }
+
+      /* Where the page draws the control itself, the native select is
+         off screen: the state has to reach what the visitor sees. */
+      var custom = field.closest && field.closest('.contact__select.is-enhanced');
+      var trigger = custom && custom.querySelector('.contact__select-btn');
+
+      if (trigger) {
+        if (message) {
+          trigger.setAttribute('aria-invalid', 'true');
+        } else {
+          trigger.removeAttribute('aria-invalid');
+        }
       }
     }
 
@@ -1010,11 +1155,337 @@
       });
     });
 
+    /* ---------------------------------------------------------
+       The position list, drawn by the page.
+
+       The native select stays the form control: it holds the value,
+       it is what gets submitted and it is what the rules above
+       validate. This only draws over it and keeps the two in step,
+       which is why the field still works with scripting off — there
+       the browser's own control is simply left in place.
+
+       Focus never leaves the trigger. The active option is announced
+       through aria-activedescendant, which is what a select-only
+       listbox is expected to do, and a click, Enter or Space commits
+       it.
+    --------------------------------------------------------- */
+    function enhanceSelect(wrap) {
+      var native = wrap && wrap.querySelector('select');
+
+      if (!native || !native.id || wrap.classList.contains('is-enhanced')) return null;
+
+      var choices = Array.prototype.filter.call(native.options, function (opt) {
+        return opt.value !== '';
+      });
+
+      if (!choices.length) return null;
+
+      var blank = Array.prototype.filter.call(native.options, function (opt) {
+        return opt.value === '';
+      })[0];
+      var placeholder = blank ? blank.textContent : 'Select an option';
+
+      var label = document.querySelector('label[for="' + native.id + '"]');
+      var trigger = document.createElement('button');
+      var list = document.createElement('div');
+      var valueText = document.createElement('span');
+      var active = -1;
+      var typed = '';
+      var typedAt = 0;
+
+      trigger.type = 'button';
+      trigger.className = 'contact__select-btn';
+      trigger.id = native.id + 'Trigger';
+      trigger.setAttribute('aria-haspopup', 'listbox');
+      trigger.setAttribute('aria-expanded', 'false');
+      trigger.setAttribute('aria-controls', native.id + 'List');
+      if (label && label.id) trigger.setAttribute('aria-labelledby', label.id);
+      if (native.getAttribute('aria-describedby')) {
+        trigger.setAttribute('aria-describedby', native.getAttribute('aria-describedby'));
+      }
+
+      valueText.className = 'contact__select-value';
+      trigger.appendChild(valueText);
+      trigger.insertAdjacentHTML('beforeend',
+        '<svg class="contact__select-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" ' +
+        'stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6" stroke-linecap="round" ' +
+        'stroke-linejoin="round" /></svg>');
+
+      list.className = 'contact__select-list';
+      list.id = native.id + 'List';
+      list.setAttribute('role', 'listbox');
+      if (label && label.id) list.setAttribute('aria-labelledby', label.id);
+
+      var items = choices.map(function (opt, index) {
+        var item = document.createElement('div');
+        item.className = 'contact__select-option';
+        item.id = native.id + 'Option' + index;
+        item.setAttribute('role', 'option');
+        item.setAttribute('aria-selected', 'false');
+        item.setAttribute('data-value', opt.value);
+        item.textContent = opt.textContent;
+        list.appendChild(item);
+        return item;
+      });
+
+      wrap.appendChild(trigger);
+      wrap.appendChild(list);
+      wrap.classList.add('is-enhanced');
+      /* The label now points at the control the visitor can actually use */
+      if (label) label.setAttribute('for', trigger.id);
+      native.setAttribute('tabindex', '-1');
+
+      function paint() {
+        var value = native.value;
+        var chosen = null;
+
+        items.forEach(function (item) {
+          var on = item.getAttribute('data-value') === value && value !== '';
+          item.setAttribute('aria-selected', on ? 'true' : 'false');
+          if (on) chosen = item;
+        });
+
+        valueText.textContent = chosen ? chosen.textContent : placeholder;
+        trigger.setAttribute('data-empty', chosen ? 'false' : 'true');
+      }
+
+      function setActive(index) {
+        if (!items.length) return;
+        active = Math.max(0, Math.min(items.length - 1, index));
+        items.forEach(function (item, i) { item.classList.toggle('is-active', i === active); });
+        trigger.setAttribute('aria-activedescendant', items[active].id);
+        if (items[active].scrollIntoView) items[active].scrollIntoView({ block: 'nearest' });
+      }
+
+      function isOpen() { return wrap.classList.contains('is-open'); }
+
+      function open() {
+        if (isOpen()) return;
+        wrap.classList.add('is-open');
+        trigger.setAttribute('aria-expanded', 'true');
+        var current = items.map(function (item) { return item.getAttribute('data-value'); })
+          .indexOf(native.value);
+        setActive(current === -1 ? 0 : current);
+      }
+
+      function close() {
+        if (!isOpen()) return;
+        wrap.classList.remove('is-open');
+        trigger.setAttribute('aria-expanded', 'false');
+        trigger.removeAttribute('aria-activedescendant');
+        items.forEach(function (item) { item.classList.remove('is-active'); });
+        active = -1;
+      }
+
+      function commit(index) {
+        var item = items[index];
+        if (!item) return;
+        native.value = item.getAttribute('data-value');
+        paint();
+        close();
+        trigger.focus();
+        /* The rules above listen on the native control, not on this one */
+        native.dispatchEvent(new Event('change', { bubbles: true }));
+      }
+
+      trigger.addEventListener('click', function () {
+        if (isOpen()) close(); else open();
+      });
+
+      trigger.addEventListener('keydown', function (e) {
+        var key = e.key;
+
+        if (key === 'Escape') {
+          if (isOpen()) { e.preventDefault(); close(); }
+          return;
+        }
+
+        if (key === 'ArrowDown' || key === 'ArrowUp') {
+          e.preventDefault();
+          if (!isOpen()) { open(); return; }
+          setActive(active + (key === 'ArrowDown' ? 1 : -1));
+          return;
+        }
+
+        if (key === 'Home' || key === 'End') {
+          if (!isOpen()) return;
+          e.preventDefault();
+          setActive(key === 'Home' ? 0 : items.length - 1);
+          return;
+        }
+
+        if (key === 'Enter' || key === ' ' || key === 'Spacebar') {
+          e.preventDefault();
+          if (!isOpen()) { open(); return; }
+          commit(active);
+          return;
+        }
+
+        if (key === 'Tab') {
+          close();
+          return;
+        }
+
+        /* Typing the first letters of an answer jumps to it, the way a
+           native select does */
+        if (key && key.length === 1 && /\S/.test(key)) {
+          var now = Date.now();
+          typed = (now - typedAt < 900) ? typed + key.toLowerCase() : key.toLowerCase();
+          typedAt = now;
+
+          for (var i = 0; i < items.length; i++) {
+            if (items[i].textContent.toLowerCase().indexOf(typed) === 0) {
+              if (!isOpen()) open();
+              setActive(i);
+              break;
+            }
+          }
+        }
+      });
+
+      items.forEach(function (item, index) {
+        item.addEventListener('click', function () { commit(index); });
+        item.addEventListener('mousemove', function () { setActive(index); });
+      });
+
+      document.addEventListener('click', function (e) {
+        if (isOpen() && !wrap.contains(e.target)) close();
+      });
+
+      document.addEventListener('focusin', function (e) {
+        if (isOpen() && !wrap.contains(e.target)) close();
+      });
+
+      paint();
+
+      return { paint: paint, close: close, trigger: trigger };
+    }
+
+    var positionSelect = positionField && positionField.closest
+      ? enhanceSelect(positionField.closest('[data-select]'))
+      : null;
+
+    /* ---------------------------------------------------------
+       One answer governs the rest of the form: it decides whether the
+       position question is asked at all, and what the message field is
+       asking the visitor to describe.
+    --------------------------------------------------------- */
+    var positionClip = positionWrap && positionWrap.querySelector('.contact__conditional-clip');
+    var settleTimer = null;
+
+    var CONDITIONAL_MS = 340;
+    var primed = false;
+
+    /* What happens at the two ends of the movement.
+
+       Arriving: once the field has stopped growing, the clip has to
+       stop clipping — an overflow box cuts the open position list off
+       at the field's edge and, less obviously, the browser is free to
+       scroll it, which it does when the control inside takes focus,
+       carrying the label out of sight.
+
+       Leaving: once it has finished collapsing, the field comes out of
+       the form's grid, so the gap the grid reserves for it goes too. */
+    function settleConditional(shown, now) {
+      window.clearTimeout(settleTimer);
+
+      if (!positionWrap) return;
+
+      if (shown) {
+        settleTimer = window.setTimeout(function () {
+          positionWrap.classList.add('is-settled');
+          if (positionClip) positionClip.scrollTop = 0;
+        }, CONDITIONAL_MS);
+        return;
+      }
+
+      positionWrap.classList.remove('is-settled');
+      if (positionClip) positionClip.scrollTop = 0;
+
+      if (now) {
+        positionWrap.classList.add('is-collapsed');
+        return;
+      }
+
+      settleTimer = window.setTimeout(function () {
+        positionWrap.classList.add('is-collapsed');
+      }, CONDITIONAL_MS);
+    }
+
+    function syncPurpose() {
+      var join = joinSelected();
+
+      if (positionWrap) {
+        if (join) {
+          /* Back into the grid first: a row cannot grow from display
+             none, so the collapsed state has to be gone, and read back,
+             before the class that starts the movement is added. */
+          positionWrap.classList.remove('is-collapsed');
+          void positionWrap.offsetHeight;
+          positionWrap.classList.add('is-shown');
+          settleConditional(true);
+        } else {
+          positionWrap.classList.remove('is-shown');
+          /* On the first pass there is nothing to animate away from:
+             the form has only just been read. */
+          settleConditional(false, !primed);
+        }
+      }
+
+      primed = true;
+
+      if (positionField) {
+        positionField.required = join;
+
+        /* A position chosen and then abandoned must not travel with an
+           inquiry that is no longer about joining PB4 */
+        if (!join && positionField.value !== '') {
+          positionField.value = '';
+          if (positionSelect) positionSelect.paint();
+        }
+
+        if (!join) {
+          setFieldError('position', '');
+          if (positionSelect) positionSelect.close();
+        }
+      }
+
+      if (messageLabel && messageLabel.firstChild) {
+        messageLabel.firstChild.nodeValue = MESSAGE_LABEL[currentPurpose()] || 'Message';
+      }
+    }
+
+    if (purposeField) purposeField.addEventListener('change', syncPurpose);
+    syncPurpose();
+
+    /* ---------------------------------------------------------
+       A CTA elsewhere on the page can answer the first question for
+       the visitor — About's "Come join our team" is the one that does.
+       It only ever sets an answer the form itself offers, and then lets
+       the ordinary change handling above open the position question.
+    --------------------------------------------------------- */
+    if (purposeField) {
+      Array.prototype.forEach.call(
+        document.querySelectorAll('[data-contact-purpose]'),
+        function (link) {
+          var value = link.getAttribute('data-contact-purpose') || '';
+          if (allowedPurposes.indexOf(value) === -1) return;
+
+          link.addEventListener('click', function () {
+            if (purposeField.value === value) return;
+            purposeField.value = value;
+            purposeField.dispatchEvent(new Event('change', { bubbles: true }));
+            setFieldError('purpose', '');
+          });
+        }
+      );
+    }
+
     form.addEventListener('submit', function (e) {
       e.preventDefault();
       if (sending) return;
 
-      var names = Object.keys(rules);
+      var names = activeNames();
       var invalid = names.filter(function (name) { return !validateField(name); });
 
       if (invalid.length) {
@@ -1051,6 +1522,9 @@
                that has just been sent, and to nothing after it. */
             if (interestField) interestField.value = '';
             Object.keys(rules).forEach(function (name) { setFieldError(name, ''); });
+            /* reset() puts the purpose back to no answer, so the position
+               question and the message label have to follow it back. */
+            syncPurpose();
             return;
           }
 

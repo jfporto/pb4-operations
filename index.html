@@ -5,9 +5,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#12151B">
-  <title>PB4 Operations | Electrical, Battery Storage &amp; Construction Installation Partner</title>
-  <meta name="description"
-    content="PB4 Operations is an installation and operations partner for electrical, battery storage, and construction projects across Texas, Illinois, and Florida. Texas Licensed Electrical Contractor, TECL #41882.">
+  <title>PB4 Operations | Solar System Installation, Electrical &amp; Energy Storage</title>
+  <meta name="description" content="PB4 Operations provides solar system installation, electrical and energy storage services. Explore career opportunities and join our team.">
   <link rel="canonical" href="https://pb4operations.com/">
 
   <!-- Favicons generated from the PB4 wordmark -->
@@ -21,17 +20,15 @@
   <meta property="og:site_name" content="PB4 Operations">
   <meta property="og:locale" content="en_US">
   <meta property="og:url" content="https://pb4operations.com/">
-  <meta property="og:title" content="PB4 Operations | Installation &amp; Operations Partner">
-  <meta property="og:description"
-    content="Professional installation and coordinated execution across electrical, energy storage, and construction projects in Texas, Illinois, and Florida.">
+  <meta property="og:title" content="PB4 Operations | Solar System Installation, Electrical &amp; Energy Storage">
+  <meta property="og:description" content="PB4 Operations provides solar system installation, electrical and energy storage services. Explore career opportunities and join our team.">
   <meta property="og:image" content="https://pb4operations.com/images/social/og-pb4-operations.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="PB4 Operations — installation and operations partner">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="PB4 Operations | Installation &amp; Operations Partner">
-  <meta name="twitter:description"
-    content="Professional installation and coordinated execution across electrical, energy storage, and construction projects in Texas, Illinois, and Florida.">
+  <meta name="twitter:title" content="PB4 Operations | Solar System Installation, Electrical &amp; Energy Storage">
+  <meta name="twitter:description" content="PB4 Operations provides solar system installation, electrical and energy storage services. Explore career opportunities and join our team.">
   <meta name="twitter:image" content="https://pb4operations.com/images/social/og-pb4-operations.jpg">
 
   <!-- Google Fonts: Urbanist (headings) + IBM Plex Sans (body) — Light/Regular/Medium/SemiBold -->
@@ -47,7 +44,7 @@
        index.html is sent with max-age=0, must-revalidate, so the new HTML
        arrives immediately and points at a URL the cache has never seen.
        Bump this token on every CSS change that must not wait. -->
-  <link rel="stylesheet" href="css/style.css?v=20261205">
+  <link rel="stylesheet" href="css/style.css?v=20261205d">
 
   <!-- Hero photograph is the LCP element -->
   <link rel="preload" as="image" href="images/hero/hero-photo.webp" fetchpriority="high">
@@ -64,7 +61,7 @@
     "@id": "https://pb4operations.com/#organization",
     "name": "PB4 Operations",
     "legalName": "PB4 Operations LLC",
-    "description": "Installation and operations partner for electrical, battery storage, and construction projects, serving homes, businesses, and installation partners.",
+    "description": "Installation and operations partner for solar system installation, electrical, energy storage and construction projects, serving homes, businesses, and installation partners.",
     "url": "https://pb4operations.com/",
     "logo": "https://pb4operations.com/images/logo/pb4-logo.svg",
     "image": "https://pb4operations.com/images/social/og-pb4-operations.jpg",
@@ -217,6 +214,24 @@
           <p class="about__body" data-reveal="up-sm" style="--reveal-delay: 700ms">Different projects call for
             different approaches. What remains constant is our commitment to working as one team, maintaining clear
             communication and delivering work aligned with the goals we share.</p>
+
+          <!-- Joining PB4. A compact aside inside the About panel, not a
+               section of its own: the same amber register the panel already
+               carries, the hairline above it for the break, and a CTA that
+               opens the inquiry form with "Join PB4" already chosen and the
+               position list on screen (js/script.js). -->
+          <div class="about__join" data-reveal="up-sm" style="--reveal-delay: 760ms">
+            <span class="about__join-rule" aria-hidden="true"></span>
+            <h3 class="about__join-title">Build Your Future <span class="about__join-accent">with PB4.</span></h3>
+            <p class="about__join-text">We&rsquo;re looking for dedicated professionals who value quality, teamwork,
+              and operational excellence. Bring your skills and grow with PB4 Operations.</p>
+            <a class="btn btn--primary btn--small about__join-cta" href="#contact" data-contact-purpose="join">
+              <span>Come join our team</span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M4 12h15M13 6l6 6-6 6" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </a>
+          </div>
         </div>
       </div>
     </div>
@@ -241,19 +256,97 @@
             </span>
           </h2>
         </div>
-        <p class="svc__intro" data-reveal="up-sm" style="--reveal-delay: 340ms">From electrical work and energy storage
-          installations to solar system maintenance and construction, we bring coordinated teams and professional
-          execution to every project. Our approach adapts to the requirements of our partners while maintaining a
-          consistent commitment to quality.</p>
+        <p class="svc__intro" data-reveal="up-sm" style="--reveal-delay: 340ms">From solar system installation and
+          maintenance to energy storage systems, electrical work and construction, we bring coordinated teams and
+          professional execution to every project. Our approach adapts to the requirements of our partners while
+          maintaining a consistent commitment to quality.</p>
       </header>
 
-      <!-- Group 1: Core Services -->
+      <!-- Group 1: Core Services. Solar installation leads, the
+           maintenance of an existing system follows it, and energy
+           storage closes the group.
+           Every service starts collapsed: nothing is pre-selected for the
+           visitor. Without JavaScript the panels stay readable. -->
       <div class="svc-group" data-reveal="fade" style="--reveal-delay: 120ms">
         <h3 class="svc-group__label">Core Services</h3>
 
         <div class="svc-stack">
-          <!-- Solar System Maintenance -->
           <article class="svc-row" data-reveal="up-sm" style="--reveal-delay: 60ms">
+            <h4 class="svc-row__heading">
+              <button type="button" class="svc-row__head" id="svc-head-solar-install" aria-expanded="false"
+                aria-controls="svc-panel-solar-install">
+                <span class="svc-row__icon" aria-hidden="true">
+                  <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M8 28 14 8h20l6 20H8Z" stroke="currentColor" stroke-width="2"
+                      stroke-linejoin="round" />
+                    <path d="M11 21h26M21 8l-2 20M27 8l2 20" stroke="currentColor" stroke-width="2"
+                      stroke-linecap="round" />
+                    <path d="M24 28v10M16 40h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+                  </svg>
+                </span>
+                <span class="svc-row__titles">
+                  <span class="svc-row__name">Solar System Installation</span>
+                  <span class="svc-row__benefit">Professional execution of solar energy installations.</span>
+                </span>
+                <span class="svc-row__marker" aria-hidden="true"></span>
+              </button>
+            </h4>
+            <div class="svc-row__panel" id="svc-panel-solar-install" role="region"
+              aria-labelledby="svc-head-solar-install">
+              <div class="svc-row__panel-clip">
+                <div class="svc-row__panel-inner">
+                  <figure class="svc-figure">
+                    <img src="images/services/solar-installation.webp"
+                      srcset="images/services/solar-installation-480.webp 480w, images/services/solar-installation-900.webp 900w, images/services/solar-installation.webp 1672w"
+                      sizes="(max-width: 859px) calc(100vw - 80px), 425px" width="1672" height="941"
+                      alt="Three PB4 Operations technicians installing solar panels across the roof of a two-storey home"
+                      loading="lazy" decoding="async">
+                  </figure>
+                  <div class="svc-row__body">
+                    <p>A successful solar installation requires more than equipment placement. It demands structured
+                      planning, technical precision, and coordinated execution throughout the installation process.
+                    </p>
+                    <p>PB4 Operations works alongside project partners to deliver professional solar system
+                      installations, adapting our field operations to each project&rsquo;s technical requirements while
+                      maintaining a consistent commitment to safety, quality, and reliable execution.</p>
+                    <div class="svc-learn">
+                      <button type="button" class="svc-learn__toggle" id="svc-learn-btn-solar-install"
+                        aria-expanded="false" aria-controls="svc-learn-solar-install">
+                        <svg class="svc-learn__mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"
+                          aria-hidden="true">
+                          <path d="M4 5.2A1.2 1.2 0 0 1 5.2 4H10a2.8 2.8 0 0 1 2 .9 2.8 2.8 0 0 1 2-.9h4.8A1.2 1.2 0 0 1 20 5.2v12a1.2 1.2 0 0 1-1.2 1.2H14a2 2 0 0 0-2 1.6 2 2 0 0 0-2-1.6H5.2A1.2 1.2 0 0 1 4 17.2Z" stroke-linejoin="round" />
+                          <path d="M12 5.8v14" />
+                        </svg>
+                        <span class="svc-learn__label">What makes a reliable solar installation?</span>
+                        <svg class="svc-learn__chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                          aria-hidden="true">
+                          <path d="m6 9 6 6 6-6" stroke-linecap="round" stroke-linejoin="round" />
+                        </svg>
+                      </button>
+                      <div class="svc-learn__panel" id="svc-learn-solar-install" role="region"
+                        aria-labelledby="svc-learn-btn-solar-install">
+                        <div class="svc-learn__clip">
+                          <div class="svc-learn__inner">
+                            <p class="svc-learn__text">
+                              Reliable solar installations depend on careful coordination between equipment, mounting
+                              systems, electrical infrastructure, and the specific conditions of each property.</p>
+                            <p class="svc-learn__text">
+                              Our approach emphasizes attention to detail, organized field execution, and alignment
+                              with project specifications, supporting our partners throughout the installation
+                              process.</p>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                    <a href="#contact" class="btn btn--primary btn--small"
+                      data-interest="solar_installation">Discuss Your Project</a>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <article class="svc-row" data-reveal="up-sm" style="--reveal-delay: 140ms">
             <h4 class="svc-row__heading">
               <button type="button" class="svc-row__head" id="svc-head-solar" aria-expanded="false"
                 aria-controls="svc-panel-solar">
@@ -279,7 +372,9 @@
               <div class="svc-row__panel-clip">
                 <div class="svc-row__panel-inner">
                   <figure class="svc-figure">
-                    <img src="images/services/solar-maintenance.webp" width="1672" height="941"
+                    <img src="images/services/solar-maintenance.webp"
+                      srcset="images/services/solar-maintenance-480.webp 480w, images/services/solar-maintenance-900.webp 900w, images/services/solar-maintenance.webp 1672w"
+                      sizes="(max-width: 859px) calc(100vw - 80px), 425px" width="1672" height="941"
                       alt="Technician inspecting a rooftop solar array with a thermal imaging camera" loading="lazy" decoding="async">
                   </figure>
                   <div class="svc-row__body">
@@ -333,8 +428,94 @@
             </div>
           </article>
 
-          <!-- Electrical -->
-          <article class="svc-row" data-reveal="up-sm" style="--reveal-delay: 140ms">
+          <article class="svc-row" data-reveal="up-sm" style="--reveal-delay: 220ms">
+            <h4 class="svc-row__heading">
+              <button type="button" class="svc-row__head" id="svc-head-storage" aria-expanded="false"
+                aria-controls="svc-panel-storage">
+                <span class="svc-row__icon" aria-hidden="true">
+                  <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <rect x="8" y="14" width="28" height="22" rx="2" stroke="currentColor" stroke-width="2" />
+                    <rect x="36" y="20" width="4" height="10" fill="currentColor" />
+                    <path d="M24 19v6M21 25h6" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+                  </svg>
+                </span>
+                <span class="svc-row__titles">
+                  <span class="svc-row__name">Energy Storage System Installation</span>
+                  <span class="svc-row__benefit">Professional installation of energy storage systems.</span>
+                </span>
+                <span class="svc-row__marker" aria-hidden="true"></span>
+              </button>
+            </h4>
+            <div class="svc-row__panel" id="svc-panel-storage" role="region" aria-labelledby="svc-head-storage">
+              <div class="svc-row__panel-clip">
+                <div class="svc-row__panel-inner">
+                  <figure class="svc-figure">
+                    <img src="images/services/battery-storage.webp"
+                      srcset="images/services/battery-storage-480.webp 480w, images/services/battery-storage-900.webp 900w, images/services/battery-storage.webp 1672w"
+                      sizes="(max-width: 859px) calc(100vw - 80px), 425px" width="1672" height="941"
+                      alt="Technician installing a wall-mounted home energy storage system" loading="lazy" decoding="async">
+                  </figure>
+                  <div class="svc-row__body">
+                    <p>Energy storage system installations require careful coordination between equipment, electrical
+                      infrastructure and project-specific requirements. PB4 Operations provides professional
+                      installation services aligned with the specifications and operational needs of our partners.</p>
+                    <p>Our focus is on dependable execution, adapting our work to the requirements of each system while
+                      maintaining attention to safety, quality and installation details.</p>
+                    <div class="svc-learn">
+                      <button type="button" class="svc-learn__toggle" id="svc-learn-btn-storage"
+                        aria-expanded="false" aria-controls="svc-learn-storage">
+                        <svg class="svc-learn__mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"
+                          aria-hidden="true">
+                          <path d="M4 5.2A1.2 1.2 0 0 1 5.2 4H10a2.8 2.8 0 0 1 2 .9 2.8 2.8 0 0 1 2-.9h4.8A1.2 1.2 0 0 1 20 5.2v12a1.2 1.2 0 0 1-1.2 1.2H14a2 2 0 0 0-2 1.6 2 2 0 0 0-2-1.6H5.2A1.2 1.2 0 0 1 4 17.2Z" stroke-linejoin="round" />
+                          <path d="M12 5.8v14" />
+                        </svg>
+                        <span class="svc-learn__label">How does an energy storage system work?</span>
+                        <svg class="svc-learn__chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                          aria-hidden="true">
+                          <path d="m6 9 6 6 6-6" stroke-linecap="round" stroke-linejoin="round" />
+                        </svg>
+                      </button>
+                      <div class="svc-learn__panel" id="svc-learn-storage" role="region"
+                        aria-labelledby="svc-learn-btn-storage">
+                        <div class="svc-learn__clip">
+                          <div class="svc-learn__inner">
+                            <p class="svc-learn__text">
+                              Energy storage systems store electricity for later use. Depending on their
+                              configuration, they can support backup power, energy management and renewable energy
+                              integration. Installation requirements vary according to the equipment and intended
+                              application.</p>
+                            <a class="svc-learn__source" href="https://www.eia.gov/energyexplained/electricity/energy-storage-for-electricity-generation.php"
+                              target="_blank" rel="noopener noreferrer">
+                              <span>For more details: U.S. Energy Information Administration</span>
+                              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
+                                aria-hidden="true">
+                                <path d="M8 16 16 8M9.5 8H16v6.5" stroke-linecap="round" stroke-linejoin="round" />
+                              </svg>
+                              <span class="visually-hidden">opens in a new tab</span>
+                            </a>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                    <a href="#contact" class="btn btn--primary btn--small"
+                      data-interest="energy_storage">Discuss Your Project</a>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+
+      <!-- Group 2: Advanced Solutions. Electrical and construction: the
+           work PB4 carries out around and beyond the energy systems
+           themselves. The group carries what PB4 has confirmed, not
+           placeholders for what it has not. -->
+      <div class="svc-group" data-reveal="fade">
+        <h3 class="svc-group__label">Advanced Solutions</h3>
+
+        <div class="svc-stack">
+          <article class="svc-row" data-reveal="up-sm" style="--reveal-delay: 60ms">
             <h4 class="svc-row__heading">
               <button type="button" class="svc-row__head" id="svc-head-electrical" aria-expanded="false"
                 aria-controls="svc-panel-electrical">
@@ -355,7 +536,9 @@
               <div class="svc-row__panel-clip">
                 <div class="svc-row__panel-inner">
                   <figure class="svc-figure">
-                    <img src="images/services/electrical.webp" width="1672" height="941"
+                    <img src="images/services/electrical.webp"
+                      srcset="images/services/electrical-480.webp 480w, images/services/electrical-900.webp 900w, images/services/electrical.webp 1672w"
+                      sizes="(max-width: 859px) calc(100vw - 80px), 425px" width="1672" height="941"
                       alt="Electrician servicing breakers inside an electrical distribution panel" loading="lazy" decoding="async">
                   </figure>
                   <div class="svc-row__body">
@@ -407,95 +590,7 @@
             </div>
           </article>
 
-          <!-- Battery Storage Installation.
-               Every service starts collapsed: nothing is pre-selected for the
-               visitor. Without JavaScript the panels stay readable. -->
-          <article class="svc-row" data-reveal="up-sm" style="--reveal-delay: 220ms">
-            <h4 class="svc-row__heading">
-              <button type="button" class="svc-row__head" id="svc-head-battery" aria-expanded="false"
-                aria-controls="svc-panel-battery">
-                <span class="svc-row__icon" aria-hidden="true">
-                  <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
-                    <rect x="8" y="14" width="28" height="22" rx="2" stroke="currentColor" stroke-width="2" />
-                    <rect x="36" y="20" width="4" height="10" fill="currentColor" />
-                    <path d="M24 19v6M21 25h6" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
-                  </svg>
-                </span>
-                <span class="svc-row__titles">
-                  <span class="svc-row__name">Battery Storage Installation</span>
-                  <span class="svc-row__benefit">Professional installation of energy storage systems.</span>
-                </span>
-                <span class="svc-row__marker" aria-hidden="true"></span>
-              </button>
-            </h4>
-            <div class="svc-row__panel" id="svc-panel-battery" role="region" aria-labelledby="svc-head-battery">
-              <div class="svc-row__panel-clip">
-                <div class="svc-row__panel-inner">
-                  <figure class="svc-figure">
-                    <img src="images/services/battery-storage.webp" width="1672" height="941"
-                      alt="Technician installing a wall-mounted home battery storage system" loading="lazy" decoding="async">
-                  </figure>
-                  <div class="svc-row__body">
-                    <p>Battery storage installations require careful coordination between equipment, electrical
-                      infrastructure and project-specific requirements. PB4 Operations provides professional
-                      installation services aligned with the specifications and operational needs of our partners.</p>
-                    <p>Our focus is on dependable execution, adapting our work to the requirements of each system while
-                      maintaining attention to safety, quality and installation details.</p>
-                    <div class="svc-learn">
-                      <button type="button" class="svc-learn__toggle" id="svc-learn-btn-battery"
-                        aria-expanded="false" aria-controls="svc-learn-battery">
-                        <svg class="svc-learn__mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"
-                          aria-hidden="true">
-                          <path d="M4 5.2A1.2 1.2 0 0 1 5.2 4H10a2.8 2.8 0 0 1 2 .9 2.8 2.8 0 0 1 2-.9h4.8A1.2 1.2 0 0 1 20 5.2v12a1.2 1.2 0 0 1-1.2 1.2H14a2 2 0 0 0-2 1.6 2 2 0 0 0-2-1.6H5.2A1.2 1.2 0 0 1 4 17.2Z" stroke-linejoin="round" />
-                          <path d="M12 5.8v14" />
-                        </svg>
-                        <span class="svc-learn__label">How does battery storage work?</span>
-                        <svg class="svc-learn__chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
-                          aria-hidden="true">
-                          <path d="m6 9 6 6 6-6" stroke-linecap="round" stroke-linejoin="round" />
-                        </svg>
-                      </button>
-                      <div class="svc-learn__panel" id="svc-learn-battery" role="region"
-                        aria-labelledby="svc-learn-btn-battery">
-                        <div class="svc-learn__clip">
-                          <div class="svc-learn__inner">
-                            <p class="svc-learn__text">
-                              Battery storage systems store electricity for later use. Depending on their
-                              configuration, they can support backup power, energy management and renewable energy
-                              integration. Installation requirements vary according to the equipment and intended
-                              application.</p>
-                            <a class="svc-learn__source" href="https://www.eia.gov/energyexplained/electricity/energy-storage-for-electricity-generation.php"
-                              target="_blank" rel="noopener noreferrer">
-                              <span>For more details: U.S. Energy Information Administration</span>
-                              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
-                                aria-hidden="true">
-                                <path d="M8 16 16 8M9.5 8H16v6.5" stroke-linecap="round" stroke-linejoin="round" />
-                              </svg>
-                              <span class="visually-hidden">opens in a new tab</span>
-                            </a>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                    <a href="#contact" class="btn btn--primary btn--small"
-                      data-interest="battery_storage">Discuss Your Project</a>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </article>
-        </div>
-      </div>
-
-      <!-- Group 2: Advanced Solutions. One service by design: the group
-           carries what PB4 has confirmed, not placeholders for what it
-           has not. -->
-      <div class="svc-group" data-reveal="fade">
-        <h3 class="svc-group__label">Advanced Solutions</h3>
-
-        <div class="svc-stack">
-          <!-- Construction -->
-          <article class="svc-row" data-reveal="up-sm" style="--reveal-delay: 60ms">
+          <article class="svc-row" data-reveal="up-sm" style="--reveal-delay: 140ms">
             <h4 class="svc-row__heading">
               <button type="button" class="svc-row__head" id="svc-head-construction" aria-expanded="false"
                 aria-controls="svc-panel-construction">
@@ -517,7 +612,9 @@
               <div class="svc-row__panel-clip">
                 <div class="svc-row__panel-inner">
                   <figure class="svc-figure">
-                    <img src="images/services/construction.webp" width="1672" height="941"
+                    <img src="images/services/construction.webp"
+                      srcset="images/services/construction-480.webp 480w, images/services/construction-900.webp 900w, images/services/construction.webp 1672w"
+                      sizes="(max-width: 859px) calc(100vw - 80px), 425px" width="1672" height="941"
                       alt="Two workers framing an interior wall and marking a laser level line" loading="lazy" decoding="async">
                   </figure>
                   <div class="svc-row__body">
@@ -634,21 +731,6 @@
           <li class="pp__item">
             <span class="pp__mark" aria-hidden="true">
               <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <path d="M20 9.5A8 8 0 0 0 6.3 6.3M4 14.5A8 8 0 0 0 17.7 17.7" stroke="currentColor"
-                  stroke-width="1.5" stroke-linecap="round" />
-                <path d="M20 4.5v5h-5M4 19.5v-5h5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"
-                  stroke-linejoin="round" />
-              </svg>
-            </span>
-            <span class="pp__text">
-              <span class="pp__name">Subscription</span>
-              <span class="pp__note">Execution aligned with subscription-based energy programs.</span>
-            </span>
-          </li>
-
-          <li class="pp__item">
-            <span class="pp__mark" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                 <path d="M6 3h7l5 5v13H6V3Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" />
                 <path d="M13 3v5h5" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" />
                 <path d="M9 16.4c1.2-3.5 2.3-3.5 3.1-1.1.5 1.5 1.2 1.8 2.9.4" stroke="currentColor"
@@ -656,8 +738,9 @@
               </svg>
             </span>
             <span class="pp__text">
-              <span class="pp__name">VPA Programs</span>
-              <span class="pp__note">Installation aligned with VPP-linked energy agreements.</span>
+              <span class="pp__name">PPA Programs</span>
+              <span class="pp__note">Supporting the execution of solar energy projects under Power Purchase
+                Agreement (PPA) programs.</span>
             </span>
           </li>
 
@@ -820,12 +903,52 @@
       </header>
 
       <div class="pj-grid reveal">
-        <a class="pj-item pj-item--lead" href="images/projects/project-3.webp" data-project
-          data-category="Battery Storage" data-title="Residential battery storage array"
+        <!-- The lead project carries three photographs of the same job.
+             The card itself stays on the cover: the two others are
+             declared here and the viewer picks them up in order, so the
+             card never animates on its own and the link still works
+             with JavaScript off. -->
+        <a class="pj-item pj-item--lead pj-item--series" href="images/projects/solar-project-cover.webp" data-project
+          data-category="Solar Energy" data-title="Residential Solar System Installation"
+          data-note="Residential solar system installation featuring rooftop photovoltaic panels and associated electrical infrastructure."
+          aria-label="Open project: Residential Solar System Installation, 3 photos">
+          <img src="images/projects/solar-project-cover.webp"
+            alt="Rooftop photovoltaic panels installed across the shingled roof of a residential property"
+            loading="lazy" decoding="async" width="1050" height="1400">
+          <span class="pj-item__sheen" aria-hidden="true"></span>
+          <span class="pj-item__zoom" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square">
+              <path d="M4 9V4h5M20 15v5h-5M20 9V4h-5M4 15v5h5" />
+            </svg>
+          </span>
+          <span class="pj-item__count" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+              <rect x="7.5" y="7.5" width="13" height="10" rx="1" />
+              <path d="M16.5 4.5h-11a1 1 0 0 0-1 1v9" stroke-linecap="round" />
+            </svg>
+            <span class="pj-item__count-n">3</span>
+          </span>
+          <span class="pj-item__info">
+            <span class="pj-item__cat">Solar Energy</span>
+            <span class="pj-item__name">Residential Solar System Installation</span>
+            <span class="pj-item__rule" aria-hidden="true"></span>
+          </span>
+          <span class="pj-item__frames" hidden>
+            <span data-frame data-src="images/projects/solar-project-aerial.webp"
+              data-alt="Overhead view of a residential roof with photovoltaic panels distributed across its sections"
+              data-note="Aerial view of the same property, showing how the array is distributed across the roof."></span>
+            <span data-frame data-src="images/projects/solar-project-electrical.webp"
+              data-alt="Exterior electrical equipment and conduit installed along the side wall of the residence"
+              data-note="The exterior electrical infrastructure serving the installation."></span>
+          </span>
+        </a>
+
+        <a class="pj-item" href="images/projects/project-3.webp" data-project
+          data-category="Energy Storage" data-title="Residential energy storage array"
           data-note="Three wall-mounted stacks and a system controller, installed on the exterior wall of a single-family home."
-          aria-label="Open photo: Residential battery storage array">
+          aria-label="Open photo: Residential energy storage array">
           <img src="images/projects/project-3.webp"
-            alt="Three wall-mounted battery stacks and a system controller installed along a brick exterior wall"
+            alt="Three wall-mounted energy storage stacks and a system controller installed along a brick exterior wall"
             loading="lazy" decoding="async" width="1600" height="1200">
           <span class="pj-item__sheen" aria-hidden="true"></span>
           <span class="pj-item__zoom" aria-hidden="true">
@@ -834,18 +957,17 @@
             </svg>
           </span>
           <span class="pj-item__info">
-            <span class="pj-item__cat">Battery Storage</span>
-            <span class="pj-item__name">Residential battery storage array</span>
+            <span class="pj-item__name">Residential energy storage array</span>
             <span class="pj-item__rule" aria-hidden="true"></span>
           </span>
         </a>
 
-        <a class="pj-item" href="images/projects/project-2.webp" data-project data-category="Battery Storage"
-          data-title="Exterior battery storage installation"
+        <a class="pj-item" href="images/projects/project-2.webp" data-project data-category="Energy Storage"
+          data-title="Exterior energy storage installation"
           data-note="Stacked units, inverter and conduit routed along a rendered exterior wall."
-          aria-label="Open photo: Exterior battery storage installation">
+          aria-label="Open photo: Exterior energy storage installation">
           <img src="images/projects/project-2.webp"
-            alt="Battery storage units, inverter and electrical conduit mounted along a rendered exterior wall"
+            alt="Energy storage units, inverter and electrical conduit mounted along a rendered exterior wall"
             loading="lazy" decoding="async" width="859" height="646">
           <span class="pj-item__sheen" aria-hidden="true"></span>
           <span class="pj-item__zoom" aria-hidden="true">
@@ -854,17 +976,17 @@
             </svg>
           </span>
           <span class="pj-item__info">
-            <span class="pj-item__name">Exterior battery storage installation</span>
+            <span class="pj-item__name">Exterior energy storage installation</span>
             <span class="pj-item__rule" aria-hidden="true"></span>
           </span>
         </a>
 
-        <a class="pj-item" href="images/projects/project-5.webp" data-project data-category="Battery Storage"
-          data-title="Battery storage with rooftop solar"
+        <a class="pj-item" href="images/projects/project-5.webp" data-project data-category="Energy Storage"
+          data-title="Energy storage with rooftop solar"
           data-note="Storage units and inverter installed below an existing rooftop solar array."
-          aria-label="Open photo: Battery storage with rooftop solar">
+          aria-label="Open photo: Energy storage with rooftop solar">
           <img src="images/projects/project-5.webp"
-            alt="Battery storage units and inverter installed on a brick wall below a rooftop solar array"
+            alt="Energy storage units and inverter installed on a brick wall below a rooftop solar array"
             loading="lazy" decoding="async" width="861" height="643">
           <span class="pj-item__sheen" aria-hidden="true"></span>
           <span class="pj-item__zoom" aria-hidden="true">
@@ -873,36 +995,17 @@
             </svg>
           </span>
           <span class="pj-item__info">
-            <span class="pj-item__name">Battery storage with rooftop solar</span>
-            <span class="pj-item__rule" aria-hidden="true"></span>
-          </span>
-        </a>
-
-        <a class="pj-item" href="images/projects/project-4.webp" data-project data-category="Battery Storage"
-          data-title="Battery storage beside existing service equipment"
-          data-note="A storage bank set alongside the property&rsquo;s existing service panels and meter."
-          aria-label="Open photo: Battery storage beside existing service equipment">
-          <img src="images/projects/project-4.webp"
-            alt="Battery storage bank installed beside the service panels on a painted brick wall" loading="lazy"
-            decoding="async" width="1600" height="1200">
-          <span class="pj-item__sheen" aria-hidden="true"></span>
-          <span class="pj-item__zoom" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square">
-              <path d="M4 9V4h5M20 15v5h-5M20 9V4h-5M4 15v5h5" />
-            </svg>
-          </span>
-          <span class="pj-item__info">
-            <span class="pj-item__name">Beside existing service equipment</span>
+            <span class="pj-item__name">Energy storage with rooftop solar</span>
             <span class="pj-item__rule" aria-hidden="true"></span>
           </span>
         </a>
 
         <a class="pj-item pj-item--portrait" href="images/projects/project-1.webp" data-project
-          data-category="Battery Storage" data-title="Side-yard battery storage installation"
+          data-category="Energy Storage" data-title="Side-yard energy storage installation"
           data-note="Units mounted on a prepared concrete pad running along the side of the property."
-          aria-label="Open photo: Side-yard battery storage installation">
+          aria-label="Open photo: Side-yard energy storage installation">
           <img src="images/projects/project-1.webp"
-            alt="Battery storage units mounted on a concrete pad along the side of a house" loading="lazy"
+            alt="Energy storage units mounted on a concrete pad along the side of a house" loading="lazy"
             decoding="async" width="647" height="859">
           <span class="pj-item__sheen" aria-hidden="true"></span>
           <span class="pj-item__zoom" aria-hidden="true">
@@ -1100,12 +1203,11 @@
       <div class="contact__grid">
         <div class="contact__intro">
           <span class="section-eyebrow" data-reveal="from-left">Contact Us</span>
-          <h2 class="contact__title" data-reveal="up-sm" style="--reveal-delay: 90ms">Let&rsquo;s Make It
-            <span class="text-amber">Happen.</span>
+          <h2 class="contact__title" data-reveal="up-sm" style="--reveal-delay: 90ms">Let&rsquo;s Work
+            <span class="text-amber">Together.</span>
           </h2>
-          <p class="contact__lede" data-reveal="up-sm" style="--reveal-delay: 160ms">Looking for a reliable
-            installation partner or support with your project? Tell us about your requirements. Our team is ready to
-            understand your needs and discuss the right next step.</p>
+          <p class="contact__lede" data-reveal="up-sm" style="--reveal-delay: 160ms">Whether you&rsquo;re looking to
+            join our team, execute a project, or establish a partnership, we&rsquo;d like to hear from you.</p>
 
           <ul class="contact__rail" data-reveal="up-sm" style="--reveal-delay: 230ms">
             <li class="contact__rail-item">
@@ -1183,8 +1285,9 @@
 
         <div class="contact__panel" data-reveal="up-sm" style="--reveal-delay: 120ms">
           <div class="contact__panel-head">
-            <h3 class="contact__panel-label">Project inquiry</h3>
-            <p class="contact__panel-note">All four fields are required. We reply by email.</p>
+            <h3 class="contact__panel-label">Connect with Our Team.</h3>
+            <p class="contact__panel-note">Tell us about your career interests, project requirements, or partnership
+              opportunities. Our team will respond by email.</p>
           </div>
 
           <!-- Posts to contact-handler.php. With JavaScript the submission is
@@ -1207,18 +1310,47 @@
             </div>
 
             <div class="contact__field">
-              <label for="profile">I&rsquo;m reaching out as<span class="contact__req" aria-hidden="true">*</span></label>
-              <select id="profile" name="profile" required aria-describedby="profileError">
-                <option value="" disabled selected>Select your profile</option>
-                <option value="homeowner">Homeowner</option>
-                <option value="commercial_property_owner">Commercial Property Owner</option>
-                <option value="installation_partner">Company / Partner</option>
+              <label for="purpose">I&rsquo;m looking to<span class="contact__req" aria-hidden="true">*</span></label>
+              <select id="purpose" name="purpose" required aria-describedby="purposeError">
+                <option value="" disabled selected>Select an option</option>
+                <option value="join">Join PB4</option>
+                <option value="project">Execute a Project</option>
+                <option value="partnership">Discuss a Partnership</option>
               </select>
-              <p class="contact__error" id="profileError" data-error-for="profile"></p>
+              <p class="contact__error" id="purposeError" data-error-for="purpose"></p>
+            </div>
+
+            <!-- Position of Interest. Belongs to one answer only: it is
+                 shown, and required, when the visitor is looking to join
+                 PB4, and is neither shown nor required otherwise.
+
+                 The native select is the form control; js/script.js draws
+                 the custom list over it and keeps the two in step, so the
+                 field still works where scripting does not. Without
+                 JavaScript the field is simply always visible, and the
+                 handler asks for it only when it applies. -->
+            <div class="contact__conditional" id="positionField" data-conditional-for="join">
+              <div class="contact__conditional-clip">
+                <div class="contact__field">
+                  <label for="position" id="positionLabel">Position of Interest<span
+                      class="contact__req contact__req--conditional" aria-hidden="true">*</span></label>
+                  <div class="contact__select" data-select>
+                    <select id="position" name="position" aria-describedby="positionError">
+                      <option value="" disabled selected>Select a position</option>
+                      <option value="field_technician">Field Technician</option>
+                      <option value="operations_supervisor">Operations Supervisor</option>
+                      <option value="project_manager">Project Manager</option>
+                      <option value="designer">Designer</option>
+                      <option value="other">Other</option>
+                    </select>
+                  </div>
+                  <p class="contact__error" id="positionError" data-error-for="position"></p>
+                </div>
+              </div>
             </div>
 
             <div class="contact__field">
-              <label for="message">Message<span class="contact__req" aria-hidden="true">*</span></label>
+              <label for="message" id="messageLabel">Message<span class="contact__req" aria-hidden="true">*</span></label>
               <textarea id="message" name="message" rows="5" maxlength="2000" required
                 aria-describedby="messageError"></textarea>
               <p class="contact__error" id="messageError" data-error-for="message"></p>
@@ -1345,6 +1477,7 @@
         <p class="lb__cat" id="lbCat"></p>
         <h2 class="lb__title" id="lbTitle"></h2>
         <p class="lb__note" id="lbNote"></p>
+        <p class="lb__seq" id="lbSeq" hidden></p>
 
         <div class="lb__controls">
           <p class="lb__count"><span id="lbIndex">1</span> <span aria-hidden="true">/</span> <span

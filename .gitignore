@@ -3,3 +3,17 @@
 
 # Ferramentas e arquivos de trabalho locais
 .claude/
+
+# Backups, auditorias, pacotes de distribuicao e copias de trabalho do
+# Product Owner. Ficam na pasta do projeto por conveniencia, mas nao
+# pertencem ao repositorio publico.
+PB4-benchmarking-etapa3/
+PB4-operations-audit/
+PB4-operations-backup-*/
+PB4-operations-dist/
+PB4-operations-hotfix-*/
+PB4-operations-main/
+PB4-operations-preview/
+PB4-operations-production-htaccess/
+PB4-dist-inventory.txt
+*.zip
