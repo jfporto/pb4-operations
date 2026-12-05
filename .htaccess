@@ -1,0 +1,263 @@
+# PB4 Operations — Apache configuration for GoDaddy Web Hosting (cPanel).
+#
+# Every directive here is wrapped in <IfModule>, so a module the host does
+# not load makes the block inert rather than returning a 500.
+#
+# PRODUCTION VERSION — 2026-12-05.
+#
+# Differences from the audited file, and nothing else:
+#   + Canonical host and scheme redirects (see "Canonical host and scheme"),
+#     added now that AutoSSL has issued for pb4operations.com and
+#     www.pb4operations.com and HTTPS is confirmed on the server.
+#   − No temporary preview protection. The X-Robots-Tag noindex header
+#     used while the site was reachable only at the temporary hostname is
+#     NOT in this file. The site is meant to be indexed.
+#
+# Still deliberately NOT in this file:
+#
+#   1. No Strict-Transport-Security. HSTS is a promise the browser
+#      remembers and cannot be withdrawn early. It should only be added
+#      once HTTPS has run without incident for a while, and then without
+#      includeSubDomains or preload while other subdomains — mail and
+#      anything Google Workspace serves — are outside this server's
+#      control.
+
+# ----------------------------------------------------------------------
+# Default document
+# ----------------------------------------------------------------------
+DirectoryIndex index.html
+
+# ----------------------------------------------------------------------
+# Directory listings
+# ----------------------------------------------------------------------
+Options -Indexes
+
+# ----------------------------------------------------------------------
+# Files that must never be served
+#
+# Nothing in this list is part of the production upload, so these rules
+# are a safety net for an accidental drag-and-drop rather than the only
+# thing standing between a visitor and an internal file.
+# ----------------------------------------------------------------------
+<FilesMatch "(^\.|~$|\.(bak|log|ini|md|json|yml|yaml|sh|ps1|sql|zip|tar|gz|dist|example|orig|save|swp)$)">
+  <IfModule mod_authz_core.c>
+    Require all denied
+  </IfModule>
+  <IfModule !mod_authz_core.c>
+    Order allow,deny
+    Deny from all
+  </IfModule>
+</FilesMatch>
+
+# .htaccess itself, and any variant of it
+<FilesMatch "^\.ht">
+  <IfModule mod_authz_core.c>
+    Require all denied
+  </IfModule>
+  <IfModule !mod_authz_core.c>
+    Order allow,deny
+    Deny from all
+  </IfModule>
+</FilesMatch>
+
+# ----------------------------------------------------------------------
+# Canonical host and scheme
+#
+# One canonical address, written out in full in every target:
+#
+#     https://pb4operations.com
+#
+# The destination is a fixed literal. Nothing here builds a redirect target
+# out of %{HTTP_HOST}, because %{HTTP_HOST} is whatever the client put in
+# the Host header: a request carrying a forged Host would otherwise be
+# answered with a 301 pointing at the attacker's hostname, and the browser
+# would cache that 301.
+#
+# Both rules are also fenced to the two hostnames this site answers for.
+# Any other hostname that resolves here — the temporary hosting address,
+# the bare IP, a parked name — is served as-is and never redirected.
+#
+# Each rule reaches the canonical address in ONE hop: the www rule names
+# https:// in its own target, so http://www.pb4operations.com/x does not
+# detour through https://www.
+#
+# No loop is possible. After either redirect the host is pb4operations.com
+# and the scheme is https, so the first rule's condition fails on the host
+# and the second fails on the scheme.
+#
+# Paths and query strings survive. %{REQUEST_URI} carries the path exactly
+# as it arrived, already URL-encoded; mod_rewrite appends the original
+# query string on its own, because neither target contains a "?".
+#
+# The optional (:[0-9]+)? covers a Host header that carries an explicit
+# port, which some clients send.
+#
+# 301 is permanent and browsers cache it hard. That is correct here — the
+# canonical address is settled — but it also means a mistake in these six
+# lines is expensive to undo. They were reviewed with that in mind.
+# ----------------------------------------------------------------------
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+
+  # Certificate validation must never be redirected or rewritten.
+  #
+  # AutoSSL renews by fetching a token over plain HTTP from one of these
+  # two paths. Letting a redirect touch them is the classic way to make a
+  # renewal fail months later, silently, with an expired certificate as
+  # the first symptom. [L] stops rewriting; these requests are served as
+  # they arrive.
+  #
+  # (The "files that must never be served" rules above do not reach these
+  # files either: FilesMatch tests the file name, not the directory, and a
+  # challenge token is a name like "x9K2...", not a dotfile. Verified
+  # against the live server: both paths answer 404, not 403.)
+  RewriteRule ^\.well-known/acme-challenge/ - [L]
+  RewriteRule ^\.well-known/pki-validation/ - [L]
+
+  # www → apex, in a single hop, whatever the incoming scheme.
+  RewriteCond %{HTTP_HOST} ^www\.pb4operations\.com(:[0-9]+)?$ [NC]
+  RewriteRule ^ https://pb4operations.com%{REQUEST_URI} [R=301,L]
+
+  # http → https, on the official domain only.
+  #
+  # %{HTTPS} is the condition, and the only one. An X-Forwarded-Proto test
+  # is deliberately absent: no proxy terminates TLS in front of this
+  # server, so that header would be supplied by the client and by nobody
+  # else — and any client could then send "X-Forwarded-Proto: https" over
+  # plain HTTP to skip the redirect entirely. A header is only worth
+  # trusting once a known proxy is proven to overwrite it.
+  RewriteCond %{HTTP_HOST} ^pb4operations\.com(:[0-9]+)?$ [NC]
+  RewriteCond %{HTTPS} !=on
+  RewriteRule ^ https://pb4operations.com%{REQUEST_URI} [R=301,L]
+</IfModule>
+
+# ----------------------------------------------------------------------
+# Error handling
+#
+# The site is a single page, so a wrong path is answered by the page
+# itself rather than by a server default that looks nothing like it.
+# 404 is served with its own status; it is not a redirect, so a mistyped
+# URL is not silently rewritten into a 200.
+# ----------------------------------------------------------------------
+ErrorDocument 404 /index.html
+ErrorDocument 403 /index.html
+
+# ----------------------------------------------------------------------
+# PHP: never render a diagnostic into a page
+#
+# cPanel exposes the same settings in MultiPHP INI Editor. These lines
+# are here so the correct behaviour travels with the site; if the host
+# disallows php_flag in .htaccess the block is skipped, and the values
+# must be set in MultiPHP INI Editor instead.
+# ----------------------------------------------------------------------
+<IfModule mod_php.c>
+  php_flag display_errors off
+  php_flag display_startup_errors off
+  php_flag log_errors on
+  php_flag expose_php off
+</IfModule>
+
+# ----------------------------------------------------------------------
+# Security headers
+# ----------------------------------------------------------------------
+<IfModule mod_headers.c>
+  # Content type is what the server says it is, not what a sniffer guesses.
+  Header always set X-Content-Type-Options "nosniff"
+
+  # Referrers: full URL within the site, origin only when leaving it.
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+
+  # Framing. frame-ancestors in the CSP below is the modern control;
+  # X-Frame-Options is kept for older browsers that ignore it.
+  Header always set X-Frame-Options "SAMEORIGIN"
+
+  # The site asks for none of these.
+  Header always set Permissions-Policy "geolocation=(), microphone=(), camera=(), payment=(), usb=()"
+
+  # Content Security Policy.
+  #
+  # Everything the page loads is its own, except the two Google Fonts
+  # origins the stylesheet and the font files come from. The single
+  # inline script — the one line that marks JavaScript as available —
+  # is allowed by its hash rather than by 'unsafe-inline', so an
+  # injected script would not run.
+  #
+  # 'unsafe-inline' remains in style-src because the page carries about
+  # sixty style attributes that drive the entrance animations' delays,
+  # and a hash cannot cover a style attribute.
+  #
+  # form-action 'self' keeps the inquiry form posting to this site and
+  # nowhere else. frame-ancestors 'self' is the framing control.
+  Header always set Content-Security-Policy "default-src 'self'; script-src 'self' 'sha256-/x7W7R75k8Roq0WaVRQX9blP4OufE5xbAdzklGxsgpw='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; form-action 'self'; frame-ancestors 'self'; base-uri 'self'; object-src 'none'; manifest-src 'self'"
+
+  # The handler's answers are specific to one submission.
+  <FilesMatch "\.php$">
+    Header always set Cache-Control "no-store"
+  </FilesMatch>
+</IfModule>
+
+# ----------------------------------------------------------------------
+# Compression
+#
+# The photographs are WebP, PNG and JPEG and are already compressed;
+# only text is worth deflating.
+# ----------------------------------------------------------------------
+<IfModule mod_deflate.c>
+  <IfModule mod_filter.c>
+    AddOutputFilterByType DEFLATE text/html text/plain text/css text/xml
+    AddOutputFilterByType DEFLATE application/javascript application/json
+    AddOutputFilterByType DEFLATE application/manifest+json
+    AddOutputFilterByType DEFLATE image/svg+xml
+  </IfModule>
+</IfModule>
+
+# ----------------------------------------------------------------------
+# Caching
+#
+# The photographs, the logo and the icons are stable, so they are cached
+# for a year. The stylesheet and the script carry no version in their
+# filenames, so a week keeps a correction from being invisible to a
+# returning visitor for months. index.html is always revalidated, which
+# is what makes a content change appear immediately.
+# ----------------------------------------------------------------------
+<IfModule mod_expires.c>
+  ExpiresActive On
+  ExpiresDefault                              "access plus 1 week"
+
+  ExpiresByType image/webp                    "access plus 1 year"
+  ExpiresByType image/png                     "access plus 1 year"
+  ExpiresByType image/jpeg                    "access plus 1 year"
+  ExpiresByType image/svg+xml                 "access plus 1 year"
+  ExpiresByType image/x-icon                  "access plus 1 year"
+  ExpiresByType image/vnd.microsoft.icon      "access plus 1 year"
+
+  ExpiresByType text/css                      "access plus 1 week"
+  ExpiresByType application/javascript        "access plus 1 week"
+  ExpiresByType application/manifest+json     "access plus 1 week"
+
+  ExpiresByType text/html                     "access plus 0 seconds"
+</IfModule>
+
+<IfModule mod_headers.c>
+  <FilesMatch "\.(webp|png|jpe?g|svg|ico)$">
+    Header set Cache-Control "public, max-age=31536000, immutable"
+  </FilesMatch>
+  <FilesMatch "\.(css|js)$">
+    Header set Cache-Control "public, max-age=604800"
+  </FilesMatch>
+  <FilesMatch "^index\.html$">
+    Header set Cache-Control "public, max-age=0, must-revalidate"
+  </FilesMatch>
+</IfModule>
+
+# ----------------------------------------------------------------------
+# Character set and media types
+# ----------------------------------------------------------------------
+AddDefaultCharset UTF-8
+
+<IfModule mod_mime.c>
+  AddType image/webp                  .webp
+  AddType image/svg+xml               .svg
+  AddType application/manifest+json   .webmanifest
+  AddType image/x-icon                .ico
+</IfModule>

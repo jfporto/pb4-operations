@@ -1,0 +1,14 @@
+# OS and editor artefacts
+.DS_Store
+Thumbs.db
+desktop.ini
+.idea/
+.vscode/
+*.swp
+*~
+
+# Local working files, never part of the deployed site
+*.log
+.env
+.env.*
+node_modules/
